@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Drawing;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -19,11 +20,13 @@ namespace MediaPlayer
         private bool isMaximized = false;
         private bool isHide = false;
 
-        //private Button currentButton = btnTestHome;
+        private Button currentButton;
 
         public MainWindow()
         {
             InitializeComponent();
+
+            currentButton = btnTestHome;
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -96,10 +99,22 @@ namespace MediaPlayer
 
             if (btn != null)
             {
-                //if (btn.Name != currentPage)
-                //{
-                //    //currentPage
-                //}
+                if (btn != currentButton)
+                {
+                    //brdTestHome.Background = Brushes.Transparent;
+
+                    Border parent = GTVisualTreeHelper.FindVisualParent<Border>(currentButton);
+
+                    parent.Background = Brushes.Transparent;
+
+                    parent = GTVisualTreeHelper.FindVisualParent<Border>(btn);
+
+                    parent.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(100, 100, 100, 100));
+
+                    //parent.Background = Brushes.Aqua;
+
+                    currentButton = btn;
+                }
             }
         }
     }
