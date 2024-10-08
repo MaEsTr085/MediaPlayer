@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows7.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Images\exit.png" />
+    <None Remove="Images\history.png" />
+    <None Remove="Images\home.png" />
+    <None Remove="Images\list.png" />
+    <None Remove="Images\maximize.png" />
+    <None Remove="Images\minimize.png" />
+    <None Remove="Images\music-album.png" />
+    <None Remove="Images\music.png" />
+    <None Remove="Images\vynil.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\music-album.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\list.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\exit.png" />
+    <Resource Include="Images\history.png" />
+    <Resource Include="Images\home.png" />
+    <Resource Include="Images\maximize.png" />
+    <Resource Include="Images\minimize.png" />
+    <Resource Include="Images\music.png" />
+    <Resource Include="Images\vynil.png" />
+  </ItemGroup>
+
+</Project>

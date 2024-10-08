@@ -1,0 +1,120 @@
+﻿<Window x:Class="MediaPlayer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MediaPlayer"
+        mc:Ignorable="d"
+        Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
+        AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded">
+
+    <Border Background="#2B2B2B" CornerRadius="6" MouseDown="Border_MouseDown" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+        <Grid x:Name="gridMain">
+            
+            <!--#region MainZone-->
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="4*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <Grid Grid.Row="0">
+                
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="15*"/>
+                </Grid.ColumnDefinitions>
+                
+                <!--#region LeftZone-->
+
+                <Grid Grid.Column="0" Background="#222222">
+
+                    <StackPanel Orientation="Vertical">
+
+                        <Border Width="30" Height="30" Margin="0 10 0 10" BorderThickness="0" CornerRadius="4" Background="#646464">
+                            <Button x:Name="btnTestHome" BorderThickness="0" Background="Transparent" Click="btnTest_Click">
+                                <Image Source="\Images\home.png"/>
+                            </Button>
+                        </Border>
+
+                        <Border Width="30" Height="30" Margin="0 10 0 10" BorderThickness="0" CornerRadius="4" Background="Transparent">
+                            <Button x:Name="btnTestMusic" BorderThickness="0" Background="Transparent" Click="btnTest_Click">
+                                <Image Source="\Images\vynil.png"/>
+                            </Button>
+                        </Border>
+
+                    </StackPanel>
+
+                </Grid>
+
+                <!--#endregion-->
+
+                <Grid Grid.Column="1">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="15*"/>
+                    </Grid.RowDefinitions>
+
+                    <!--#region Header-->
+
+                    <Grid Grid.Row="0">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="5*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+
+                            <Button x:Name="btnMinimize" Margin="0 0 10 0" Width="30" Height="30"
+                                    Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                                    FontSize="25" FontWeight="Bold" Click="btnMinimize_Click">
+                                <Image Source="..\..\..\Images\minimize.png" />
+                            </Button>
+
+                            <Button x:Name="btnMaximize" Margin="10 0 10 0" Width="30" Height="30"
+                                    Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                                    FontSize="25" FontWeight="Bold" Click="btnMaximize_Click">
+                                <Image Source="..\..\..\Images\maximize.png" />
+                            </Button>
+
+                            <Button x:Name="btnExit" Margin="10 0 0 0" Width="30" Height="30"
+                                    Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                                    FontSize="25" FontWeight="Bold" Click="btnExit_Click">
+                                <Image Source="..\..\..\Images\exit.png" />
+                            </Button>
+
+                        </StackPanel>
+
+                    </Grid>
+
+                    <!--#endregion-->
+
+                    <!--#region MainTable-->
+                    
+                    <Grid Grid.Row="1">
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button x:Name="btnControlPlayer" Content="Скрыть/Показать" Width="100" Height="30" Click="btnControlPlayer_Click"/>
+                        </StackPanel>
+
+                    </Grid>
+                    
+                    <!--#endregion-->
+
+                </Grid>
+
+            </Grid>
+            
+            <!--#region Player-->
+
+            <Grid Grid.Row="1">
+                
+            </Grid>
+            
+            <!--#endregion-->
+
+        </Grid>
+    </Border>
+</Window>
