@@ -17,6 +17,7 @@ namespace MediaPlayer
     {
         private bool isMaximized = false;
         private bool isHide = false;
+        private bool isWindowHide = false;
 
         private Button currentButton;
 
@@ -63,7 +64,19 @@ namespace MediaPlayer
 
         private void btnMinimize_Click(object sender, RoutedEventArgs e)
         {
-            this.WindowState = WindowState.Minimized;
+            DoubleAnimation heightAnimation = new DoubleAnimation
+            {
+                To = 0,
+                Duration = new Duration(TimeSpan.FromSeconds(0.3))
+            };
+
+            heightAnimation.Completed += (s, e) => this.WindowState = WindowState.Minimized;
+
+            this.BeginAnimation(Window.HeightProperty, heightAnimation);
+
+            isWindowHide = !isWindowHide;
+
+            //this.WindowState = WindowState.Minimized;
         }
 
         private void btnMaximize_Click(object sender, RoutedEventArgs e)
@@ -129,7 +142,7 @@ namespace MediaPlayer
             TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 
             CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
-            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 64, 128, animTime, ease);
+            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 64, 256, animTime, ease);
         }
 
         private async void brdLeftZone_MouseLeave(object sender, MouseEventArgs e)
@@ -137,7 +150,43 @@ namespace MediaPlayer
             TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 
             CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
-            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 128, 64, animTime, ease);
+            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 256, 64, animTime, ease);
+        }
+
+        private void Window_StateChanged(object sender, EventArgs e)
+        {
+            //if (isWindowHide)
+            //{
+            //    DoubleAnimation heightAnimation = new DoubleAnimation
+            //    {
+            //        To = 640,
+            //        Duration = new Duration(TimeSpan.FromSeconds(0.5))
+            //    };
+
+            //    this.BeginAnimation(Window.HeightProperty, heightAnimation);
+
+            //    isWindowHide = !isWindowHide;
+
+            //    this.Height = 640;
+            //}
+        }
+
+        private void Window_Activated(object sender, EventArgs e)
+        {
+            if (isWindowHide)
+            {
+                DoubleAnimation heightAnimation = new DoubleAnimation
+                {
+                    To = 640,
+                    Duration = new Duration(TimeSpan.FromSeconds(0.3))
+                };
+
+                this.BeginAnimation(Window.HeightProperty, heightAnimation);
+
+                isWindowHide = !isWindowHide;
+
+                this.Height = 640;
+            }
         }
     }
 }

@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:MediaPlayer"
         mc:Ignorable="d"
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
-        AllowsTransparency="False" Background="Transparent" Loaded="Window_Loaded">
+        AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated">
 
     <!--<WindowChrome.WindowChrome>
         <WindowChrome GlassFrameThickness="0" CornerRadius="0" CaptionHeight="0" UseAeroCaptionButtons="False" ResizeBorderThickness="7"/>
@@ -35,7 +35,7 @@
 
                     <Grid>
 
-                        <StackPanel Orientation="Vertical">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Left" Width="64">
 
                             <Border x:Name="brdTestHome" Width="30" Height="30" Margin="0 10 0 10" BorderThickness="0" CornerRadius="4" Background="#646464">
                                 <Button x:Name="btnTestHome" BorderThickness="0" Background="Transparent" Click="btnTest_Click">
@@ -69,7 +69,7 @@
 
                         </StackPanel>
 
-                        <StackPanel Orientation="Vertical" VerticalAlignment="Bottom">
+                        <StackPanel Orientation="Vertical" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="64">
 
                             <Border x:Name="brdTestSettings" Width="30" Height="30" Margin="0 10 0 10" BorderThickness="0" CornerRadius="4" Background="Transparent">
                                 <Button x:Name="btnTestSettings" BorderThickness="0" Background="Transparent" Click="btnTest_Click">
