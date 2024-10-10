@@ -6,15 +6,13 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
 namespace MediaPlayer
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         private bool isMaximized = false;
@@ -86,7 +84,7 @@ namespace MediaPlayer
         private void btnControlPlayer_Click(object sender, RoutedEventArgs e)
         {
             if (!isHide)
-                gridMain.RowDefinitions[1].Height = new GridLength(1, GridUnitType.Auto);
+                gridMain.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
             else
                 gridMain.RowDefinitions[1].Height = new GridLength(1, GridUnitType.Star);
 
@@ -116,6 +114,20 @@ namespace MediaPlayer
                     currentButton = btn;
                 }
             }
+        }
+
+        private void gridLeftZone_MouseEnter(object sender, MouseEventArgs e)
+        {
+            DoubleAnimation buttonAnimation = new DoubleAnimation();
+            buttonAnimation.From = gridLeftZone.ActualWidth;
+            buttonAnimation.To = 128;
+            buttonAnimation.Duration = TimeSpan.FromSeconds(1);
+            gridLeftZone.BeginAnimation(Button.WidthProperty, buttonAnimation);
+        }
+
+        private void gridLeftZone_MouseLeave(object sender, MouseEventArgs e)
+        {
+
         }
     }
 }

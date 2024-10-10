@@ -17,7 +17,12 @@
     <None Remove="Images\minimize.png" />
     <None Remove="Images\music-album.png" />
     <None Remove="Images\music.png" />
+    <None Remove="Images\setting.png" />
     <None Remove="Images\vynil.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\setting.png" />
   </ItemGroup>
 
   <ItemGroup>
