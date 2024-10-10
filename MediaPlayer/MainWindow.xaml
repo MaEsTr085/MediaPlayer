@@ -6,7 +6,11 @@
         xmlns:local="clr-namespace:MediaPlayer"
         mc:Ignorable="d"
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
-        AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded">
+        AllowsTransparency="False" Background="Transparent" Loaded="Window_Loaded">
+
+    <!--<WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="0" CornerRadius="0" CaptionHeight="0" UseAeroCaptionButtons="False" ResizeBorderThickness="7"/>
+    </WindowChrome.WindowChrome>-->
 
     <Border Background="#2B2B2B" CornerRadius="6" MouseDown="Border_MouseDown" MouseLeftButtonDown="Border_MouseLeftButtonDown">
         <Grid x:Name="gridMain">
@@ -18,18 +22,18 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0">
+            <Grid Grid.Row="0" x:Name="gridLeftZone">
 
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="64"/>
-                    <ColumnDefinition Width="15*"/>
+                    <ColumnDefinition x:Name="gridLeftZoneColDef" Width="64"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <!--#region LeftZone-->
 
-                <Border Grid.Column="0" BorderThickness="0" CornerRadius="6" Background="#222222">
-                    
-                    <Grid x:Name="gridLeftZone" MouseEnter="gridLeftZone_MouseEnter" MouseLeave="gridLeftZone_MouseLeave">
+                <Border x:Name="brdLeftZone" Grid.Column="0" BorderThickness="0" CornerRadius="6" Background="#222222" MouseEnter="brdLeftZone_MouseEnter" MouseLeave="brdLeftZone_MouseLeave">
+
+                    <Grid>
 
                         <StackPanel Orientation="Vertical">
 
@@ -93,8 +97,8 @@
                     <Grid Grid.Row="0">
 
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="5*"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="160"/>
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">

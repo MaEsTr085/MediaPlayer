@@ -116,18 +116,28 @@ namespace MediaPlayer
             }
         }
 
-        private void gridLeftZone_MouseEnter(object sender, MouseEventArgs e)
+        private async void brdLeftZone_MouseEnter(object sender, MouseEventArgs e)
         {
-            DoubleAnimation buttonAnimation = new DoubleAnimation();
-            buttonAnimation.From = gridLeftZone.ActualWidth;
-            buttonAnimation.To = 128;
-            buttonAnimation.Duration = TimeSpan.FromSeconds(1);
-            gridLeftZone.BeginAnimation(Button.WidthProperty, buttonAnimation);
+            //DoubleAnimation gridAnim = new DoubleAnimation();
+            //gridAnim.From = gridLeftZone.ColumnDefinitions[0].ActualWidth;
+            //gridAnim.To = 128;
+            //gridAnim.Duration = TimeSpan.FromMilliseconds(300);
+            //gridLeftZone.BeginAnimation(ColumnDefinition.WidthProperty, gridAnim);
+
+            //gridLeftZone.ColumnDefinitions[0].Width = new GridLength(128, GridUnitType.Pixel);
+
+            TimeSpan animTime = TimeSpan.FromMilliseconds(120);
+
+            CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
+            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 64, 128, animTime, ease);
         }
 
-        private void gridLeftZone_MouseLeave(object sender, MouseEventArgs e)
+        private async void brdLeftZone_MouseLeave(object sender, MouseEventArgs e)
         {
+            TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 
+            CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
+            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 128, 64, animTime, ease);
         }
     }
 }
