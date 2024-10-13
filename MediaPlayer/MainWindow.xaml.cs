@@ -26,6 +26,9 @@ namespace MediaPlayer
             InitializeComponent();
 
             currentButton = btnTestHome;
+
+            this.MaxWidth = SystemParameters.WorkArea.Width;
+            this.MaxHeight = SystemParameters.WorkArea.Height;
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -82,9 +85,9 @@ namespace MediaPlayer
         private void btnMaximize_Click(object sender, RoutedEventArgs e)
         {
             if (!isMaximized)
-                this.WindowState = WindowState.Maximized;
+                AnimateToMaximizedState();
             else
-                this.WindowState = WindowState.Normal;
+                AnimateToNormalState();
 
             isMaximized = !isMaximized;
         }
@@ -94,14 +97,32 @@ namespace MediaPlayer
             Application.Current.Shutdown();
         }
 
-        private void btnControlPlayer_Click(object sender, RoutedEventArgs e)
+        private async void btnControlPlayer_Click(object sender, RoutedEventArgs e)
         {
             if (!isHide)
-                gridMain.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
+                //gridMain.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
+                AnimatePlayerHide();
             else
-                gridMain.RowDefinitions[1].Height = new GridLength(1, GridUnitType.Star);
+                //gridMain.RowDefinitions[1].Height = new GridLength(1, GridUnitType.Star);
+                AnimatePlayerShow();
 
-            isHide = !isHide;
+                isHide = !isHide;
+        }
+
+        private async void AnimatePlayerHide()
+        {
+            TimeSpan animTime = TimeSpan.FromMilliseconds(120);
+
+            CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
+            await AnimationControl.AnimateRowHeight(gridPlayerRowDef, 80, 0, animTime, ease);
+        }
+
+        private async void AnimatePlayerShow()
+        {
+            TimeSpan animTime = TimeSpan.FromMilliseconds(120);
+
+            CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
+            await AnimationControl.AnimateRowHeight(gridPlayerRowDef, 0, 80, animTime, ease);
         }
 
         private void btnTest_Click(object sender, RoutedEventArgs e)
@@ -187,6 +208,89 @@ namespace MediaPlayer
 
                 this.Height = 640;
             }
+        }
+
+        private void AnimateToMaximizedState()
+        {
+            this.Top = SystemParameters.WorkArea.Top;
+            this.Left = SystemParameters.WorkArea.Left;
+
+            // Сохраняем текущие размеры окна
+            double startWidth = this.Width;
+            double startHeight = this.Height;
+
+            // Получаем максимальные размеры экрана
+            double maxWidth = SystemParameters.PrimaryScreenWidth;
+            double maxHeight = SystemParameters.PrimaryScreenHeight;
+
+            // Создаем анимацию для ширины
+            DoubleAnimation widthAnimation = new DoubleAnimation()
+            {
+                From = startWidth,
+                To = maxWidth,
+                Duration = new Duration(TimeSpan.FromMilliseconds(100)),
+                EasingFunction = new CircleEase { EasingMode = EasingMode.EaseIn }
+            };
+
+            DoubleAnimation heightAnimation = new DoubleAnimation()
+            {
+                From = startHeight,
+                To = maxHeight,
+                Duration = new Duration(TimeSpan.FromMilliseconds(100)),
+                EasingFunction = new CircleEase { EasingMode = EasingMode.EaseIn }
+            };
+
+            // Опционально: Устанавливаем состояние окна в Maximized после анимации
+            widthAnimation.Completed += (s, a) => this.BeginAnimation(Window.HeightProperty, heightAnimation);
+
+            heightAnimation.Completed += (s, a) => this.WindowState = WindowState.Normal;
+
+            this.BeginAnimation(Window.WidthProperty, widthAnimation);
+        }
+
+        private void AnimateToNormalState()
+        {
+            // Сохраняем текущие размеры окна
+            double startWidth = this.Width;
+            double startHeight = this.Height;
+
+            // Получаем максимальные размеры экрана
+            double maxWidth = 1024;
+            double maxHeight = 640;
+
+            // Создаем анимацию для ширины
+            DoubleAnimation widthAnimation = new DoubleAnimation()
+            {
+                From = startWidth,
+                To = maxWidth,
+                Duration = new Duration(TimeSpan.FromMilliseconds(100)),
+                EasingFunction = new CircleEase { EasingMode = EasingMode.EaseIn }
+            };
+
+            DoubleAnimation heightAnimation = new DoubleAnimation()
+            {
+                From = startHeight,
+                To = maxHeight,
+                Duration = new Duration(TimeSpan.FromMilliseconds(100)),
+                EasingFunction = new CircleEase { EasingMode = EasingMode.EaseIn }
+            };
+
+            // Опционально: Устанавливаем состояние окна в Maximized после анимации
+            widthAnimation.Completed += (s, a) => this.BeginAnimation(Window.HeightProperty, heightAnimation);
+
+            heightAnimation.Completed += (s, a) => CenterWindowOnScreen();
+
+            this.BeginAnimation(Window.WidthProperty, widthAnimation);
+        }
+
+        private void CenterWindowOnScreen()
+        {
+            double screenWidth = System.Windows.SystemParameters.PrimaryScreenWidth;
+            double screenHeight = System.Windows.SystemParameters.PrimaryScreenHeight;
+            double windowWidth = this.Width;
+            double windowHeight = this.Height;
+            this.Left = (screenWidth / 2) - (windowWidth / 2);
+            this.Top = (screenHeight / 2) - (windowHeight / 2);
         }
     }
 }

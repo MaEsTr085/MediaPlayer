@@ -38,5 +38,33 @@ namespace MediaPlayer
 
             await taskCompletionSource.Task;
         }
+
+        public async static Task AnimateRowHeight(RowDefinition rowDefinition, double from, double to, TimeSpan duration, IEasingFunction ease)
+        {
+            var taskCompletionSource = new TaskCompletionSource<bool>();
+
+            var storyboard = new Storyboard();
+
+            var animation = new DoubleAnimation();
+            animation.EasingFunction = ease;
+            animation.Duration = new Duration(duration);
+            storyboard.Children.Add(animation);
+            animation.From = from;
+            animation.To = to;
+
+            var rowDefinitionDoubleAnimationAdapter = new RowDefinitionDoubleAnimationAdapter(rowDefinition);
+
+            Storyboard.SetTarget(animation, rowDefinitionDoubleAnimationAdapter);
+            Storyboard.SetTargetProperty(animation, new PropertyPath(RowDefinitionDoubleAnimationAdapter.HeightProperty));
+
+            storyboard.Completed += (a, b) =>
+            {
+                taskCompletionSource.SetResult(true);
+            };
+
+            storyboard.Begin();
+
+            await taskCompletionSource.Task;
+        }
     }
 }
