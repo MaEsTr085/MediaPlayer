@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Images\blank_album_face.png" />
     <None Remove="Images\exit.png" />
     <None Remove="Images\history.png" />
     <None Remove="Images\home.png" />
@@ -22,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Images\blank_album_face.png" />
     <Resource Include="Images\setting.png" />
   </ItemGroup>
 

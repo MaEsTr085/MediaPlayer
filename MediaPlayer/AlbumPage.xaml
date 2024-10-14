@@ -6,27 +6,30 @@
       xmlns:local="clr-namespace:MediaPlayer"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="AlbumPage">
+      Title="AlbumPage" Background="#2B2B2B">
 
-    <Grid>
+    <Grid Loaded="Grid_Loaded">
         
         <!--#region MainTable-->
 
-        <ListView x:Name="lvAlbumMainTable">
+        <ListView x:Name="lvAlbumMainTable" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <WrapPanel>
 
-                        <StackPanel Orientation="Vertical" Width="70" Height="90" Margin="10 10">
-                            <Border>
-                                <Image Width="60" Height="60" />
-                            </Border>
+                    <StackPanel Orientation="Vertical" Width="180" Height="220" Margin="10 10">
+                        <Border Margin="5 5" Width="170" Height="170" CornerRadius="5" BorderThickness="0" Background="#222222">
+                            <Image Source="\Images\blank_album_face.png" Width="160" Height="160" Margin="2 2" />
+                        </Border>
 
-                            <TextBlock Text="TestAlbum" />
-                            <TextBlock Text="Artist" />
-                        </StackPanel>
-                        
-                    </WrapPanel>
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Text="{Binding Artist}" />
+                    </StackPanel>
+
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>

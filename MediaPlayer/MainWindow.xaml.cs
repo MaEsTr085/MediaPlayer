@@ -295,8 +295,8 @@ namespace MediaPlayer
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
         {
-            //FrameClass.albumFrame = albumFrame;
-            //FrameClass.albumFrame.Navigate(new AlbumPage());
+            FrameClass.albumFrame = albumFrame;
+            FrameClass.albumFrame.Navigate(new AlbumPage());
         }
     }
 }

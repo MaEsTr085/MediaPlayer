@@ -24,5 +24,18 @@ namespace MediaPlayer
         {
             InitializeComponent();
         }
+
+        private void Grid_Loaded(object sender, RoutedEventArgs e)
+        {
+            List<Album> albums = new List<Album>();
+            albums.Add(new Album("Album1", "Artist1"));
+
+            for (int i = 1; i <= 20; i++)
+            {
+                albums.Add(new Album($"Album{i}", $"Artist{i}"));
+            }
+
+            lvAlbumMainTable.ItemsSource = albums;
+        }
     }
 }

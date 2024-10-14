@@ -178,6 +178,17 @@
 
                     <Frame Grid.Row="1" x:Name="albumFrame" NavigationUIVisibility="Hidden"/>
 
+                    <!--<Grid Grid.Row="1">
+                        <StackPanel Orientation="Vertical" Width="80" Height="110" Margin="10 10">
+                            <Border Margin="5 5" Width="60" Height="60" CornerRadius="5" BorderThickness="0">
+                                <Image Source="\Images\blank_album_face.png" Width="60" Height="60" />
+                            </Border>
+
+                            <TextBlock Text="{Binding Name}" />
+                            <TextBlock Text="{Binding Artist}" />
+                        </StackPanel>
+                    </Grid>-->
+
                     <!--#endregion-->
 
                 </Grid>
