@@ -124,7 +124,7 @@
                 
                 <!--#endregion-->
 
-                <Grid Grid.Column="1">
+                <Grid Grid.Column="1" Loaded="Grid_Loaded">
 
                     <Grid.RowDefinitions>
                         <RowDefinition Height="40"/>
@@ -145,19 +145,19 @@
                             <Button x:Name="btnMinimize" Margin="0 0 10 0" Width="30" Height="30"
                                     Background="Transparent" Foreground="White" BorderBrush="Transparent"
                                     FontSize="25" FontWeight="Bold" Click="btnMinimize_Click">
-                                <Image Source="..\..\..\Images\minimize.png" />
+                                <Image Source="\Images\minimize.png" />
                             </Button>
 
                             <Button x:Name="btnMaximize" Margin="10 0 10 0" Width="30" Height="30"
                                     Background="Transparent" Foreground="White" BorderBrush="Transparent"
                                     FontSize="25" FontWeight="Bold" Click="btnMaximize_Click">
-                                <Image Source="..\..\..\Images\maximize.png" />
+                                <Image Source="\Images\maximize.png" />
                             </Button>
 
                             <Button x:Name="btnExit" Margin="10 0 0 0" Width="30" Height="30"
                                     Background="Transparent" Foreground="White" BorderBrush="Transparent"
                                     FontSize="25" FontWeight="Bold" Click="btnExit_Click">
-                                <Image Source="..\..\..\Images\exit.png" />
+                                <Image Source="\Images\exit.png" />
                             </Button>
 
                         </StackPanel>
@@ -175,6 +175,8 @@
                         </StackPanel>
 
                     </Grid>
+
+                    <Frame Grid.Row="1" x:Name="albumFrame" NavigationUIVisibility="Hidden"/>
 
                     <!--#endregion-->
 

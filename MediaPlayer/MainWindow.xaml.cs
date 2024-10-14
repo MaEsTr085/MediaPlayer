@@ -97,7 +97,7 @@ namespace MediaPlayer
             Application.Current.Shutdown();
         }
 
-        private async void btnControlPlayer_Click(object sender, RoutedEventArgs e)
+        private void btnControlPlayer_Click(object sender, RoutedEventArgs e)
         {
             if (!isHide)
                 //gridMain.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
@@ -291,6 +291,12 @@ namespace MediaPlayer
             double windowHeight = this.Height;
             this.Left = (screenWidth / 2) - (windowWidth / 2);
             this.Top = (screenHeight / 2) - (windowHeight / 2);
+        }
+
+        private void Grid_Loaded(object sender, RoutedEventArgs e)
+        {
+            //FrameClass.albumFrame = albumFrame;
+            //FrameClass.albumFrame.Navigate(new AlbumPage());
         }
     }
 }
