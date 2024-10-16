@@ -37,5 +37,10 @@ namespace MediaPlayer
 
             lvAlbumMainTable.ItemsSource = albums;
         }
+
+        private void StackPanel_MouseEnter(object sender, MouseEventArgs e)
+        {
+            
+        }
     }
 }

@@ -18,10 +18,19 @@
                     <WrapPanel Orientation="Horizontal" />
                 </ItemsPanelTemplate>
             </ListView.ItemsPanel>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="{x:Type ListViewItem}">
+                    <Style.Triggers>
+                        <Trigger Property="IsMouseOver" Value="true">
+                            <Setter Property="Background" Value="Transparent" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate>
 
-                    <StackPanel Orientation="Vertical" Width="180" Height="220" Margin="10 10">
+                    <StackPanel Orientation="Vertical" Width="180" Height="220" Margin="10 10" MouseEnter="StackPanel_MouseEnter">
                         <Border Margin="5 5" Width="170" Height="170" CornerRadius="5" BorderThickness="0" Background="#222222">
                             <Image Source="\Images\blank_album_face.png" Width="160" Height="160" Margin="2 2" />
                         </Border>
