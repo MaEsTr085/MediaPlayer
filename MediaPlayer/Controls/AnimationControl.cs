@@ -7,7 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Media.Animation;
 using System.Windows;
 
-namespace MediaPlayer
+namespace MediaPlayer.Controls
 {
     public static class AnimationControl
     {

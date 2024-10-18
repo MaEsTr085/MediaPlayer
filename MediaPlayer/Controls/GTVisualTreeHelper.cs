@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows;
 
-namespace MediaPlayer
+namespace MediaPlayer.Controls
 {
     public static class GTVisualTreeHelper
     {
@@ -15,7 +15,7 @@ namespace MediaPlayer
         {
             if (child == null)
             {
-                return (null);
+                return null;
             }
 
             //get parent item

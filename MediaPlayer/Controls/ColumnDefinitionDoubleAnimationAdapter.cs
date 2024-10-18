@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows;
 
-namespace MediaPlayer
+namespace MediaPlayer.Controls
 {
     public class ColumnDefinitionDoubleAnimationAdapter : Control
     {

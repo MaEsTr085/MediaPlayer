@@ -5,10 +5,15 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 
-namespace MediaPlayer
+namespace MediaPlayer.Classes
 {
     internal class FrameClass
     {
         public static Frame albumFrame;
+        public static Frame homeFrame;
+        public static Frame recentFrame;
+        public static Frame queueFrame;
+        public static Frame playlistFrame;
+        public static Frame settingsFrame;
     }
 }

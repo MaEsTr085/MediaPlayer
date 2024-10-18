@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using System.Reflection;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,6 +11,8 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using MediaPlayer.Classes;
+using MediaPlayer.Controls;
 
 namespace MediaPlayer
 {
@@ -25,7 +28,7 @@ namespace MediaPlayer
         {
             InitializeComponent();
 
-            currentButton = btnTestHome;
+            currentButton = btnHome;
 
             this.MaxWidth = SystemParameters.WorkArea.Width;
             this.MaxHeight = SystemParameters.WorkArea.Height;
@@ -123,31 +126,6 @@ namespace MediaPlayer
 
             CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
             await AnimationControl.AnimateRowHeight(gridPlayerRowDef, 0, 80, animTime, ease);
-        }
-
-        private void btnTest_Click(object sender, RoutedEventArgs e)
-        {
-            Button btn = sender as Button;
-
-            if (btn != null)
-            {
-                if (btn != currentButton)
-                {
-                    //brdTestHome.Background = Brushes.Transparent;
-
-                    Border parent = GTVisualTreeHelper.FindVisualParent<Border>(currentButton);
-
-                    parent.Background = Brushes.Transparent;
-
-                    parent = GTVisualTreeHelper.FindVisualParent<Border>(btn);
-
-                    parent.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(100, 100, 100, 100));
-
-                    //parent.Background = Brushes.Aqua;
-
-                    currentButton = btn;
-                }
-            }
         }
 
         private async void brdLeftZone_MouseEnter(object sender, MouseEventArgs e)
@@ -295,8 +273,81 @@ namespace MediaPlayer
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
         {
-            FrameClass.albumFrame = albumFrame;
+            FrameClass.homeFrame = mainFrame;
+            FrameClass.homeFrame.Navigate(new HomePage());
+        }
+
+        private void btnHome_Click(object sender, RoutedEventArgs e)
+        {
+            FrameClass.homeFrame = mainFrame;
+            FrameClass.homeFrame.Navigate(new HomePage());
+
+            CheckButtonState(sender);
+        }
+
+        private void btnAlbum_Click(object sender, RoutedEventArgs e)
+        {
+            FrameClass.albumFrame = mainFrame;
             FrameClass.albumFrame.Navigate(new AlbumPage());
+
+            CheckButtonState(sender);
+        }
+
+        private void btnRecent_Click(object sender, RoutedEventArgs e)
+        {
+            FrameClass.recentFrame = mainFrame;
+            FrameClass.recentFrame.Navigate(new RecentPage());
+
+            CheckButtonState(sender);
+        }
+
+        private void btnQueue_Click(object sender, RoutedEventArgs e)
+        {
+            FrameClass.queueFrame = mainFrame;
+            FrameClass.queueFrame.Navigate(new QueuePage());
+
+            CheckButtonState(sender);
+        }
+
+        private void btnPlaylist_Click(object sender, RoutedEventArgs e)
+        {
+            FrameClass.playlistFrame = mainFrame;
+            FrameClass.playlistFrame.Navigate(new PlaylistPage());
+
+            CheckButtonState(sender);
+        }
+
+        private void btnSettings_Click(object sender, RoutedEventArgs e)
+        {
+            FrameClass.settingsFrame = mainFrame;
+            FrameClass.settingsFrame.Navigate(new SettingsPage());
+
+            CheckButtonState(sender);
+        }
+
+        private void CheckButtonState(object sender)
+        {
+            Button btn = sender as Button;
+
+            if (btn != null)
+            {
+                if (btn != currentButton)
+                {
+                    //brdTestHome.Background = Brushes.Transparent;
+
+                    Border parent = GTVisualTreeHelper.FindVisualParent<Border>(currentButton);
+
+                    parent.Background = Brushes.Transparent;
+
+                    parent = GTVisualTreeHelper.FindVisualParent<Border>(btn);
+
+                    parent.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(100, 100, 100, 100));
+
+                    //parent.Background = Brushes.Aqua;
+
+                    currentButton = btn;
+                }
+            }
         }
     }
 }
