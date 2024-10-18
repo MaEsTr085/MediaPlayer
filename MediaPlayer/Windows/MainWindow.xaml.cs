@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -13,6 +14,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using MediaPlayer.Classes;
 using MediaPlayer.Controls;
+using WpfScreenHelper;
 
 namespace MediaPlayer
 {
@@ -53,15 +55,19 @@ namespace MediaPlayer
             {
                 if (isMaximized)
                 {
-                    this.WindowState = WindowState.Normal;
-                    this.Width = 1080;
-                    this.Height = 720;
+                    //this.WindowState = WindowState.Normal;
+                    //this.Width = 1024;
+                    //this.Height = 640;
+
+                    AnimateToNormalState();
 
                     isMaximized = false;
                 }
                 else
                 {
-                    this.WindowState = WindowState.Maximized;
+                    //this.WindowState = WindowState.Maximized;
+
+                    AnimateToMaximizedState();
 
                     isMaximized = true;
                 }
@@ -190,8 +196,14 @@ namespace MediaPlayer
 
         private void AnimateToMaximizedState()
         {
-            this.Top = SystemParameters.WorkArea.Top;
-            this.Left = SystemParameters.WorkArea.Left;
+            //this.Top = SystemParameters.WorkArea.Top;
+            //this.Left = SystemParameters.WorkArea.Left;
+
+            WindowInteropHelper windowInteropHelper = new WindowInteropHelper(this);
+            Screen currentScreen = Screen.FromHandle(windowInteropHelper.Handle);
+
+            this.Top = currentScreen.WorkingArea.Top;
+            this.Left = currentScreen.WorkingArea.Left;
 
             // Сохраняем текущие размеры окна
             double startWidth = this.Width;

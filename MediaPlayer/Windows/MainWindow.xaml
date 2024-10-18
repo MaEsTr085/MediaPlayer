@@ -7,6 +7,9 @@
         mc:Ignorable="d"
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
         AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated">
+    <Window.Resources>
+        
+    </Window.Resources>
 
     <!--<WindowChrome.WindowChrome>
         <WindowChrome GlassFrameThickness="0" CornerRadius="0" CaptionHeight="0" UseAeroCaptionButtons="False" ResizeBorderThickness="7"/>
@@ -199,6 +202,16 @@
 
             <Grid Grid.Row="1">
 
+                <StackPanel Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="0:00:00" Margin="20 0 20 0"/>
+                        <Slider Maximum="100" Width="800" Style="{DynamicResource SliderStyle1}"/>
+                        <TextBlock Text="99:99:99" Margin="20 0 20 0"/>
+                    </StackPanel>
+                    
+                </StackPanel>
+                
             </Grid>
 
             <!--#endregion-->
