@@ -32,8 +32,14 @@ namespace MediaPlayer
 
             currentButton = btnHome;
 
-            this.MaxWidth = SystemParameters.WorkArea.Width;
-            this.MaxHeight = SystemParameters.WorkArea.Height;
+            //this.MaxWidth = SystemParameters.WorkArea.Width;
+            //this.MaxHeight = SystemParameters.WorkArea.Height;
+
+            WindowInteropHelper windowInteropHelper = new WindowInteropHelper(this);
+            Screen currentScreen = Screen.FromHandle(windowInteropHelper.Handle);
+
+            this.MaxWidth = currentScreen.WorkingArea.Width;
+            this.MaxHeight = currentScreen.WorkingArea.Height;
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -209,9 +215,13 @@ namespace MediaPlayer
             double startWidth = this.Width;
             double startHeight = this.Height;
 
+            //// Получаем максимальные размеры экрана
+            //double maxWidth = SystemParameters.PrimaryScreenWidth;
+            //double maxHeight = SystemParameters.PrimaryScreenHeight;
+
             // Получаем максимальные размеры экрана
-            double maxWidth = SystemParameters.PrimaryScreenWidth;
-            double maxHeight = SystemParameters.PrimaryScreenHeight;
+            double maxWidth = currentScreen.WorkingArea.Width;
+            double maxHeight = currentScreen.WorkingArea.Height;
 
             // Создаем анимацию для ширины
             DoubleAnimation widthAnimation = new DoubleAnimation()
@@ -275,12 +285,23 @@ namespace MediaPlayer
 
         private void CenterWindowOnScreen()
         {
-            double screenWidth = System.Windows.SystemParameters.PrimaryScreenWidth;
-            double screenHeight = System.Windows.SystemParameters.PrimaryScreenHeight;
+            WindowInteropHelper windowInteropHelper = new WindowInteropHelper(this);
+            Screen currentScreen = Screen.FromHandle(windowInteropHelper.Handle);
+
+            double screenWidth = currentScreen.WorkingArea.Width;
+            double screenHeight = currentScreen.WorkingArea.Height;
+
+            //double screenWidth = System.Windows.SystemParameters.PrimaryScreenWidth;
+            //double screenHeight = System.Windows.SystemParameters.PrimaryScreenHeight;
+
             double windowWidth = this.Width;
             double windowHeight = this.Height;
-            this.Left = (screenWidth / 2) - (windowWidth / 2);
-            this.Top = (screenHeight / 2) - (windowHeight / 2);
+
+            //this.Left = (screenWidth / 2) - (windowWidth / 2);
+            //this.Top = (screenHeight / 2) - (windowHeight / 2);
+
+            this.Left = currentScreen.WorkingArea.Left + (screenWidth / 2) - (windowWidth / 2);
+            this.Top = currentScreen.WorkingArea.Top + (screenHeight / 2) - (windowHeight / 2);
         }
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
