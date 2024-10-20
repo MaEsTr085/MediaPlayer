@@ -23,6 +23,8 @@ namespace MediaPlayer
         private bool isMaximized = false;
         private bool isHide = false;
         private bool isWindowHide = false;
+        private double currentWindowWidth;
+        private double currentWindowHeight;
 
         private Button currentButton;
 
@@ -40,6 +42,9 @@ namespace MediaPlayer
 
             this.MaxWidth = currentScreen.WorkingArea.Width;
             this.MaxHeight = currentScreen.WorkingArea.Height;
+
+            currentWindowWidth = this.Width;
+            currentWindowHeight = this.Height;
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -82,6 +87,10 @@ namespace MediaPlayer
 
         private void btnMinimize_Click(object sender, RoutedEventArgs e)
         {
+            currentWindowHeight = this.Height;
+
+            double cur = this.ActualHeight;
+
             DoubleAnimation heightAnimation = new DoubleAnimation
             {
                 To = 0,
@@ -188,7 +197,8 @@ namespace MediaPlayer
             {
                 DoubleAnimation heightAnimation = new DoubleAnimation
                 {
-                    To = 640,
+                    From = 0,
+                    To = currentWindowHeight,
                     Duration = new Duration(TimeSpan.FromSeconds(0.3))
                 };
 
@@ -196,7 +206,7 @@ namespace MediaPlayer
 
                 isWindowHide = !isWindowHide;
 
-                this.Height = 640;
+                this.Height = currentWindowHeight;
             }
         }
 
