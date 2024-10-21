@@ -218,8 +218,8 @@ namespace MediaPlayer
             WindowInteropHelper windowInteropHelper = new WindowInteropHelper(this);
             Screen currentScreen = Screen.FromHandle(windowInteropHelper.Handle);
 
-            this.Top = currentScreen.WorkingArea.Top;
-            this.Left = currentScreen.WorkingArea.Left;
+            this.Top = currentScreen.WpfWorkingArea.Top;
+            this.Left = currentScreen.WpfWorkingArea.Left;
 
             // Сохраняем текущие размеры окна
             double startWidth = this.Width;
@@ -230,8 +230,8 @@ namespace MediaPlayer
             //double maxHeight = SystemParameters.PrimaryScreenHeight;
 
             // Получаем максимальные размеры экрана
-            double maxWidth = currentScreen.WorkingArea.Width;
-            double maxHeight = currentScreen.WorkingArea.Height;
+            double maxWidth = currentScreen.WpfWorkingArea.Width;
+            double maxHeight = currentScreen.WpfWorkingArea.Height;
 
             // Создаем анимацию для ширины
             DoubleAnimation widthAnimation = new DoubleAnimation()
@@ -298,8 +298,8 @@ namespace MediaPlayer
             WindowInteropHelper windowInteropHelper = new WindowInteropHelper(this);
             Screen currentScreen = Screen.FromHandle(windowInteropHelper.Handle);
 
-            double screenWidth = currentScreen.WorkingArea.Width;
-            double screenHeight = currentScreen.WorkingArea.Height;
+            double screenWidth = currentScreen.WpfWorkingArea.Width;
+            double screenHeight = currentScreen.WpfWorkingArea.Height;
 
             //double screenWidth = System.Windows.SystemParameters.PrimaryScreenWidth;
             //double screenHeight = System.Windows.SystemParameters.PrimaryScreenHeight;
@@ -310,8 +310,8 @@ namespace MediaPlayer
             //this.Left = (screenWidth / 2) - (windowWidth / 2);
             //this.Top = (screenHeight / 2) - (windowHeight / 2);
 
-            this.Left = currentScreen.WorkingArea.Left + (screenWidth / 2) - (windowWidth / 2);
-            this.Top = currentScreen.WorkingArea.Top + (screenHeight / 2) - (windowHeight / 2);
+            this.Left = currentScreen.WpfWorkingArea.Left + (screenWidth / 2) - (windowWidth / 2);
+            this.Top = currentScreen.WpfWorkingArea.Top + (screenHeight / 2) - (windowHeight / 2);
         }
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
