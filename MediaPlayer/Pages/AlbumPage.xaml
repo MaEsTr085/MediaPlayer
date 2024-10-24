@@ -12,17 +12,17 @@
         
         <!--#region MainTable-->
 
-        <ListView Style="{DynamicResource ListViewStyle1}" x:Name="lvAlbumMainTable" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListView x:Name="lvAlbumMainTable" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListView.ItemsPanel>
                 <ItemsPanelTemplate>
                     <WrapPanel Orientation="Horizontal" />
                 </ItemsPanelTemplate>
             </ListView.ItemsPanel>
-            <!--<ListView.ItemContainerStyle />-->
+            <ListViewItem Template="{DynamicResource ListViewItemTemplate1}" Content="ListViewItem"/>
             <ListView.ItemTemplate>
                 <DataTemplate>
 
-                    <StackPanel Orientation="Vertical" Width="200" Height="240" Margin="10 10" MouseEnter="StackPanel_MouseEnter">
+                    <StackPanel Orientation="Vertical" Width="200" Height="240" Margin="10 10">
                         <Border Margin="5 5" Width="190" Height="190" CornerRadius="5" BorderThickness="0" Background="#222222">
                             <Image Source="\Images\blank_album_face.png" Width="180" Height="180" Margin="2 2" />
                         </Border>

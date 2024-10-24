@@ -24,6 +24,8 @@ namespace MediaPlayer
         public AlbumPage()
         {
             InitializeComponent();
+
+            lvAlbumMainTable.Items.Clear();
         }
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
@@ -39,9 +41,9 @@ namespace MediaPlayer
             lvAlbumMainTable.ItemsSource = albums;
         }
 
-        private void StackPanel_MouseEnter(object sender, MouseEventArgs e)
-        {
+        //private void StackPanel_MouseEnter(object sender, MouseEventArgs e)
+        //{
             
-        }
+        //}
     }
 }
