@@ -52,38 +52,38 @@ namespace MediaPlayer
 
         }
 
-        private void Border_MouseDown(object sender, MouseButtonEventArgs e)
-        {
-            if (e.ChangedButton == MouseButton.Left)
-            {
-                this.DragMove();
-            }
-        }
+        //private void Border_MouseDown(object sender, MouseButtonEventArgs e)
+        //{
+        //    if (e.ChangedButton == MouseButton.Left)
+        //    {
+        //        this.DragMove();
+        //    }
+        //}
 
-        private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-        {
-            if (e.ClickCount == 2)
-            {
-                if (isMaximized)
-                {
-                    //this.WindowState = WindowState.Normal;
-                    //this.Width = 1024;
-                    //this.Height = 640;
+        //private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        //{
+        //    if (e.ClickCount == 2)
+        //    {
+        //        if (isMaximized)
+        //        {
+        //            //this.WindowState = WindowState.Normal;
+        //            //this.Width = 1024;
+        //            //this.Height = 640;
 
-                    AnimateToNormalState();
+        //            AnimateToNormalState();
 
-                    isMaximized = false;
-                }
-                else
-                {
-                    //this.WindowState = WindowState.Maximized;
+        //            isMaximized = false;
+        //        }
+        //        else
+        //        {
+        //            //this.WindowState = WindowState.Maximized;
 
-                    AnimateToMaximizedState();
+        //            AnimateToMaximizedState();
 
-                    isMaximized = true;
-                }
-            }
-        }
+        //            isMaximized = true;
+        //        }
+        //    }
+        //}
 
         private void btnMinimize_Click(object sender, RoutedEventArgs e)
         {
@@ -138,7 +138,7 @@ namespace MediaPlayer
             TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 
             CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
-            await AnimationControl.AnimateRowHeight(gridPlayerRowDef, 80, 0, animTime, ease);
+            await AnimationControl.AnimateRowHeight(gridPlayerRowDef, 120, 0, animTime, ease);
         }
 
         private async void AnimatePlayerShow()
@@ -146,7 +146,7 @@ namespace MediaPlayer
             TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 
             CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
-            await AnimationControl.AnimateRowHeight(gridPlayerRowDef, 0, 80, animTime, ease);
+            await AnimationControl.AnimateRowHeight(gridPlayerRowDef, 0, 120, animTime, ease);
         }
 
         private async void brdLeftZone_MouseEnter(object sender, MouseEventArgs e)
@@ -389,6 +389,39 @@ namespace MediaPlayer
                     //parent.Background = Brushes.Aqua;
 
                     currentButton = btn;
+                }
+            }
+        }
+
+        private void Border_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                this.DragMove();
+            }
+        }
+
+        private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2)
+            {
+                if (isMaximized)
+                {
+                    //this.WindowState = WindowState.Normal;
+                    //this.Width = 1024;
+                    //this.Height = 640;
+
+                    AnimateToNormalState();
+
+                    isMaximized = false;
+                }
+                else
+                {
+                    //this.WindowState = WindowState.Maximized;
+
+                    AnimateToMaximizedState();
+
+                    isMaximized = true;
                 }
             }
         }

@@ -15,14 +15,14 @@
         <WindowChrome GlassFrameThickness="0" CornerRadius="0" CaptionHeight="0" UseAeroCaptionButtons="False" ResizeBorderThickness="7"/>
     </WindowChrome.WindowChrome>-->
 
-    <Border Background="#2B2B2B" CornerRadius="6" MouseDown="Border_MouseDown" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+    <Border Background="#2B2B2B" CornerRadius="6">
         <Grid x:Name="gridMain">
 
             <!--#region MainZone-->
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
-                <RowDefinition x:Name="gridPlayerRowDef" Height="80"/>
+                <RowDefinition x:Name="gridPlayerRowDef" Height="120"/>
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0" x:Name="gridLeftZone">
@@ -136,36 +136,39 @@
 
                     <!--#region Header-->
 
-                    <Grid Grid.Row="0">
+                    <Border Grid.Row="0" Background="Transparent" BorderThickness="0" Margin="0 0 0 0" MouseDown="Border_MouseDown" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+                        <Grid>
 
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="160"/>
-                        </Grid.ColumnDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="160"/>
+                            </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
 
-                            <Button x:Name="btnMinimize" Margin="0 0 10 0" Width="30" Height="30"
-                                    Background="Transparent" Foreground="White" BorderBrush="Transparent"
-                                    FontSize="25" FontWeight="Bold" Click="btnMinimize_Click">
-                                <Image Source="\Images\minimize.png" />
-                            </Button>
+                                <Button x:Name="btnMinimize" Margin="0 0 10 0" Width="30" Height="30"
+                                            Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                                            FontSize="25" FontWeight="Bold" Click="btnMinimize_Click">
+                                    <Image Source="\Images\minimize.png" />
+                                </Button>
 
-                            <Button x:Name="btnMaximize" Margin="10 0 10 0" Width="30" Height="30"
-                                    Background="Transparent" Foreground="White" BorderBrush="Transparent"
-                                    FontSize="25" FontWeight="Bold" Click="btnMaximize_Click">
-                                <Image Source="\Images\maximize.png" />
-                            </Button>
+                                <Button x:Name="btnMaximize" Margin="10 0 10 0" Width="30" Height="30"
+                                            Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                                            FontSize="25" FontWeight="Bold" Click="btnMaximize_Click">
+                                    <Image Source="\Images\maximize.png" />
+                                </Button>
 
-                            <Button x:Name="btnExit" Margin="10 0 0 0" Width="30" Height="30"
-                                    Background="Transparent" Foreground="White" BorderBrush="Transparent"
-                                    FontSize="25" FontWeight="Bold" Click="btnExit_Click">
-                                <Image Source="\Images\exit.png" />
-                            </Button>
+                                <Button x:Name="btnExit" Margin="10 0 0 0" Width="30" Height="30"
+                                            Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                                            FontSize="25" FontWeight="Bold" Click="btnExit_Click">
+                                    <Image Source="\Images\exit.png" />
+                                </Button>
 
-                        </StackPanel>
+                            </StackPanel>
 
-                    </Grid>
+                        </Grid>
+                    </Border>
+                    
 
                     <!--#endregion-->
 
@@ -209,7 +212,29 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="0" Margin="0 10 20 0" Text="0:00:00" Foreground="White" TextAlignment="Right"/>
-                <Slider Grid.Column="1" Margin="0 10 0 0" Maximum="100" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}"/>
+                <Slider Grid.Column="1" Margin="0 10 0 0" Height="30" VerticalAlignment="Top" Maximum="100" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}"/>
+                <StackPanel Grid.Column="1" Margin="0 20 0 0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                    <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="0 0 15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" >
+                        <Border Width="38" Height="38" BorderThickness="4" BorderBrush="LightSlateGray" CornerRadius="50">
+                            <Image Source="\Images\skip_left.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                    </Button>
+
+                    <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Width="50" Height="50" Background="Transparent" BorderThickness="0" Cursor="Hand" >
+                        <Border Width="48" Height="48" BorderThickness="4" BorderBrush="Orange" CornerRadius="50">
+                            <Image Source="\Images\play.png" Width="35" Height="35" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                    </Button>
+
+                    <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0 0 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" >
+                        <Border Width="38" Height="38" BorderThickness="4" BorderBrush="LightSlateGray" CornerRadius="50">
+                            <Image Source="\Images\skip_right.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                    </Button>
+
+                </StackPanel>
+                
                 <TextBlock Grid.Column="2" Margin="20 10 0 0" Text="99:99:99" Foreground="White" TextAlignment="Left"/>
 
             </Grid>

@@ -18,7 +18,10 @@
     <None Remove="Images\minimize.png" />
     <None Remove="Images\music-album.png" />
     <None Remove="Images\music.png" />
+    <None Remove="Images\play.png" />
     <None Remove="Images\setting.png" />
+    <None Remove="Images\skip_left.png" />
+    <None Remove="Images\skip_right.png" />
     <None Remove="Images\vynil.png" />
   </ItemGroup>
 
@@ -28,6 +31,7 @@
 
   <ItemGroup>
     <Resource Include="Images\blank_album_face.png" />
+    <Resource Include="Images\play.png" />
     <Resource Include="Images\setting.png" />
   </ItemGroup>
 
@@ -46,6 +50,8 @@
     <Resource Include="Images\maximize.png" />
     <Resource Include="Images\minimize.png" />
     <Resource Include="Images\music.png" />
+    <Resource Include="Images\skip_left.png" />
+    <Resource Include="Images\skip_right.png" />
     <Resource Include="Images\vynil.png" />
   </ItemGroup>
 
