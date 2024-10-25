@@ -9,32 +9,162 @@
       Title="AlbumPage" Background="#2B2B2B">
 
     <Grid Loaded="Grid_Loaded">
-        
-        <!--#region MainTable-->
 
-        <ListView x:Name="lvAlbumMainTable" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <ListView.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel Orientation="Horizontal" />
-                </ItemsPanelTemplate>
-            </ListView.ItemsPanel>
-            <ListViewItem Template="{DynamicResource ListViewItemTemplate1}" Content="ListViewItem"/>
-            <ListView.ItemTemplate>
-                <DataTemplate>
+        <TabControl x:Name="tcAlbums" Background="Transparent" BorderThickness="0">
+            <TabItem x:Name="tcItemAlbums">
+                <TabItem.Header>
+                    <TextBlock Text="Альбомы"/>
+                </TabItem.Header>
+                <TabItem.Content>
+                    <Grid>
 
-                    <StackPanel Orientation="Vertical" Width="200" Height="240" Margin="10 10">
-                        <Border Margin="5 5" Width="190" Height="190" CornerRadius="5" BorderThickness="0" Background="#222222">
-                            <Image Source="\Images\blank_album_face.png" Width="180" Height="180" Margin="2 2" />
-                        </Border>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="100" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                        <TextBlock Text="{Binding Name}" />
-                        <TextBlock Text="{Binding Artist}" />
-                    </StackPanel>
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+                            <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Border Margin="20 0" Background="Orange" BorderThickness="0" CornerRadius="6">
+                                    <Button Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Image Source="\Images\shuffle.png" Width="16" Height="16" Margin="0 0 5 0"/>
+                                            <TextBlock Text="Воспроизвести в случайном порядке" Margin="5 0 0 0" TextAlignment="Center" Foreground="#222222" FontSize="14" FontFamily="Arial" />
+                                        </StackPanel>
+                                    </Button>
+                                </Border>
+                            </StackPanel>
 
-        <!--#endregion-->
+                            <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Margin="0 0 20 0" Background="Transparent" BorderThickness="0" CornerRadius="6">
+                                    <Button Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="Сортировать по:" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Arial" />
+                                            <TextBlock Text="Исполнитель" Margin="5 0" TextAlignment="Center" Foreground="Orange" FontSize="14" FontFamily="Arial" />
+                                            <Image Source="\Images\show_list.png" Width="16" Height="16"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Border>
+                            </StackPanel>
+
+                        </Grid>
+
+                        <!--#region MainTable-->
+
+                        <ListView Grid.Row="1" x:Name="lvAlbumMainTable" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListViewItem">
+                                                <Border Name="border" 
+                        BorderBrush="Transparent" 
+                        BorderThickness="1" 
+                        Background="Transparent" CornerRadius="6">
+                                                    <ContentPresenter />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#434343" />
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=brdItem}" Value="True">
+                                                        <Setter Property="Background" Value="Black" />
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+
+                                    <Grid>
+                                        <StackPanel Orientation="Vertical" Width="200" Height="250">
+                                            <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="6" BorderThickness="0">
+                                                <Image Source="\Images\blank_album_face.png" Width="191" Height="191" />
+
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="#222222" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
+                                                                <Setter Property="Background" Value="Black" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+
+                                            <TextBlock Text="{Binding Name}" Margin="5 5" Foreground="White" FontSize="15" FontFamily="Arial" />
+                                            <TextBlock Text="{Binding Artist}" Margin="5 5" Foreground="White" FontSize="13" FontFamily="Arial" />
+                                        </StackPanel>
+                                        <StackPanel Panel.ZIndex="2" Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Left" Width="200" Height="250" Margin="4 4">
+                                            <Border Margin="15 15 0 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" VerticalAlignment="Top" HorizontalAlignment="Left" CornerRadius="10">
+                                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                                                    <CheckBox.LayoutTransform>
+                                                        <ScaleTransform ScaleX="1.5" ScaleY="1.5" />
+                                                    </CheckBox.LayoutTransform>
+
+                                                    <CheckBox.Style>
+
+                                                        <Style TargetType="CheckBox">
+                                                            <Setter Property="Opacity" Value="0" />
+                                                            <Setter Property="IsEnabled" Value="False" />
+                                                            <Setter Property="Background" Value="DarkGray" />
+                                                            <Setter Property="BorderBrush" Value="LightGray" />
+                                                            <Setter Property="BorderThickness" Value="1" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
+                                                                    <Setter Property="Opacity" Value="0.8" />
+                                                                    <Setter Property="IsEnabled" Value="True" />
+                                                                </DataTrigger>
+
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Background" Value="Gray" />
+                                                                    <Setter Property="BorderBrush" Value="Black" />
+                                                                    <Setter Property="BorderThickness" Value="1" />
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+
+                                                    </CheckBox.Style>
+
+                                                </CheckBox>
+                                            </Border>
+                                        </StackPanel>
+
+                                    </Grid>
+
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+
+                        <!--#endregion-->
+
+                    </Grid>
+                </TabItem.Content>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <TextBlock Text="Композиции"/>
+                </TabItem.Header>
+                <TabItem.Content>
+                    <TextBlock Text="Композиции"/>
+                </TabItem.Content>
+            </TabItem>
+        </TabControl>
+
     </Grid>
 </Page>

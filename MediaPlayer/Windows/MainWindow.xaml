@@ -16,6 +16,11 @@
     </WindowChrome.WindowChrome>-->
 
     <Border Background="#2B2B2B" CornerRadius="6">
+        <!--<Border Background="#2B2B2B" CornerRadius="6" Margin="5 5">-->
+        <!--<Border.Effect>
+            <DropShadowEffect BlurRadius="5" Direction="-45"
+                              RenderingBias="Quality" ShadowDepth="2"/>
+        </Border.Effect>-->
         <Grid x:Name="gridMain">
 
             <!--#region MainZone-->
