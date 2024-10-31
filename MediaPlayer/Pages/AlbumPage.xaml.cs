@@ -43,6 +43,15 @@ namespace MediaPlayer
             //}
 
             //lvAlbumMainTable.ItemsSource = albums;
+
+            List<Track> tracks = new List<Track>();
+
+            for (int i = 1; i <= 5; i++)
+            {
+                tracks.Add(new Track($"Track{i}", $"Artist{i}", $"Album{i}", "1985", "Hard Rock", "4:00"));
+            }
+
+            lvTracks.ItemsSource = tracks;
         }
 
         private void btnRandomOrder_Click(object sender, RoutedEventArgs e)

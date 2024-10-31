@@ -347,8 +347,6 @@
             </Style>
         </ResourceDictionary>
 
-        
-        
         <!--#region VerticalScrollBar-->
 
         <Style x:Key="ScrollBarLineButtonStyle" TargetType="{x:Type RepeatButton}">
@@ -482,8 +480,17 @@
         <!--#endregion-->
 
 
+        <!--<Style x:Key="CustomListViewItemStyle" TargetType="{x:Type ListViewItem}">
+            <Style.Triggers>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                    <Setter Property="Background" Value="#2C2C2C"></Setter>
+                </Trigger>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="#262626"></Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>-->
 
-        
 
 
     </Application.Resources>
