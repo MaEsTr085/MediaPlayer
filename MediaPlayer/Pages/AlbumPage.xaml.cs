@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,38 +14,152 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using MediaPlayer.Classes;
+using TagLib;
 
 namespace MediaPlayer
 {
-    /// <summary>
-    /// Логика взаимодействия для AlbumPage.xaml
-    /// </summary>
     public partial class AlbumPage : Page
     {
+        List<string> files;
+
         public AlbumPage()
         {
             InitializeComponent();
 
             lvAlbumMainTable.Items.Clear();
+
+            files = new List<string>();
         }
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
         {
-            tcAlbums.SelectedIndex = 0;
+            //tcAlbums.SelectedIndex = 0;
+
+            //List<Album> albums = new List<Album>();
+
+            //for (int i = 1; i <= 20; i++)
+            //{
+            //    albums.Add(new Album($"Album{i}", $"Artist{i}", new byte[0]));
+            //}
+
+            //lvAlbumMainTable.ItemsSource = albums;
+        }
+
+        private void btnRandomOrder_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBox.Show("Загружено!");
+
+            string dirName = @"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered";
+
+            files = new List<string>();
+
+            if (Directory.Exists(dirName))
+            {
+                files = GetFilesInDirectory(dirName);
+            }
+
+            List<string> albumsName = new List<string>();
 
             List<Album> albums = new List<Album>();
 
-            for (int i = 1; i <= 20; i++)
+            List<string> files_temp = new List<string>();
+
+            foreach (var file in files)
             {
-                albums.Add(new Album($"Album{i}", $"Artist{i}"));
+                string file_format = file.Split(new char[] { '.' }, StringSplitOptions.RemoveEmptyEntries).Last();
+                if (file_format == "mp3" ||
+                    file_format == "m4a")
+                {
+                    files_temp.Add(file);
+                }
+            }
+
+            files = files_temp;
+
+            foreach (var file in files)
+            {
+                var audioFile = TagLib.File.Create(file);
+
+                if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
+                {
+                    if (audioFile.Tag.Album != null)
+                        if (!albumsName.Contains(audioFile.Tag.Album))
+                        {
+                            if (audioFile.Tag.Track == 1)
+                            {
+                                if (audioFile.Tag.Pictures.Length > 0)
+                                {
+                                    var picture = audioFile.Tag.Pictures[0];
+
+                                    byte[] imageData = picture.Data.Data;
+
+                                    MemoryStream mStream = new MemoryStream();
+                                    mStream.Write(imageData, 0, Convert.ToInt32(imageData.Length));
+                                    mStream.Position = 0; // Сброс позиции потока
+
+                                    BitmapImage bm = new BitmapImage();
+                                    bm.BeginInit();
+                                    bm.StreamSource = mStream;
+                                    bm.CacheOption = BitmapCacheOption.OnLoad; // Опция, чтобы загрузить изображение в память
+                                    bm.EndInit();
+                                    bm.Freeze(); // Делает объект потокобезопасным
+                                    mStream.Dispose(); // Теперь безопасно уничтожить 
+
+                                    albums.Add(new Album(audioFile.Tag.Album, string.Join("/", audioFile.Tag.Performers), bm));
+                                }
+                            }
+                        };
+                }
             }
 
             lvAlbumMainTable.ItemsSource = albums;
         }
 
-        //private void StackPanel_MouseEnter(object sender, MouseEventArgs e)
-        //{
-            
-        //}
+        private List<string> GetFiles(string directoryPath)
+        {
+            List<string> files = new List<string>();
+
+            if (Directory.Exists(directoryPath))
+            {
+                List<string> dirs = new List<string>();
+                if (Directory.GetDirectories(directoryPath) != null)
+                    dirs = Directory.GetDirectories(directoryPath).ToList();
+
+                if (dirs.Count > 0)
+                    foreach (var dir in dirs)
+                        files.AddRange(GetFilesInDirectory(dir));
+
+                return files;
+            }
+            else
+            {
+                return files;
+            }
+        }
+
+        private List<string> GetFilesInDirectory(string directoryPath)
+        {
+            List<string> files = new List<string>();
+            if (Directory.Exists(directoryPath))
+            {
+                List<string> dirs = new List<string>();
+                if (Directory.GetDirectories(directoryPath) != null)
+                    dirs = Directory.GetDirectories(directoryPath).ToList();
+
+                if (Directory.GetFiles(directoryPath) != null)
+                    files = Directory.GetFiles(directoryPath).ToList();
+
+                foreach (var dir in dirs)
+                {
+                    files.AddRange(GetFilesInDirectory(dir));
+                }
+
+                return files;
+            }
+            else
+            {
+                return files;
+            }
+        }
     }
 }

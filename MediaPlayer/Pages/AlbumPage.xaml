@@ -31,7 +31,7 @@
 
                             <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
                                 <Border Margin="20 0" Background="Orange" BorderThickness="0" CornerRadius="6">
-                                    <Button Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40">
+                                    <Button x:Name="btnRandomOrder" Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40" Click="btnRandomOrder_Click">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Image Source="\Images\shuffle.png" Width="16" Height="16" Margin="0 0 5 0"/>
                                             <TextBlock Text="Воспроизвести в случайном порядке" Margin="5 0 0 0" TextAlignment="Center" Foreground="#222222" FontSize="14" FontFamily="Arial" />
@@ -72,7 +72,7 @@
                                                     <Trigger Property="IsMouseOver" Value="True">
                                                         <Setter TargetName="border" Property="Background" Value="#434343" />
                                                     </Trigger>
-                                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=brdItem}" Value="True">
+                                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
                                                         <Setter Property="Background" Value="Black" />
                                                     </DataTrigger>
                                                 </ControlTemplate.Triggers>
@@ -92,7 +92,8 @@
                                     <Grid>
                                         <StackPanel Orientation="Vertical" Width="200" Height="250">
                                             <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="6" BorderThickness="0">
-                                                <Image Source="\Images\blank_album_face.png" Width="191" Height="191" />
+                                                <!--<Image Source="\Images\blank_album_face.png" Width="191" Height="191" />-->
+                                                <Image Source="{Binding AlbumImage}" Width="191" Height="191" />
 
                                                 <Border.Style>
                                                     <Style TargetType="Border">
