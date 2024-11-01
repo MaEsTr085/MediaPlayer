@@ -202,18 +202,17 @@
 
                         <!--#region TrackTable-->
 
-                        <ListView x:Name="lvTracks" Grid.Row="1" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        <ListBox x:Name="lvTracks" Grid.Row="1" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding tracks}"
                                   AlternationCount="2">
 
-                            <ListView.ItemContainerStyle>
-                                <Style TargetType="ListViewItem">
+                            <ListBox.ItemContainerStyle>
+                                <!--<Style TargetType="ListViewItem">
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="ListViewItem">
                                                 <Border Name="border" 
                                                     BorderBrush="Transparent" 
-                                                    BorderThickness="0"
-                                                    Background="Transparent" CornerRadius="10"
+                                                    BorderThickness="0" CornerRadius="10"
                                                     Margin="0 5">
                                                     <ContentPresenter />
                                                 </Border>
@@ -228,29 +227,46 @@
                                             </ControlTemplate>
                                         </Setter.Value>
                                     </Setter>
-                                </Style>
-                            </ListView.ItemContainerStyle>
+                                </Style>-->
 
-                            <ListView.ItemTemplate>
+                                <Style TargetType="{x:Type ListBoxItem}">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                <Border x:Name="brd" Background="{TemplateBinding Background}" 
+             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                                                    <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <!--<Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                                        <Setter Property="Background" Value="Orange"/>
+                                                    </Trigger>-->
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter Property="Background" Value="#2b2b2b"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+
+                            <ListBox.ItemTemplate>
 
                                 <DataTemplate>
 
                                     <Grid>
 
-                                        <Border x:Name="brdListViewItem" Width="{Binding Path=ActualWidth, ElementName=lvTracks}" Height="50" BorderThickness="0" CornerRadius="10">
+                                        <Border x:Name="brdListViewItem" Width="{Binding Path=ActualWidth, ElementName=lvTracks}" Height="50" BorderThickness="0" CornerRadius="10"
+                                                Background="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=Background}">
 
                                             <Border.Style>
                                                 <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="#2b2b2b" />
+                                                    <Setter Property="Background" Value="#2b2b2b"/>
                                                     <Style.Triggers>
-                                                        <Trigger Property="ItemsControl.AlternationIndex" Value="0">
-                                                            <Setter Property="Background" Value="#434343"/>
-                                                        </Trigger>
-                                                        <Trigger Property="ItemsControl.AlternationIndex" Value="1">
-                                                            <Setter Property="Background" Value="#2b2b2b"/>
-                                                        </Trigger>
-                                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
-                                                            <Setter Property="Background" Value="Black" />
+                                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=(ItemsControl.AlternationIndex)}" Value="1">
+                                                            <Setter Property="Background" Value="Orange"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -302,13 +318,44 @@
                                     
                                 </DataTemplate>
                                 
-                            </ListView.ItemTemplate>
+                            </ListBox.ItemTemplate>
                             
-                        </ListView>
+                        </ListBox>
 
                         <!--#endregion-->
 
-                        </Grid>
+                        <!--<ListBox x:Name="lvTracks" Grid.Row="1" Margin="5" AlternationCount="2" Background="Transparent">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="{x:Type ListBoxItem}">
+                                    <Setter Property="Margin" Value="5,3"/>
+                                    <Setter Property="Padding" Value="5"/>
+                                    <Setter Property="Background" Value="LightSteelBlue"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                <Border x:Name="brd" Background="{TemplateBinding Background}" 
+                                         BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                                                    <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                                        <Setter Property="Background" Value="Orange"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter Property="Background" Value="LimeGreen"/>
+                                                        <Setter Property="Foreground" Value="White"/>
+                                                        <Setter Property="BorderThickness" Value="1"/>
+                                                        <Setter Property="BorderBrush" Value="Black"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>-->
+
+                    </Grid>
 
                 </TabItem.Content>
             </TabItem>
