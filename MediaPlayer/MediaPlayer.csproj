@@ -19,6 +19,7 @@
     <None Remove="Images\minimize.png" />
     <None Remove="Images\music-album.png" />
     <None Remove="Images\music.png" />
+    <None Remove="Images\pause.png" />
     <None Remove="Images\play.png" />
     <None Remove="Images\setting.png" />
     <None Remove="Images\show_list.png" />
@@ -40,6 +41,7 @@
 
   <ItemGroup>
     <Resource Include="Images\blank_album_face.png" />
+    <Resource Include="Images\pause.png" />
     <Resource Include="Images\play.png" />
     <Resource Include="Images\setting.png" />
   </ItemGroup>

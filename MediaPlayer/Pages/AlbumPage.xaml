@@ -56,7 +56,7 @@
 
                         <!--#region MainTable-->
 
-                        <ListView Grid.Row="1" x:Name="lvAlbumMainTable" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="lvAlbumMainTable_SelectionChanged">
+                        <ListView Grid.Row="1" x:Name="lvAlbumMainTable" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="Template">
@@ -203,7 +203,7 @@
                         <!--#region TrackTable-->
 
                         <ListBox x:Name="lvTracks" Grid.Row="1" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding tracks}"
-                                  AlternationCount="2">
+                                  AlternationCount="2" SelectionChanged="lvTracks_SelectionChanged">
 
                             <ListBox.ItemContainerStyle>
                                 <!--<Style TargetType="ListViewItem">

@@ -20,13 +20,13 @@ namespace MediaPlayer
 {
     public partial class AlbumPage : Page
     {
-        public static string currentSelectedTrack;
+        public static Track currentSelectedTrack;
 
         static List<string> files;
 
         static List<Album> albums;
 
-        static List<Track> tracks;
+        public static List<Track> tracks;
 
         public AlbumPage()
         {
@@ -228,11 +228,12 @@ namespace MediaPlayer
             }
 
             lvTracks.ItemsSource = tracks;
+            currentSelectedTrack = ((Track)lvTracks.Items[0]);
         }
 
-        private void lvAlbumMainTable_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void lvTracks_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            currentSelectedTrack = ((Track)lvTracks.SelectedItem).TrackPath;
+            currentSelectedTrack = ((Track)lvTracks.SelectedItem);
         }
     }
 }

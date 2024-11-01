@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace MediaPlayer.Classes
 {
-    internal class Track
+    public class Track
     {
         public string TrackPath { get; set; }
         public string TrackName { get; set; }
