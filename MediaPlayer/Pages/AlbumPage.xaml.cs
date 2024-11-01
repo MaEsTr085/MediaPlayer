@@ -20,7 +20,13 @@ namespace MediaPlayer
 {
     public partial class AlbumPage : Page
     {
-        List<string> files;
+        public static string currentSelectedTrack;
+
+        static List<string> files;
+
+        static List<Album> albums;
+
+        static List<Track> tracks;
 
         public AlbumPage()
         {
@@ -29,6 +35,8 @@ namespace MediaPlayer
             lvAlbumMainTable.Items.Clear();
 
             files = new List<string>();
+            albums = new List<Album>();
+            tracks = new List<Track>();
         }
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
@@ -44,14 +52,14 @@ namespace MediaPlayer
 
             //lvAlbumMainTable.ItemsSource = albums;
 
-            List<Track> tracks = new List<Track>();
+            //List<Track> tracks = new List<Track>();
 
-            for (int i = 1; i <= 5; i++)
-            {
-                tracks.Add(new Track($"Track{i}", $"Artist{i}", $"Album{i}", "1985", "Hard Rock", "4:00"));
-            }
+            //for (int i = 1; i <= 5; i++)
+            //{
+            //    tracks.Add(new Track($"Track{i}", $"Artist{i}", $"Album{i}", "1985", "Hard Rock", "4:00"));
+            //}
 
-            lvTracks.ItemsSource = tracks;
+            //lvTracks.ItemsSource = tracks;
         }
 
         private void btnRandomOrder_Click(object sender, RoutedEventArgs e)
@@ -69,7 +77,7 @@ namespace MediaPlayer
 
             List<string> albumsName = new List<string>();
 
-            List<Album> albums = new List<Album>();
+            albums = new List<Album>();
 
             List<string> files_temp = new List<string>();
 
@@ -169,6 +177,62 @@ namespace MediaPlayer
             {
                 return files;
             }
+        }
+
+        private void btnRandomOrder1_Click(object sender, RoutedEventArgs e)
+        {
+            string dirName = @"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered";
+
+            files = new List<string>();
+
+            tracks = new List<Track>();
+
+            lvTracks.ItemsSource = null;
+
+            if (Directory.Exists(dirName))
+            {
+                files = GetFilesInDirectory(dirName);
+            }
+
+            List<string> files_temp = new List<string>();
+
+            foreach (var file in files)
+            {
+                string file_format = file.Split(new char[] { '.' }, StringSplitOptions.RemoveEmptyEntries).Last();
+                if (file_format == "mp3" ||
+                    file_format == "m4a")
+                {
+                    files_temp.Add(file);
+                }
+            }
+
+            files = files_temp;
+
+            foreach (var file in files)
+            {
+                var audioFile = TagLib.File.Create(file);
+
+                if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
+                {
+                    tracks.Add(new Track(audioFile.Tag.Title, string.Join("/", audioFile.Tag.Performers), audioFile.Tag.Album, audioFile.Tag.Year.ToString(), (audioFile.Tag.Genres.Length > 0 ? string.Join(", ", audioFile.Tag.Genres) : "Неизвестно"), audioFile.Properties.Duration.TotalSeconds.ToString(),
+                        audioFile.Name));
+                    //listBox2.Items.Add("Полное имя файла: " + fileProperties.Name);
+                    //listBox2.Items.Add("Название трека: " + fileProperties.Tag.Title);
+                    //listBox2.Items.Add("Тип: " + fileProperties.MimeType);
+                    //listBox2.Items.Add("Длительность: " + fileProperties.Properties.Duration);
+                    //listBox2.Items.Add("Альбом: " + fileProperties.Tag.Album);
+                    //listBox2.Items.Add("Исполнитель: " + string.Join("/", fileProperties.Tag.Performers));
+                    //listBox2.Items.Add("Трек: " + fileProperties.Tag.Track);
+                    //listBox2.Items.Add("Жанр: " + (fileProperties.Tag.Genres.Length > 0 ? string.Join(", ", fileProperties.Tag.Genres) : "Неизвестно"));
+                }
+            }
+
+            lvTracks.ItemsSource = tracks;
+        }
+
+        private void lvAlbumMainTable_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            currentSelectedTrack = ((Track)lvTracks.SelectedItem).TrackPath;
         }
     }
 }

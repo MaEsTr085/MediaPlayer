@@ -56,7 +56,7 @@
 
                         <!--#region MainTable-->
 
-                        <ListView Grid.Row="1" x:Name="lvAlbumMainTable" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListView Grid.Row="1" x:Name="lvAlbumMainTable" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="lvAlbumMainTable_SelectionChanged">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="Template">
@@ -177,7 +177,7 @@
 
                             <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
                                 <Border Margin="20 0" Background="Orange" BorderThickness="0" CornerRadius="6">
-                                    <Button x:Name="btnRandomOrder1" Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40">
+                                    <Button x:Name="btnRandomOrder1" Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40" Click="btnRandomOrder1_Click">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Image Source="\Images\shuffle.png" Width="16" Height="16" Margin="0 0 5 0"/>
                                             <TextBlock Text="Воспроизвести в случайном порядке" Margin="5 0 0 0" TextAlignment="Center" Foreground="#222222" FontSize="14" FontFamily="Arial" />
@@ -235,16 +235,90 @@
                                         <Setter.Value>
                                             <ControlTemplate TargetType="{x:Type ListBoxItem}">
                                                 <Border x:Name="brd" Background="{TemplateBinding Background}" 
-             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-                                                    <ContentPresenter Margin="{TemplateBinding Padding}"/>
+             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Margin="0 0 20 0">
+                                                    <ContentPresenter Margin="{TemplateBinding Padding}">
+                                                        <ContentPresenter.ContentTemplate>
+                                                            <DataTemplate>
+                                                                <Grid>
+
+                                                                    <Border x:Name="brdListViewItem" Height="50" BorderThickness="0" CornerRadius="10">
+
+                                                                        <Border.Style>
+                                                                            <Style TargetType="Border">
+                                                                                <Setter Property="Background" Value="#2b2b2b"/>
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=(ItemsControl.AlternationIndex)}" Value="0">
+                                                                                        <Setter Property="Background" Value="#383838"/>
+                                                                                    </DataTrigger>
+                                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                                        <Setter Property="Background" Value="#424242"/>
+                                                                                    </Trigger>
+                                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected}" Value="True">
+                                                                                        <Setter Property="Background" Value="#606060"/>
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </Border.Style>
+
+                                                                        <Grid>
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="40"/>
+                                                                                <ColumnDefinition Width="40"/>
+                                                                                <ColumnDefinition Width="*"/>
+                                                                                <ColumnDefinition Width="0.6*"/>
+                                                                                <ColumnDefinition Width="0.6*"/>
+                                                                                <ColumnDefinition Width="60"/>
+                                                                                <ColumnDefinition Width="0.4*"/>
+                                                                                <ColumnDefinition Width="0.4*"/>
+                                                                            </Grid.ColumnDefinitions>
+
+                                                                            <StackPanel Grid.Column="0" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                                <CheckBox/>
+                                                                            </StackPanel>
+
+                                                                            <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                                <Button Background="Transparent" BorderBrush="Transparent" BorderThickness="0">
+                                                                                    <Image Source="\Images\play.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                                                </Button>
+                                                                            </StackPanel>
+                                                                            <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                                                <TextBlock Text="{Binding TrackName}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                            </StackPanel>
+                                                                            <StackPanel Grid.Column="3" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                                <TextBlock Text="{Binding Artist}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                            </StackPanel>
+                                                                            <StackPanel Grid.Column="4" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                                <TextBlock Text="{Binding Album}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                            </StackPanel>
+                                                                            <StackPanel Grid.Column="5" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                                <TextBlock Text="{Binding ReleaseYear}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                            </StackPanel>
+                                                                            <StackPanel Grid.Column="6" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                                                                <TextBlock Text="{Binding Genre}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                            </StackPanel>
+                                                                            <StackPanel Grid.Column="7" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                                <TextBlock Text="{Binding Duration}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                            </StackPanel>
+
+                                                                        </Grid>
+
+                                                                    </Border>
+
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ContentPresenter.ContentTemplate>
+                                                    </ContentPresenter>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
-                                                    <!--<Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                                    <!--<Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                                        <Setter Property="Background" Value="#383838"/>
+                                                    </Trigger>
+                                                    <Trigger Property="ItemsControl.AlternationIndex" Value="1">
                                                         <Setter Property="Background" Value="Orange"/>
                                                     </Trigger>-->
-                                                    <Trigger Property="IsSelected" Value="True">
-                                                        <Setter Property="Background" Value="#2b2b2b"/>
-                                                    </Trigger>
+                                                    <!--<Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="" Property="Background" Value="#606060"/>
+                                                    </Trigger>-->
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Setter.Value>
@@ -252,7 +326,7 @@
                                 </Style>
                             </ListBox.ItemContainerStyle>
 
-                            <ListBox.ItemTemplate>
+                            <!--<ListBox.ItemTemplate>
 
                                 <DataTemplate>
 
@@ -318,7 +392,7 @@
                                     
                                 </DataTemplate>
                                 
-                            </ListBox.ItemTemplate>
+                            </ListBox.ItemTemplate>-->
                             
                         </ListBox>
 

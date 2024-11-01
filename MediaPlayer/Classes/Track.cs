@@ -8,6 +8,7 @@ namespace MediaPlayer.Classes
 {
     internal class Track
     {
+        public string TrackPath { get; set; }
         public string TrackName { get; set; }
         public string Artist { get; set; }
         public string Album { get; set; }
@@ -23,6 +24,18 @@ namespace MediaPlayer.Classes
             ReleaseYear = releaseYear;
             Genre = genre;
             Duration = duration;
+            TrackPath = "";
+        }
+
+        public Track(string trackName, string artist, string album, string releaseYear, string genre, string duration, string trackPath)
+        {
+            TrackName = trackName;
+            Artist = artist;
+            Album = album;
+            ReleaseYear = releaseYear;
+            Genre = genre;
+            Duration = duration;
+            TrackPath = trackPath;
         }
     }
 }

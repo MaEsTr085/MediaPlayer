@@ -12,21 +12,28 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using MediaPlayer.Classes;
 using MediaPlayer.Controls;
+using Microsoft.Win32;
 using WpfScreenHelper;
 
 namespace MediaPlayer
 {
     public partial class MainWindow : Window
     {
+        static System.Windows.Media.MediaPlayer mediaPlayer;
+
         private bool isMaximized = false;
         private bool isHide = false;
         private bool isWindowHide = false;
         private double currentWindowWidth;
         private double currentWindowHeight;
+        private bool isPlaying;
 
         private Button currentButton;
+
+        DispatcherTimer timer;
 
         public MainWindow()
         {
@@ -45,11 +52,28 @@ namespace MediaPlayer
 
             currentWindowWidth = this.Width;
             currentWindowHeight = this.Height;
+
+            mediaPlayer = new System.Windows.Media.MediaPlayer();
+
+            timer = new DispatcherTimer();
+            timer.Interval = TimeSpan.FromSeconds(1);
+            timer.Tick += timer_Tick;
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
 
+        }
+
+        private void timer_Tick(object sender, EventArgs e)
+        {
+            if (mediaPlayer.Source != null)
+            {
+                tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+            }
+            else
+                MessageBox.Show("Трек не выбран");
         }
 
         //private void Border_MouseDown(object sender, MouseButtonEventArgs e)
@@ -424,6 +448,34 @@ namespace MediaPlayer
                     isMaximized = true;
                 }
             }
+        }
+
+        private void btnPreviousTrack_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void btnNextTrack_Click(object sender, RoutedEventArgs e)
+        {
+            
+        }
+
+        private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
+        {
+            mediaPlayer.Open(new Uri(AlbumPage.currentSelectedTrack));
+
+            timer.Start();
+
+            if (!isPlaying)
+                mediaPlayer.Play();
+            else
+                mediaPlayer.Stop();
+        }
+
+        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            mediaPlayer.Stop();
+            mediaPlayer.Close();
         }
     }
 }

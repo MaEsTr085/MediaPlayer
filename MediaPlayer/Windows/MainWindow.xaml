@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:MediaPlayer"
         mc:Ignorable="d"
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
-        AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated">
+        AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated" Closing="Window_Closing">
     <Window.Resources>
         
     </Window.Resources>
@@ -216,31 +216,31 @@
                     <ColumnDefinition Width="80"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Margin="0 10 20 0" Text="0:00:00" Foreground="White" TextAlignment="Right"/>
+                <TextBlock x:Name="tbCurrentTrackPosition" Grid.Column="0" Margin="0 10 20 0" Text="0:00:00" Foreground="White" TextAlignment="Right"/>
                 <Slider Grid.Column="1" Margin="0 10 0 0" Height="30" VerticalAlignment="Top" Maximum="100" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}"/>
                 <StackPanel Grid.Column="1" Margin="0 20 0 0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
 
-                    <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="0 0 15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" >
+                    <Button x:Name="btnPreviousTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="0 0 15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPreviousTrack_Click" >
                         <Border Width="38" Height="38" BorderThickness="4" BorderBrush="LightSlateGray" CornerRadius="50">
                             <Image Source="\Images\skip_left.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Border>
                     </Button>
 
-                    <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Width="50" Height="50" Background="Transparent" BorderThickness="0" Cursor="Hand" >
+                    <Button x:Name="btnPlayTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Width="50" Height="50" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPlayTrack_Click" >
                         <Border Width="48" Height="48" BorderThickness="4" BorderBrush="Orange" CornerRadius="50">
                             <Image Source="\Images\play.png" Width="35" Height="35" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Border>
                     </Button>
 
-                    <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0 0 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" >
+                    <Button x:Name="btnNextTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0 0 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnNextTrack_Click" >
                         <Border Width="38" Height="38" BorderThickness="4" BorderBrush="LightSlateGray" CornerRadius="50">
                             <Image Source="\Images\skip_right.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Border>
                     </Button>
 
                 </StackPanel>
-                
-                <TextBlock Grid.Column="2" Margin="20 10 0 0" Text="99:99:99" Foreground="White" TextAlignment="Left"/>
+
+                <TextBlock x:Name="tbTrackDuration" Grid.Column="2" Margin="20 10 0 0" Text="99:99:99" Foreground="White" TextAlignment="Left"/>
 
             </Grid>
 

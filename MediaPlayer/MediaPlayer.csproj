@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>Images\vynil_logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,6 +26,11 @@
     <None Remove="Images\skip_left.png" />
     <None Remove="Images\skip_right.png" />
     <None Remove="Images\vynil.png" />
+    <None Remove="Images\vynil_logo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Images\vynil_logo.ico" />
   </ItemGroup>
 
   <ItemGroup>
@@ -58,6 +64,7 @@
     <Resource Include="Images\skip_left.png" />
     <Resource Include="Images\skip_right.png" />
     <Resource Include="Images\vynil.png" />
+    <Resource Include="Images\vynil_logo.png" />
   </ItemGroup>
 
   <ItemGroup>
