@@ -35,6 +35,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Npgsql" Version="8.0.5" />
     <PackageReference Include="TagLibSharp" Version="2.3.0" />
     <PackageReference Include="WpfScreenHelper" Version="2.1.1" />
   </ItemGroup>

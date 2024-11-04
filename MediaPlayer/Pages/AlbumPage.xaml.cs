@@ -15,6 +15,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using MediaPlayer.Classes;
 using TagLib;
+using TagLib.Ape;
 
 namespace MediaPlayer
 {
@@ -60,12 +61,12 @@ namespace MediaPlayer
             //}
 
             //lvTracks.ItemsSource = tracks;
+
+            lvTracks.ItemsSource = MainWindow.playerControl.tracks;
         }
 
         private void btnRandomOrder_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Загружено!");
-
             string dirName = @"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered";
 
             files = new List<string>();
@@ -214,7 +215,7 @@ namespace MediaPlayer
 
                 if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
                 {
-                    tracks.Add(new Track(audioFile.Tag.Title, string.Join("/", audioFile.Tag.Performers), audioFile.Tag.Album, audioFile.Tag.Year.ToString(), (audioFile.Tag.Genres.Length > 0 ? string.Join(", ", audioFile.Tag.Genres) : "Неизвестно"), audioFile.Properties.Duration.TotalSeconds.ToString(),
+                    tracks.Add(new Track(audioFile.Tag.Title, string.Join("/", audioFile.Tag.Performers), audioFile.Tag.Album, audioFile.Tag.Year.ToString(), (audioFile.Tag.Genres.Length > 0 ? string.Join(", ", audioFile.Tag.Genres) : "Неизвестно"), String.Format("{0}", audioFile.Properties.Duration.ToString(@"mm\:ss")),
                         audioFile.Name));
                     //listBox2.Items.Add("Полное имя файла: " + fileProperties.Name);
                     //listBox2.Items.Add("Название трека: " + fileProperties.Tag.Title);
@@ -234,6 +235,19 @@ namespace MediaPlayer
         private void lvTracks_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             currentSelectedTrack = ((Track)lvTracks.SelectedItem);
+        }
+
+        private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
+        {
+
+            var button = sender as Button;
+            var item = button?.DataContext;
+
+            var track = item as Track;
+            if (track != null)
+            {
+                MainWindow.playerControl.PlayTrack(track);
+            }
         }
     }
 }

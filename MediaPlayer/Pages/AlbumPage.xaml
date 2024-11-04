@@ -277,7 +277,7 @@
                                                                             </StackPanel>
 
                                                                             <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                                                <Button Background="Transparent" BorderBrush="Transparent" BorderThickness="0">
+                                                                                <Button x:Name="btnPlayTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Click="btnPlayTrack_Click">
                                                                                     <Image Source="\Images\play.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                                                 </Button>
                                                                             </StackPanel>

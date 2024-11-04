@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System.Diagnostics.Eventing.Reader;
+using System.Drawing;
 using System.Reflection;
 using System.Text;
 using System.Windows;
@@ -24,6 +25,16 @@ namespace MediaPlayer
     {
         public static System.Windows.Media.MediaPlayer mediaPlayer;
 
+        public static PlayerControl playerControl;
+
+        public static TextBlock? tbStaticCurTrackPos;
+
+        public static TextBlock? tbStaticTrackDur;
+
+        public static TextBlock? tbStaticTrackName;
+
+        public static Slider? trackSlider;
+
         private bool isMaximized = false;
         private bool isHide = false;
         private bool isWindowHide = false;
@@ -41,7 +52,14 @@ namespace MediaPlayer
         {
             InitializeComponent();
 
+            playerControl = new PlayerControl();
+
             currentButton = btnHome;
+
+            tbStaticCurTrackPos = tbCurrentTrackPosition;
+            tbStaticTrackDur = tbTrackDuration;
+            tbStaticTrackName = tbTrackName;
+            trackSlider = playerSlider;
 
             //this.MaxWidth = SystemParameters.WorkArea.Width;
             //this.MaxHeight = SystemParameters.WorkArea.Height;
@@ -68,7 +86,8 @@ namespace MediaPlayer
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-
+            playerControl.GetFilesList(@"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered");
+            playerControl.GetTrackList();
         }
 
         private void timer_Tick(object sender, EventArgs e)
@@ -471,159 +490,46 @@ namespace MediaPlayer
 
         private void btnPreviousTrack_Click(object sender, RoutedEventArgs e)
         {
-            if (!(AlbumPage.tracks.IndexOf(AlbumPage.currentSelectedTrack) - 1 <= -1))
-            {
-                AlbumPage.currentSelectedTrack = AlbumPage.tracks[AlbumPage.tracks.IndexOf(AlbumPage.currentSelectedTrack) - 1];
-
-                timer.Stop();
-                timerSlider.Stop();
-                mediaPlayer.Stop();
-                mediaPlayer.Close();
-
-                mediaPlayer.Open(new Uri(AlbumPage.currentSelectedTrack.TrackPath));
-
-                var audioFile = TagLib.File.Create(AlbumPage.currentSelectedTrack.TrackPath);
-                playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
-                audioFile.Dispose();
-
-                timer.Start();
-                timerSlider.Start();
-
-                if (!isPlaying)
-                {
-                    mediaPlayer.Play();
-                    tbTrackName.Text = AlbumPage.currentSelectedTrack.TrackName;
-                    tbTrackName.Visibility = Visibility.Visible;
-                    BitmapImage img = new BitmapImage();
-                    img.BeginInit();
-                    img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
-                    img.EndInit();
-                    imgPlay.Source = img;
-                    currentPlayingTrack = AlbumPage.currentSelectedTrack;
-                    isPlaying = !isPlaying;
-                }
-                else
-                {
-                    mediaPlayer.Pause();
-                    BitmapImage img = new BitmapImage();
-                    img.BeginInit();
-                    img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
-                    img.EndInit();
-                    imgPlay.Source = img;
-                    currentPlayingTrack = AlbumPage.currentSelectedTrack;
-                    isPlaying = !isPlaying;
-                }
-            }
+            playerControl.PlayPreviousTrack();
         }
 
         private void btnNextTrack_Click(object sender, RoutedEventArgs e)
         {
-            if (!(AlbumPage.tracks.IndexOf(AlbumPage.currentSelectedTrack) + 1 >= AlbumPage.tracks.Count))
-            {
-                AlbumPage.currentSelectedTrack = AlbumPage.tracks[AlbumPage.tracks.IndexOf(AlbumPage.currentSelectedTrack) + 1];
-
-                timer.Stop();
-                timerSlider.Stop();
-                mediaPlayer.Stop();
-                mediaPlayer.Close();
-
-                mediaPlayer.Open(new Uri(AlbumPage.currentSelectedTrack.TrackPath));
-
-                var audioFile = TagLib.File.Create(AlbumPage.currentSelectedTrack.TrackPath);
-                playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
-                audioFile.Dispose();
-
-                timer.Start();
-                timerSlider.Start();
-
-                if (!isPlaying)
-                {
-                    mediaPlayer.Play();
-                    tbTrackName.Text = AlbumPage.currentSelectedTrack.TrackName;
-                    tbTrackName.Visibility = Visibility.Visible;
-                    BitmapImage img = new BitmapImage();
-                    img.BeginInit();
-                    img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
-                    img.EndInit();
-                    imgPlay.Source = img;
-                    currentPlayingTrack = AlbumPage.currentSelectedTrack;
-                    isPlaying = !isPlaying;
-                }
-                else
-                {
-                    mediaPlayer.Pause();
-                    BitmapImage img = new BitmapImage();
-                    img.BeginInit();
-                    img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
-                    img.EndInit();
-                    imgPlay.Source = img;
-                    currentPlayingTrack = AlbumPage.currentSelectedTrack;
-                    isPlaying = !isPlaying;
-                }
-            }
+            playerControl.PlayNextTrack();
         }
 
         private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
         {
-            if (AlbumPage.currentSelectedTrack != currentPlayingTrack)
+            if (playerControl.IsPlaying)
             {
-                timer.Stop();
-                timerSlider.Stop();
-                mediaPlayer.Stop();
-                mediaPlayer.Close();
+                playerControl.PausePlayingTrack();
 
-                mediaPlayer.Open(new Uri(AlbumPage.currentSelectedTrack.TrackPath));
-
-                var audioFile = TagLib.File.Create(AlbumPage.currentSelectedTrack.TrackPath);
-                playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
-                audioFile.Dispose();
-
-                timer.Start();
-                timerSlider.Start();
-            }
-
-            if (!isPlaying)
-            {
-                if (playerSlider.Value > mediaPlayer.Position.TotalMilliseconds)
-                    mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - mediaPlayer.Position.TotalMilliseconds);
-                else if (playerSlider.Value < mediaPlayer.Position.TotalMilliseconds)
-                    mediaPlayer.Position -= TimeSpan.FromMilliseconds(mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
-
-                mediaPlayer.Play();
-                timerSlider.Start();
-                tbTrackName.Text = AlbumPage.currentSelectedTrack.TrackName;
-                tbTrackName.Visibility = Visibility.Visible;
-                BitmapImage img = new BitmapImage();
-                img.BeginInit();
-                img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
-                img.EndInit();
-                imgPlay.Source = img;
-                currentPlayingTrack = AlbumPage.currentSelectedTrack;
-                isPlaying = !isPlaying;
-            }
-            else
-            {
-                mediaPlayer.Pause();
-                timerSlider.Stop();
                 BitmapImage img = new BitmapImage();
                 img.BeginInit();
                 img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
                 img.EndInit();
                 imgPlay.Source = img;
-                currentPlayingTrack = AlbumPage.currentSelectedTrack;
-                isPlaying = !isPlaying;
+            }
+            else
+            {
+                playerControl.ContinuePlayingTrack();
+
+                BitmapImage img = new BitmapImage();
+                img.BeginInit();
+                img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                img.EndInit();
+                imgPlay.Source = img;
             }
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            mediaPlayer.Stop();
-            mediaPlayer.Close();
+            playerControl.Close();
         }
 
         private void playerSlider_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            timerSlider.Stop();
+            playerControl.timerSlider.Stop();
         }
 
         private void playerSlider_MouseUp(object sender, MouseButtonEventArgs e)
@@ -631,27 +537,27 @@ namespace MediaPlayer
             if (playerSlider.Value != mediaPlayer.Position.TotalMilliseconds)
             {
                 if (playerSlider.Value > mediaPlayer.Position.TotalMilliseconds)
-                    mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - mediaPlayer.Position.TotalMilliseconds);
+                    playerControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - mediaPlayer.Position.TotalMilliseconds);
                 else if (playerSlider.Value < mediaPlayer.Position.TotalMilliseconds)
-                    mediaPlayer.Position -= TimeSpan.FromMilliseconds(mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
+                    playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-                timerSlider.Start();
+                playerControl.timerSlider.Start();
             }  
         }
 
         private void playerSlider_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e)
         {
-            timerSlider.Stop();
+            playerControl.timerSlider.Stop();
         }
 
         private void playerSlider_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
         {
             if (playerSlider.Value > mediaPlayer.Position.TotalMilliseconds)
-                mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - mediaPlayer.Position.TotalMilliseconds);
+                playerControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - mediaPlayer.Position.TotalMilliseconds);
             else if (playerSlider.Value < mediaPlayer.Position.TotalMilliseconds)
-                mediaPlayer.Position -= TimeSpan.FromMilliseconds(mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
+                playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-            timerSlider.Start();
+            playerControl.timerSlider.Start();
         }
     }
 }
