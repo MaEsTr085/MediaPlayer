@@ -27,14 +27,6 @@ namespace MediaPlayer
 
         public static PlayerControl playerControl;
 
-        public static TextBlock? tbStaticCurTrackPos;
-
-        public static TextBlock? tbStaticTrackDur;
-
-        public static TextBlock? tbStaticTrackName;
-
-        public static Slider? trackSlider;
-
         private bool isMaximized = false;
         private bool isHide = false;
         private bool isWindowHide = false;
@@ -55,11 +47,6 @@ namespace MediaPlayer
             playerControl = new PlayerControl();
 
             currentButton = btnHome;
-
-            tbStaticCurTrackPos = tbCurrentTrackPosition;
-            tbStaticTrackDur = tbTrackDuration;
-            tbStaticTrackName = tbTrackName;
-            trackSlider = playerSlider;
 
             //this.MaxWidth = SystemParameters.WorkArea.Width;
             //this.MaxHeight = SystemParameters.WorkArea.Height;
@@ -438,19 +425,48 @@ namespace MediaPlayer
             {
                 if (btn != currentButton)
                 {
-                    //brdTestHome.Background = Brushes.Transparent;
+                    Border child = GTVisualTreeHelper.FindChild<Border>(currentButton, "brd" + currentButton.Name.Split(new string[] { "btn" }, StringSplitOptions.RemoveEmptyEntries).First());
 
-                    Border parent = GTVisualTreeHelper.FindVisualParent<Border>(currentButton);
+                    child.Background = Brushes.Transparent;
 
-                    parent.Background = Brushes.Transparent;
+                    child = GTVisualTreeHelper.FindChild<Border>(btn, "brd" + btn.Name.Split(new string[] { "btn" }, StringSplitOptions.RemoveEmptyEntries).First());
 
-                    parent = GTVisualTreeHelper.FindVisualParent<Border>(btn);
-
-                    parent.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(100, 100, 100, 100));
-
-                    //parent.Background = Brushes.Aqua;
+                    child.Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(100, 100, 100));
 
                     currentButton = btn;
+                }
+            }
+        }
+
+        private void btnLeft_Enter(object sender, MouseEventArgs e)
+        {
+            Button btn = sender as Button;
+
+            if (btn != null)
+            {
+                Border child = GTVisualTreeHelper.FindChild<Border>(btn, "brd" + btn.Name.Split(new string[] { "btn" }, StringSplitOptions.RemoveEmptyEntries).First());
+
+                child.Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(80, 80, 80));
+            }
+        }
+
+        private void btnLeft_Leave(object sender, MouseEventArgs e)
+        {
+            Button btn = sender as Button;
+
+            if (btn != null)
+            {
+                if (btn != currentButton)
+                {
+                    Border child = GTVisualTreeHelper.FindChild<Border>(btn, "brd" + btn.Name.Split(new string[] { "btn" }, StringSplitOptions.RemoveEmptyEntries).First());
+
+                    child.Background = Brushes.Transparent;
+                }
+                else
+                {
+                    Border child = GTVisualTreeHelper.FindChild<Border>(btn, "brd" + btn.Name.Split(new string[] { "btn" }, StringSplitOptions.RemoveEmptyEntries).First());
+
+                    child.Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(100, 100, 100));
                 }
             }
         }
@@ -534,12 +550,12 @@ namespace MediaPlayer
 
         private void playerSlider_MouseUp(object sender, MouseButtonEventArgs e)
         {
-            if (playerSlider.Value != mediaPlayer.Position.TotalMilliseconds)
+            if (playerSlider.Value != playerControl.mediaPlayer.Position.TotalMilliseconds)
             {
-                if (playerSlider.Value > mediaPlayer.Position.TotalMilliseconds)
-                    playerControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - mediaPlayer.Position.TotalMilliseconds);
-                else if (playerSlider.Value < mediaPlayer.Position.TotalMilliseconds)
-                    playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
+                if (playerSlider.Value > playerControl.mediaPlayer.Position.TotalMilliseconds)
+                    playerControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.mediaPlayer.Position.TotalMilliseconds);
+                else if (playerSlider.Value < playerControl.mediaPlayer.Position.TotalMilliseconds)
+                    playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
                 playerControl.timerSlider.Start();
             }  
@@ -552,10 +568,10 @@ namespace MediaPlayer
 
         private void playerSlider_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
         {
-            if (playerSlider.Value > mediaPlayer.Position.TotalMilliseconds)
-                playerControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - mediaPlayer.Position.TotalMilliseconds);
-            else if (playerSlider.Value < mediaPlayer.Position.TotalMilliseconds)
-                playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
+            if (playerSlider.Value > playerControl.mediaPlayer.Position.TotalMilliseconds)
+                playerControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.mediaPlayer.Position.TotalMilliseconds);
+            else if (playerSlider.Value < playerControl.mediaPlayer.Position.TotalMilliseconds)
+                playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
             playerControl.timerSlider.Start();
         }

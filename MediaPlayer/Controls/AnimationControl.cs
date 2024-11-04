@@ -23,6 +23,7 @@ namespace MediaPlayer.Controls
             storyboard.Children.Add(animation);
             animation.From = from;
             animation.To = to;
+            animation.BeginTime = TimeSpan.FromMilliseconds(150);
 
             var columnDefinitionDoubleAnimationAdapter = new ColumnDefinitionDoubleAnimationAdapter(columnDefinition);
 

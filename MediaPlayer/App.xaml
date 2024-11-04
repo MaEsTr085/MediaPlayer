@@ -6,7 +6,7 @@
     <Application.Resources>
 
         <!--#region PlayerSlider Styles-->
-        
+
         <Style x:Key="RepeatButtonTransparent" TargetType="{x:Type RepeatButton}">
             <Setter Property="OverridesDefaultStyle" Value="true"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -280,11 +280,11 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-        
+
         <!--#endregion-->
 
         <!--#region ButtonPlay-->
-        
+
         <!--<Style x:Key="FocusVisual">
             <Setter Property="Control.Template">
                 <Setter.Value>
@@ -332,13 +332,48 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        
-        <!--#endregion-->
 
+        <!--#endregion-->
 
         <ResourceDictionary x:Key="btnTest">
             <Style TargetType="Border">
                 <Setter Property="Background" Value="#2b2b2b"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="true">
+                        <Setter Property="Background" Value="#424242" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+
+        <!--#region ButtonLeft-->
+        
+        <SolidColorBrush x:Key="ButtonLeft.MouseOver.Background" Color="Transparent"/>
+        <SolidColorBrush x:Key="ButtonLeft.Pressed.Background" Color="Transparent"/>
+        <Style x:Key="ButtonStyleLeft" TargetType="{x:Type Button}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="true">
+                            <ContentPresenter x:Name="contentPresenter" Focusable="False" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="{StaticResource ButtonLeft.MouseOver.Background}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="true">
+                                <Setter Property="Background" TargetName="border" Value="{StaticResource ButtonLeft.Pressed.Background}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--#endregion-->
+
+        <ResourceDictionary x:Key="btnLeft">
+            <Style TargetType="Border">
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="true">
                         <Setter Property="Background" Value="#424242" />
@@ -475,21 +510,9 @@
         <Style TargetType="{x:Type ScrollBar}">
             <Setter Property="Template" Value="{StaticResource VerticalScrollBar}"/>
         </Style>
-        
-        
+
+
         <!--#endregion-->
-
-
-        <!--<Style x:Key="CustomListViewItemStyle" TargetType="{x:Type ListViewItem}">
-            <Style.Triggers>
-                <Trigger Property="ItemsControl.AlternationIndex" Value="0">
-                    <Setter Property="Background" Value="#2C2C2C"></Setter>
-                </Trigger>
-                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
-                    <Setter Property="Background" Value="#262626"></Setter>
-                </Trigger>
-            </Style.Triggers>
-        </Style>-->
 
 
 

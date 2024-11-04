@@ -75,8 +75,11 @@ namespace MediaPlayer.Controls
         {
             if (mediaPlayer.Source != null)
             {
-                ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
-                ((MainWindow)Application.Current.MainWindow).tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                if (mediaPlayer.NaturalDuration != Duration.Automatic)
+                {
+                    ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                    ((MainWindow)Application.Current.MainWindow).tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                }
             }
             else
                 MessageBox.Show("Трек не выбран");
