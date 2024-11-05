@@ -132,27 +132,33 @@
 
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="162"/>
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
 
-                                <Button x:Name="btnMinimize" Margin="0 0 10 0" Width="30" Height="30"
+                                <Button x:Name="btnMinimize" Style="{DynamicResource ButtonStyleLeft}" Width="54" Height="34"
                                             Background="Transparent" Foreground="White" BorderBrush="Transparent"
-                                            FontSize="25" FontWeight="Bold" Click="btnMinimize_Click">
-                                    <Image Source="\Images\minimize.png" />
+                                            FontSize="25" FontWeight="Bold" Click="btnMinimize_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
+                                    <Border x:Name="brdMinimize" Width="50" Height="30" CornerRadius="4" BorderThickness="0">
+                                        <Image Source="\Images\minimize.png" />
+                                    </Border>
                                 </Button>
 
-                                <Button x:Name="btnMaximize" Margin="10 0 10 0" Width="30" Height="30"
+                                <Button x:Name="btnMaximize" Style="{DynamicResource ButtonStyleLeft}" Width="54" Height="34"
                                             Background="Transparent" Foreground="White" BorderBrush="Transparent"
-                                            FontSize="25" FontWeight="Bold" Click="btnMaximize_Click">
-                                    <Image Source="\Images\maximize.png" />
+                                            FontSize="25" FontWeight="Bold" Click="btnMaximize_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
+                                    <Border x:Name="brdMaximize" Width="50" Height="30" CornerRadius="4" BorderThickness="0">
+                                        <Image Source="\Images\maximize.png" />
+                                    </Border>
                                 </Button>
 
-                                <Button x:Name="btnExit" Margin="10 0 0 0" Width="30" Height="30"
+                                <Button x:Name="btnExit" Style="{DynamicResource ButtonStyleLeft}" Width="54" Height="34"
                                             Background="Transparent" Foreground="White" BorderBrush="Transparent"
-                                            FontSize="25" FontWeight="Bold" Click="btnExit_Click">
-                                    <Image Source="\Images\exit.png" />
+                                            FontSize="25" FontWeight="Bold" Click="btnExit_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
+                                    <Border x:Name="brdExit" Width="50" Height="30" CornerRadius="4" BorderThickness="0">
+                                        <Image Source="\Images\exit.png" />
+                                    </Border>
                                 </Button>
 
                             </StackPanel>

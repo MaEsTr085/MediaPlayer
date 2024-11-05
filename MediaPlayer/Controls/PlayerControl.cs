@@ -25,7 +25,7 @@ namespace MediaPlayer.Controls
 
         public bool IsPlaying { get { return isPlaying; } }
 
-        public Track CurrentPlayingTrack { get { return currentPlayingTrack; } }
+        public Track? CurrentPlayingTrack { get { return currentPlayingTrack; } }
 
         public Track? PreviousTrack { get
             {
@@ -176,6 +176,71 @@ namespace MediaPlayer.Controls
             }
         }
 
+        public async void StartUpdatingTrackPositionAndDuration(bool isWorking = true)
+        {
+            while (isWorking)
+            {
+                UpdateTrackPositionAndDuration();
+
+                await Task.Delay(1);
+            }
+        }
+
+        public async void StartUpdatingSliderValue(bool isWorking = true)
+        {
+            while (isWorking)
+            {
+                UpdateSliderValue();
+
+                await Task.Delay(1);
+            }
+        }
+
+        private void UpdateSliderValue()
+        {
+            if (mediaPlayer.Source != null)
+            {
+                if (isPlaying)
+                {
+                    // Обновление слайдера через Dispatcher
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
+                    });
+                }
+            }
+            else
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show("Трек не выбран");
+                });
+            }
+        }
+
+        private void UpdateTrackPositionAndDuration()
+        {
+            if (mediaPlayer.Source != null)
+            {
+                if (mediaPlayer.NaturalDuration != Duration.Automatic)
+                {
+                    // Обновляем текстовые блоки. Вызов через Dispatcher, если не в UI потоке
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                        ((MainWindow)Application.Current.MainWindow).tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                    });
+                }
+            }
+            else
+            {
+                Application.Current.Dispatcher.Invoke(() =>
+                {
+                    MessageBox.Show("Трек не выбран");
+                });
+            }
+        }
+
         public void PlayTrack(Track track)
         {
             //if (AlbumPage.currentSelectedTrack != currentPlayingTrack)
@@ -234,9 +299,9 @@ namespace MediaPlayer.Controls
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                 audioFile.Dispose();
 
-                timer.Start();
-                timerSlider.Start();
                 mediaPlayer.Play();
+                StartUpdatingTrackPositionAndDuration();
+                StartUpdatingSliderValue();
                 currentPlayingTrack = track;
                 ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentPlayingTrack.TrackName;
                 ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
@@ -246,8 +311,8 @@ namespace MediaPlayer.Controls
             {
                 if (currentPlayingTrack != track)
                 {
-                    timer.Stop();
-                    timerSlider.Stop();
+                    StartUpdatingTrackPositionAndDuration(false);
+                    StartUpdatingSliderValue(false);
                     mediaPlayer.Stop();
                     mediaPlayer.Close();
 
@@ -258,13 +323,14 @@ namespace MediaPlayer.Controls
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                     audioFile.Dispose();
 
-                    timer.Start();
-                    timerSlider.Start();
                     mediaPlayer.Play();
+                    StartUpdatingTrackPositionAndDuration();
+                    StartUpdatingSliderValue();
                     currentPlayingTrack = track;
                     ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentPlayingTrack.TrackName;
                     ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
-                    isPlaying = !isPlaying;
+                    if (!isPlaying)
+                        isPlaying = !isPlaying;
                 }
             }
         }
@@ -272,15 +338,15 @@ namespace MediaPlayer.Controls
         public void PausePlayingTrack()
         {
             mediaPlayer.Pause();
-            timer.Stop();
-            timerSlider.Stop();
+            StartUpdatingTrackPositionAndDuration(false);
+            StartUpdatingSliderValue(false);
             isPlaying = !isPlaying;
         }
 
         public void ContinuePlayingTrack()
         {
-            timer.Start();
-            timerSlider.Start();
+            StartUpdatingTrackPositionAndDuration();
+            StartUpdatingSliderValue();
             mediaPlayer.Play();
             isPlaying = !isPlaying;
         }
@@ -288,19 +354,27 @@ namespace MediaPlayer.Controls
         public void PlayPreviousTrack()
         {
             if (PreviousTrack != null)
+            {
+                ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = "00:00:00";
+                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                 PlayTrack(PreviousTrack);
+            }
         }
 
         public void PlayNextTrack()
         {
             if (NextTrack != null)
+            {
+                ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = "00:00:00";
+                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                 PlayTrack(NextTrack);
+            }
         }
 
         public void Close()
         {
-            timer.Stop();
-            timerSlider.Stop();
+            StartUpdatingTrackPositionAndDuration(false);
+            StartUpdatingSliderValue(false);
             mediaPlayer.Stop();
             mediaPlayer.Close();
         }

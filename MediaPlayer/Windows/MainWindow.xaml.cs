@@ -506,12 +506,30 @@ namespace MediaPlayer
 
         private void btnPreviousTrack_Click(object sender, RoutedEventArgs e)
         {
-            playerControl.PlayPreviousTrack();
+            if (playerControl.PreviousTrack != null)
+            {
+                BitmapImage img = new BitmapImage();
+                img.BeginInit();
+                img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                img.EndInit();
+                imgPlay.Source = img;
+
+                playerControl.PlayPreviousTrack();
+            }
         }
 
         private void btnNextTrack_Click(object sender, RoutedEventArgs e)
         {
-            playerControl.PlayNextTrack();
+            if (playerControl.NextTrack != null)
+            {
+                BitmapImage img = new BitmapImage();
+                img.BeginInit();
+                img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                img.EndInit();
+                imgPlay.Source = img;
+                
+                playerControl.PlayNextTrack();
+            }
         }
 
         private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
@@ -545,7 +563,7 @@ namespace MediaPlayer
 
         private void playerSlider_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            playerControl.timerSlider.Stop();
+            playerControl.StartUpdatingSliderValue(false);
         }
 
         private void playerSlider_MouseUp(object sender, MouseButtonEventArgs e)
@@ -557,13 +575,13 @@ namespace MediaPlayer
                 else if (playerSlider.Value < playerControl.mediaPlayer.Position.TotalMilliseconds)
                     playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-                playerControl.timerSlider.Start();
+                playerControl.StartUpdatingSliderValue();
             }  
         }
 
         private void playerSlider_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e)
         {
-            playerControl.timerSlider.Stop();
+            playerControl.StartUpdatingSliderValue(false);
         }
 
         private void playerSlider_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
@@ -573,7 +591,7 @@ namespace MediaPlayer
             else if (playerSlider.Value < playerControl.mediaPlayer.Position.TotalMilliseconds)
                 playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-            playerControl.timerSlider.Start();
+            playerControl.StartUpdatingSliderValue();
         }
     }
 }

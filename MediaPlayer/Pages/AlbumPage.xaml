@@ -10,11 +10,42 @@
 
     <Grid Loaded="Grid_Loaded">
 
-        <TabControl x:Name="tcAlbums" Background="Transparent" BorderThickness="0">
-            <TabItem x:Name="tcItemAlbums">
-                <TabItem.Header>
+        <TabControl x:Name="tcAlbums" Style="{DynamicResource TabControlStyle1}" Background="Transparent" BorderThickness="0">
+
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Grid Background="Transparent">
+                                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="10 0 10 0">
+                                        <TextBlock Text="{Binding Header, RelativeSource={RelativeSource AncestorType=TabItem}}" 
+                                                   HorizontalAlignment="Center" 
+                                                   Foreground="White" 
+                                                   Margin="5,5,5,5"
+                                                   FontSize="20" />
+                                        <Rectangle x:Name="rect" Height="2" Width="50" Fill="Transparent" RadiusX="2" RadiusY="2" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="rect" Property="Fill" Value="Orange" />
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Foreground" Value="#404040" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="Transparent" />
+                </Style>
+            </TabControl.Resources>
+
+            <TabItem x:Name="tcItemAlbums" Header="Альбомы">
+                <!--<TabItem.Header>
                     <TextBlock Text="Альбомы"/>
-                </TabItem.Header>
+                </TabItem.Header>-->
                 <TabItem.Content>
                     <Grid>
 
@@ -157,10 +188,10 @@
                     </Grid>
                 </TabItem.Content>
             </TabItem>
-            <TabItem>
-                <TabItem.Header>
+            <TabItem Header="Композиции">
+                <!--<TabItem.Header>
                     <TextBlock Text="Композиции"/>
-                </TabItem.Header>
+                </TabItem.Header>-->
                 <TabItem.Content>
                     <Grid>
 
