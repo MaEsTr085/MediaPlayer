@@ -563,7 +563,7 @@ namespace MediaPlayer
 
         private void playerSlider_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            playerControl.StartUpdatingSliderValue(false);
+            playerControl.StopUpdating();
         }
 
         private void playerSlider_MouseUp(object sender, MouseButtonEventArgs e)
@@ -575,13 +575,13 @@ namespace MediaPlayer
                 else if (playerSlider.Value < playerControl.mediaPlayer.Position.TotalMilliseconds)
                     playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-                playerControl.StartUpdatingSliderValue();
+                playerControl.StartUpdating();
             }  
         }
 
         private void playerSlider_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e)
         {
-            playerControl.StartUpdatingSliderValue(false);
+            playerControl.StopUpdating();
         }
 
         private void playerSlider_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
@@ -591,7 +591,22 @@ namespace MediaPlayer
             else if (playerSlider.Value < playerControl.mediaPlayer.Position.TotalMilliseconds)
                 playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-            playerControl.StartUpdatingSliderValue();
+            playerControl.StartUpdating();
+        }
+
+        private void playerSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (playerSlider.Value == playerSlider.Maximum - 1)
+                if (playerControl.NextTrack != null)
+                {
+                    BitmapImage img = new BitmapImage();
+                    img.BeginInit();
+                    img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                    img.EndInit();
+                    imgPlay.Source = img;
+
+                    playerControl.PlayNextTrack();
+                }
         }
     }
 }

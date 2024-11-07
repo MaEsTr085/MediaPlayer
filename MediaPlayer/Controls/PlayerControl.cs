@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Imaging;
@@ -53,6 +54,11 @@ namespace MediaPlayer.Controls
                     return null;
             } }
 
+        
+
+        private CancellationTokenSource? _playbackTokenSource;
+
+
         public PlayerControl()
         {
             files = new List<string>();
@@ -61,6 +67,7 @@ namespace MediaPlayer.Controls
             currentPlayingTrack = null;
 
             mediaPlayer = new System.Windows.Media.MediaPlayer();
+            mediaPlayer.MediaEnded += MediaPlayer_MediaEnded;
 
             timer = new DispatcherTimer();
             timer.Interval = TimeSpan.FromSeconds(1);
@@ -176,122 +183,131 @@ namespace MediaPlayer.Controls
             }
         }
 
-        public async void StartUpdatingTrackPositionAndDuration(bool isWorking = true)
+        public async void StartUpdating()
         {
-            while (isWorking)
-            {
-                UpdateTrackPositionAndDuration();
+            _playbackTokenSource = new CancellationTokenSource();
+            var token = _playbackTokenSource.Token;
 
-                await Task.Delay(1);
+            var trackPositionTask = Task.Run(() => UpdateTrackPositionAndDuration(token));
+
+            var sliderTask = Task.Run(() => UpdateSlider(token));
+
+            await Task.WhenAll(trackPositionTask, sliderTask);
+        }
+
+        public void StopUpdating()
+        {
+            _playbackTokenSource?.Cancel();
+        }
+
+        private void MediaPlayer_MediaEnded(object sender, EventArgs e)
+        {
+            if (NextTrack != null)
+            {
+                BitmapImage img = new BitmapImage();
+                img.BeginInit();
+                img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                img.EndInit();
+                ((MainWindow)Application.Current.MainWindow).imgPlay.Source = img;
+
+                PlayNextTrack();
             }
         }
 
-        public async void StartUpdatingSliderValue(bool isWorking = true)
-        {
-            while (isWorking)
-            {
-                UpdateSliderValue();
+        //public void StopUpdatingTrackPositionAndDuration()
+        //{
+        //    try
+        //    {
+        //        _timerCurrentTrackPositionTokenSource.Cancel();
 
-                await Task.Delay(1);
-            }
-        }
+        //        timerCurrentTrackPosition.Wait();
+        //    }
+        //    catch (AggregateException ae)
+        //    {
 
-        private void UpdateSliderValue()
+        //    }
+        //    finally
+        //    {
+        //        _timerCurrentTrackPositionTokenSource.Dispose();
+        //    }
+        //}
+
+        //public async void StartUpdatingSliderValue(bool isWorking = true)
+        //{
+        //    while (isWorking)
+        //    {
+        //        UpdateSliderValue();
+
+        //        await Task.Delay(1);
+        //    }
+        //}
+
+        private async Task UpdateSlider(CancellationToken token)
         {
-            if (mediaPlayer.Source != null)
+            while (!token.IsCancellationRequested)
             {
-                if (isPlaying)
+                if (Application.Current != null)
                 {
-                    // Обновление слайдера через Dispatcher
                     Application.Current.Dispatcher.Invoke(() =>
                     {
-                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
+                        if (mediaPlayer.Source != null)
+                        {
+                            if (isPlaying)
+                            {
+                                Application.Current.Dispatcher.Invoke(() =>
+                                {
+                                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
+                                });
+                            }
+                        }
                     });
                 }
-            }
-            else
-            {
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show("Трек не выбран");
-                });
+
+                await Task.Delay(100);
             }
         }
 
-        private void UpdateTrackPositionAndDuration()
+        private async Task UpdateTrackPositionAndDuration(CancellationToken token)
         {
-            if (mediaPlayer.Source != null)
+            while (!token.IsCancellationRequested)
             {
-                if (mediaPlayer.NaturalDuration != Duration.Automatic)
+                if (Application.Current != null)
                 {
-                    // Обновляем текстовые блоки. Вызов через Dispatcher, если не в UI потоке
                     Application.Current.Dispatcher.Invoke(() =>
                     {
-                        ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
-                        ((MainWindow)Application.Current.MainWindow).tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                        if (mediaPlayer.Source != null)
+                        {
+                            if (mediaPlayer.NaturalDuration != Duration.Automatic)
+                            {
+                                ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                                ((MainWindow)Application.Current.MainWindow).tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                            }
+                        }
                     });
                 }
-            }
-            else
-            {
-                Application.Current.Dispatcher.Invoke(() =>
-                {
-                    MessageBox.Show("Трек не выбран");
-                });
+
+                await Task.Delay(100);
             }
         }
+
+        //private void UpdateTrackPositionAndDurationUI()
+        //{
+        //    if (mediaPlayer.Source != null)
+        //    {
+        //        if (mediaPlayer.NaturalDuration != Duration.Automatic)
+        //        {
+        //            // Обновляем текстовые блоки. Вызов через Dispatcher, если не в UI потоке
+        //            Application.Current.Dispatcher.Invoke(() =>
+        //            {
+        //                ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+        //                ((MainWindow)Application.Current.MainWindow).tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+        //            });
+        //        }
+        //    }
+        //}
 
         public void PlayTrack(Track track)
         {
-            //if (AlbumPage.currentSelectedTrack != currentPlayingTrack)
-            //{
-            //    timer.Stop();
-            //    timerSlider.Stop();
-            //    mediaPlayer.Stop();
-            //    mediaPlayer.Close();
-
-            //    mediaPlayer.Open(new Uri(AlbumPage.currentSelectedTrack.TrackPath));
-
-            //    var audioFile = TagLib.File.Create(AlbumPage.currentSelectedTrack.TrackPath);
-            //    playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
-            //    audioFile.Dispose();
-
-            //    timer.Start();
-            //    timerSlider.Start();
-            //}
-
-            //if (!isPlaying)
-            //{
-            //    if (playerSlider.Value > mediaPlayer.Position.TotalMilliseconds)
-            //        mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - mediaPlayer.Position.TotalMilliseconds);
-            //    else if (playerSlider.Value < mediaPlayer.Position.TotalMilliseconds)
-            //        mediaPlayer.Position -= TimeSpan.FromMilliseconds(mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
-
-            //    mediaPlayer.Play();
-            //    timerSlider.Start();
-            //    tbTrackName.Text = AlbumPage.currentSelectedTrack.TrackName;
-            //    tbTrackName.Visibility = Visibility.Visible;
-            //    BitmapImage img = new BitmapImage();
-            //    img.BeginInit();
-            //    img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
-            //    img.EndInit();
-            //    imgPlay.Source = img;
-            //    currentPlayingTrack = AlbumPage.currentSelectedTrack;
-            //    isPlaying = !isPlaying;
-            //}
-            //else
-            //{
-            //    mediaPlayer.Pause();
-            //    timerSlider.Stop();
-            //    BitmapImage img = new BitmapImage();
-            //    img.BeginInit();
-            //    img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
-            //    img.EndInit();
-            //    imgPlay.Source = img;
-            //    currentPlayingTrack = AlbumPage.currentSelectedTrack;
-            //    isPlaying = !isPlaying;
-            //}
-
             if (currentPlayingTrack == null) {
                 mediaPlayer.Open(new Uri(track.TrackPath));
 
@@ -300,8 +316,7 @@ namespace MediaPlayer.Controls
                 audioFile.Dispose();
 
                 mediaPlayer.Play();
-                StartUpdatingTrackPositionAndDuration();
-                StartUpdatingSliderValue();
+                StartUpdating();
                 currentPlayingTrack = track;
                 ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentPlayingTrack.TrackName;
                 ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
@@ -311,8 +326,7 @@ namespace MediaPlayer.Controls
             {
                 if (currentPlayingTrack != track)
                 {
-                    StartUpdatingTrackPositionAndDuration(false);
-                    StartUpdatingSliderValue(false);
+                    StopUpdating();
                     mediaPlayer.Stop();
                     mediaPlayer.Close();
 
@@ -324,8 +338,7 @@ namespace MediaPlayer.Controls
                     audioFile.Dispose();
 
                     mediaPlayer.Play();
-                    StartUpdatingTrackPositionAndDuration();
-                    StartUpdatingSliderValue();
+                    StartUpdating();
                     currentPlayingTrack = track;
                     ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentPlayingTrack.TrackName;
                     ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
@@ -338,15 +351,13 @@ namespace MediaPlayer.Controls
         public void PausePlayingTrack()
         {
             mediaPlayer.Pause();
-            StartUpdatingTrackPositionAndDuration(false);
-            StartUpdatingSliderValue(false);
+            StopUpdating();
             isPlaying = !isPlaying;
         }
 
         public void ContinuePlayingTrack()
         {
-            StartUpdatingTrackPositionAndDuration();
-            StartUpdatingSliderValue();
+            StartUpdating();
             mediaPlayer.Play();
             isPlaying = !isPlaying;
         }
@@ -373,8 +384,7 @@ namespace MediaPlayer.Controls
 
         public void Close()
         {
-            StartUpdatingTrackPositionAndDuration(false);
-            StartUpdatingSliderValue(false);
+            StopUpdating();
             mediaPlayer.Stop();
             mediaPlayer.Close();
         }

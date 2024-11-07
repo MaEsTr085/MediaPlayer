@@ -210,7 +210,7 @@
 
                 <TextBlock x:Name="tbCurrentTrackPosition" Grid.Column="0" Margin="0 10 20 0" Text="00:00:00" Foreground="White" TextAlignment="Right"/>
                 <Slider x:Name="playerSlider" Grid.Column="1" Margin="0 10 0 0" Height="30" VerticalAlignment="Top" Maximum="100" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}" MouseDown="playerSlider_MouseDown" MouseUp="playerSlider_MouseUp"
-                        Thumb.DragStarted="playerSlider_DragStarted" Thumb.DragCompleted="playerSlider_DragCompleted" />
+                        Thumb.DragStarted="playerSlider_DragStarted" Thumb.DragCompleted="playerSlider_DragCompleted" ValueChanged="playerSlider_ValueChanged" />
                 <TextBlock x:Name="tbTrackName" Visibility="Hidden" Grid.Column="1" Text="TrackName" FontFamily="Arial" FontSize="20" Foreground="White" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="1" Margin="0 20 0 0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
 
