@@ -17,6 +17,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using MediaPlayer.Classes;
 using MediaPlayer.Controls;
+using MediaPlayer.Pages;
 using Microsoft.Win32;
 using WpfScreenHelper;
 
@@ -70,12 +71,16 @@ namespace MediaPlayer
             timerSlider = new DispatcherTimer();
             timerSlider.Interval = TimeSpan.FromMilliseconds(1);
             timerSlider.Tick += timerSlider_Tick;
+
+            //gridMain.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            playerControl.GetFilesList(@"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered");
+            //playerControl.GetFilesList(@"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered");
+            playerControl.GetFilesList(TracksFromDB.GetMainFolders());
             playerControl.GetTrackList();
+            playerControl.GetAlbums();
         }
 
         private void timer_Tick(object sender, EventArgs e)
@@ -183,7 +188,7 @@ namespace MediaPlayer
                 isHide = !isHide;
         }
 
-        private async void AnimatePlayerHide()
+        public async void AnimatePlayerHide()
         {
             TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 
@@ -191,7 +196,7 @@ namespace MediaPlayer
             await AnimationControl.AnimateRowHeight(gridPlayerRowDef, 120, 0, animTime, ease);
         }
 
-        private async void AnimatePlayerShow()
+        public async void AnimatePlayerShow()
         {
             TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 

@@ -17,6 +17,7 @@ namespace MediaPlayer.Controls
     {
         public List<string>? files;
         public ObservableCollection<Track>? tracks;
+        public List<Album>? albums;
         private bool isPlaying;
         private Track? currentPlayingTrack;
 
@@ -64,6 +65,7 @@ namespace MediaPlayer.Controls
         {
             files = new List<string>();
             tracks = new ObservableCollection<Track>();
+            albums = new List<Album>();
 
             currentPlayingTrack = null;
 
@@ -102,6 +104,49 @@ namespace MediaPlayer.Controls
             }
             else
                 MessageBox.Show("Трек не выбран");
+        }
+
+        public void GetAlbums()
+        {
+            albums = new List<Album>();
+
+            List<string> albumsName = new List<string>();
+
+            foreach (var file in files)
+            {
+                var audioFile = TagLib.File.Create(file);
+
+                if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
+                {
+                    if (audioFile.Tag.Album != null)
+                        if (!albumsName.Contains(audioFile.Tag.Album))
+                        {
+                            if (audioFile.Tag.Track == 1)
+                            {
+                                if (audioFile.Tag.Pictures.Length > 0)
+                                {
+                                    var picture = audioFile.Tag.Pictures[0];
+
+                                    byte[] imageData = picture.Data.Data;
+
+                                    MemoryStream mStream = new MemoryStream();
+                                    mStream.Write(imageData, 0, Convert.ToInt32(imageData.Length));
+                                    mStream.Position = 0; // Сброс позиции потока
+
+                                    BitmapImage bm = new BitmapImage();
+                                    bm.BeginInit();
+                                    bm.StreamSource = mStream;
+                                    bm.CacheOption = BitmapCacheOption.OnLoad; // Опция, чтобы загрузить изображение в память
+                                    bm.EndInit();
+                                    bm.Freeze(); // Делает объект потокобезопасным
+                                    mStream.Dispose(); // Теперь безопасно уничтожить 
+
+                                    albums.Add(new Album(audioFile.Tag.Album, string.Join("/", audioFile.Tag.Performers), bm));
+                                }
+                            }
+                        };
+                }
+            }
         }
 
         public void GetFilesList(string directoryPath)

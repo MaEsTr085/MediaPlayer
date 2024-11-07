@@ -17,6 +17,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using MediaPlayer.Classes;
 using MediaPlayer.Controls;
+using MediaPlayer.Pages;
 using TagLib;
 using TagLib.Ape;
 
@@ -66,6 +67,7 @@ namespace MediaPlayer
             //lvTracks.ItemsSource = tracks;
 
             lvTracks.ItemsSource = MainWindow.playerControl.tracks;
+            lvAlbumMainTable.ItemsSource = MainWindow.playerControl.albums;
         }
 
         private void btnRandomOrder_Click(object sender, RoutedEventArgs e)
@@ -250,6 +252,48 @@ namespace MediaPlayer
             if (track != null)
             {
                 MainWindow.playerControl.PlayTrack(track);
+            }
+
+            //if (((MainWindow)Application.Current.MainWindow).gridMain.RowDefinitions[1].Height == new GridLength(0))
+            //{
+            //    ((MainWindow)Application.Current.MainWindow).AnimatePlayerShow();
+            //}
+        }
+
+        private void btnAddFolder_Click(object sender, RoutedEventArgs e)
+        {
+            Microsoft.Win32.OpenFolderDialog dialog = new();
+
+            dialog.Multiselect = false;
+            dialog.Title = "Выберите папку...";
+
+            // Show open folder dialog box
+            bool? result = dialog.ShowDialog();
+
+            // Process open folder dialog box results
+            if (result == true)
+            {
+                // Get the selected folder
+                //MessageBox.Show(dialog.FolderName);
+                //MessageBox.Show(dialog.SafeFolderName);
+
+
+                //MainWindow.playerControl.GetFilesList(dialog.FolderName);
+                //MainWindow.playerControl.GetTrackList();
+
+                //lvTracks.ItemsSource = MainWindow.playerControl.tracks;
+
+                if (Directory.Exists(dialog.FolderName))
+                {
+                    TracksFromDB.AddMainFolder(dialog.FolderName);
+                }
+
+                MainWindow.playerControl.GetFilesList(TracksFromDB.GetMainFolders());
+                MainWindow.playerControl.GetTrackList();
+                MainWindow.playerControl.GetAlbums();
+
+                lvTracks.ItemsSource = MainWindow.playerControl.tracks;
+                lvAlbumMainTable.ItemsSource = MainWindow.playerControl.albums;
             }
         }
     }

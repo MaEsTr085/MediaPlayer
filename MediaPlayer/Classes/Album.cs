@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 
 namespace MediaPlayer.Classes
 {
-    class Album
+    public class Album
     {
         public string Name { get; set; }
         public string Artist { get; set; }
