@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -14,6 +16,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using MediaPlayer.Classes;
+using MediaPlayer.Controls;
 using TagLib;
 using TagLib.Ape;
 
@@ -27,7 +30,7 @@ namespace MediaPlayer
 
         static List<Album> albums;
 
-        public static List<Track> tracks;
+        public static ObservableCollection<Track> tracks;
 
         public AlbumPage()
         {
@@ -37,7 +40,7 @@ namespace MediaPlayer
 
             files = new List<string>();
             albums = new List<Album>();
-            tracks = new List<Track>();
+            tracks = new ObservableCollection<Track>();
         }
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
@@ -186,7 +189,7 @@ namespace MediaPlayer
 
             files = new List<string>();
 
-            tracks = new List<Track>();
+            tracks = new ObservableCollection<Track>();
 
             lvTracks.ItemsSource = null;
 

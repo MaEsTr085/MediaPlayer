@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.Eventing.Reader;
+﻿using System.ComponentModel;
+using System.Diagnostics.Eventing.Reader;
 using System.Drawing;
 using System.Reflection;
 using System.Text;
@@ -23,9 +24,9 @@ namespace MediaPlayer
 {
     public partial class MainWindow : Window
     {
-        public static System.Windows.Media.MediaPlayer mediaPlayer;
+        public static System.Windows.Media.MediaPlayer? mediaPlayer;
 
-        public static PlayerControl playerControl;
+        public static PlayerControl? playerControl;
 
         private bool isMaximized = false;
         private bool isHide = false;

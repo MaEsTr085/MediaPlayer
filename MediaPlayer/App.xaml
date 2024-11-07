@@ -514,6 +514,8 @@
 
         <!--#endregion-->
 
+        <!--#region TabControl-->
+        
         <SolidColorBrush x:Key="TabItem.Selected.Background" Color="Transparent"/>
         <SolidColorBrush x:Key="TabItem.Selected.Border" Color="Transparent"/>
         <Style x:Key="TabControlStyle1" TargetType="{x:Type TabControl}">
@@ -580,7 +582,7 @@
             </Setter>
         </Style>
 
-
+        <!--#endregion-->
 
     </Application.Resources>
 </Application>

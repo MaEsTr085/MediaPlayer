@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace MediaPlayer.Classes
 {
-    public class Track
+    public class Track : INotifyPropertyChanged
     {
         public string TrackPath { get; set; }
         public string TrackName { get; set; }
@@ -15,6 +17,27 @@ namespace MediaPlayer.Classes
         public string ReleaseYear { get; set; }
         public string Genre { get; set; }
         public string Duration { get; set; }
+
+        private bool isPlaying = false;
+        public bool IsPlaying
+        {
+            get => isPlaying;
+            set
+            {
+                if (isPlaying != value)
+                {
+                    isPlaying = value;
+                    OnPropertyChanged(nameof(IsPlaying));
+                }
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected virtual void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
 
         public Track(string trackName, string artist, string album, string releaseYear, string genre, string duration)
         {

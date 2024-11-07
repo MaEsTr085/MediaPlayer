@@ -1,6 +1,7 @@
 ﻿using MediaPlayer.Classes;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -15,7 +16,7 @@ namespace MediaPlayer.Controls
     public class PlayerControl
     {
         public List<string>? files;
-        public List<Track>? tracks;
+        public ObservableCollection<Track>? tracks;
         private bool isPlaying;
         private Track? currentPlayingTrack;
 
@@ -44,7 +45,7 @@ namespace MediaPlayer.Controls
         public Track? NextTrack { get
             {
                 if (tracks != null)
-                    if (!(tracks.IndexOf(currentPlayingTrack) + 1 <= -1))
+                    if (!(tracks.IndexOf(currentPlayingTrack) == tracks.Count - 1))
                     {
                         return tracks[tracks.IndexOf(currentPlayingTrack) + 1];
                     }
@@ -62,7 +63,7 @@ namespace MediaPlayer.Controls
         public PlayerControl()
         {
             files = new List<string>();
-            tracks = new List<Track>();
+            tracks = new ObservableCollection<Track>();
 
             currentPlayingTrack = null;
 
@@ -122,7 +123,7 @@ namespace MediaPlayer.Controls
 
         public void GetTrackList()
         {
-            tracks = new List<Track>();
+            tracks = new ObservableCollection<Track>();
 
             foreach (var file in files)
             {
@@ -315,11 +316,17 @@ namespace MediaPlayer.Controls
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                 audioFile.Dispose();
 
+                tracks[tracks.IndexOf(track)].IsPlaying = true;
+
                 mediaPlayer.Play();
                 StartUpdating();
                 currentPlayingTrack = track;
                 ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentPlayingTrack.TrackName;
                 ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Text = currentPlayingTrack.Album;
+                ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Text = currentPlayingTrack.Artist;
+                ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Visible;
                 isPlaying = !isPlaying;
             }
             else
@@ -330,12 +337,16 @@ namespace MediaPlayer.Controls
                     mediaPlayer.Stop();
                     mediaPlayer.Close();
 
+                    tracks[tracks.IndexOf(currentPlayingTrack)].IsPlaying = false;
+
                     mediaPlayer.Open(new Uri(track.TrackPath));
 
                     var audioFile = TagLib.File.Create(track.TrackPath);
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                     audioFile.Dispose();
+
+                    tracks[tracks.IndexOf(track)].IsPlaying = true;
 
                     mediaPlayer.Play();
                     StartUpdating();
