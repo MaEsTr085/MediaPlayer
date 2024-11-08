@@ -17,7 +17,7 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using MediaPlayer.Classes;
 using MediaPlayer.Controls;
-using MediaPlayer.Pages;
+using MediaPlayer.Model;
 using Microsoft.Win32;
 using WpfScreenHelper;
 

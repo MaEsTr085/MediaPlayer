@@ -18,6 +18,7 @@ using System.Windows.Shapes;
 using MediaPlayer.Classes;
 using MediaPlayer.Controls;
 using MediaPlayer.Pages;
+using MediaPlayer.Model;
 using TagLib;
 using TagLib.Ape;
 

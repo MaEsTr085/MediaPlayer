@@ -1,5 +1,4 @@
 ﻿using MediaPlayer.Classes;
-using MediaPlayer.Model;
 using Npgsql;
 using System;
 using System.Collections.Generic;
@@ -9,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 
-namespace MediaPlayer.Pages
+namespace MediaPlayer.Model
 {
     public class TracksFromDB
     {
