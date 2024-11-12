@@ -39,8 +39,103 @@ namespace MediaPlayer
 
         private Button currentButton;
 
-        DispatcherTimer timer;
-        DispatcherTimer timerSlider;
+
+        #region ChangeWindowSize Block
+
+        private enum ResizeDirection
+        {
+            None,
+            Right,
+            Bottom,
+            BottomRight
+        }
+
+        private ResizeDirection resizeDirection = ResizeDirection.None;
+        private System.Windows.Point clickPosition;
+
+        private void Window_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            clickPosition = e.GetPosition(this);
+            resizeDirection = GetResizeDirection(clickPosition);
+
+            if (resizeDirection != ResizeDirection.None)
+            {
+                this.CaptureMouse();
+            }
+        }
+
+        private void Window_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (resizeDirection == ResizeDirection.None)
+            {
+                Cursor cursor = GetResizeCursor(e.GetPosition(this));
+                if (cursor != this.Cursor)
+                {
+                    this.Cursor = cursor;
+                }
+            }
+            else
+            {
+                if (resizeDirection != ResizeDirection.None)
+                {
+                    System.Windows.Point currentPosition = e.GetPosition(this);
+                    double diffX = currentPosition.X - clickPosition.X;
+                    double diffY = currentPosition.Y - clickPosition.Y;
+
+                    switch (resizeDirection)
+                    {
+                        case ResizeDirection.Right:
+                            this.Width += diffX;
+                            break;
+                        case ResizeDirection.Bottom:
+                            this.Height += diffY;
+                            break;
+                        case ResizeDirection.BottomRight:
+                            this.Width += diffX;
+                            this.Height += diffY;
+                            break;
+                    }
+
+                    clickPosition = currentPosition;
+                }
+            }
+        }
+
+        private void Window_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (resizeDirection != ResizeDirection.None)
+            {
+                this.ReleaseMouseCapture();
+                resizeDirection = ResizeDirection.None;
+            }
+        }
+
+        private ResizeDirection GetResizeDirection(System.Windows.Point point)
+        {
+            int resizeBorder = 6; // Размер границы для изменения размера
+
+            if (point.X > this.ActualWidth - resizeBorder && point.Y > this.ActualHeight - resizeBorder) return ResizeDirection.BottomRight;
+
+            if (point.X > this.ActualWidth - resizeBorder) return ResizeDirection.Right;
+            if (point.Y > this.ActualHeight - resizeBorder) return ResizeDirection.Bottom;
+
+            return ResizeDirection.None;
+        }
+
+        private Cursor GetResizeCursor(System.Windows.Point point)
+        {
+            int resizeBorder = 6;
+
+            if (point.X > this.ActualWidth - resizeBorder && point.Y > this.ActualHeight - resizeBorder) return Cursors.SizeNWSE;
+
+            if (point.X > this.ActualWidth - resizeBorder) return Cursors.SizeWE;
+            if (point.Y > this.ActualHeight - resizeBorder) return Cursors.SizeNS;
+
+            return Cursors.Arrow;
+        }
+
+        #endregion
+
 
         public MainWindow()
         {
@@ -56,23 +151,25 @@ namespace MediaPlayer
             WindowInteropHelper windowInteropHelper = new WindowInteropHelper(this);
             Screen currentScreen = Screen.FromHandle(windowInteropHelper.Handle);
 
-            this.MaxWidth = currentScreen.WorkingArea.Width;
-            this.MaxHeight = currentScreen.WorkingArea.Height;
+            //this.MaxWidth = currentScreen.WorkingArea.Width;
+            //this.MaxHeight = currentScreen.WorkingArea.Height;
+
+            this.MinWidth = 780;
+            this.MinHeight = 550;
 
             currentWindowWidth = this.Width;
             currentWindowHeight = this.Height;
 
             mediaPlayer = new System.Windows.Media.MediaPlayer();
 
-            timer = new DispatcherTimer();
-            timer.Interval = TimeSpan.FromSeconds(1);
-            timer.Tick += timer_Tick;
-
-            timerSlider = new DispatcherTimer();
-            timerSlider.Interval = TimeSpan.FromMilliseconds(1);
-            timerSlider.Tick += timerSlider_Tick;
-
             //gridMain.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
+
+            this.Loaded += (s, e) =>
+            {
+                this.MouseDown += Window_MouseDown;
+                this.MouseMove += Window_MouseMove;
+                this.MouseUp += Window_MouseUp;
+            };
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -81,30 +178,6 @@ namespace MediaPlayer
             playerControl.GetFilesList(TracksFromDB.GetMainFolders());
             playerControl.GetTrackList();
             playerControl.GetAlbums();
-        }
-
-        private void timer_Tick(object sender, EventArgs e)
-        {
-            if (mediaPlayer.Source != null)
-            {
-                tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
-                tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
-
-                //playerSlider.Value = mediaPlayer.Position.TotalSeconds;
-            }
-            else
-                MessageBox.Show("Трек не выбран");
-        }
-
-        private void timerSlider_Tick(object sender, EventArgs e)
-        {
-            if (mediaPlayer.Source != null)
-            {
-                if (isPlaying)
-                    playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
-            }
-            else
-                MessageBox.Show("Трек не выбран");
         }
 
         //private void Border_MouseDown(object sender, MouseButtonEventArgs e)
