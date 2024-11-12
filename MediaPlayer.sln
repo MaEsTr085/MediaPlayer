@@ -3,18 +3,21 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.10.35027.167
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaPlayer", "MediaPlayer\MediaPlayer.csproj", "{2D071E57-546A-4FE3-B2A7-30820F92EABC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MediaPlayer", "MediaPlayer\MediaPlayer.csproj", "{2D071E57-546A-4FE3-B2A7-30820F92EABC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
+		ReleaseAnim|Any CPU = ReleaseAnim|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.ReleaseAnim|Any CPU.ActiveCfg = ReleaseAnim|Any CPU
+		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.ReleaseAnim|Any CPU.Build.0 = ReleaseAnim|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

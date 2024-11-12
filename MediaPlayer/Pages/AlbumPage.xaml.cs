@@ -286,7 +286,12 @@ namespace MediaPlayer
 
                 if (Directory.Exists(dialog.FolderName))
                 {
-                    TracksFromDB.AddMainFolder(dialog.FolderName);
+                    if (TracksFromDB.GetMainFolders() == dialog.FolderName)
+                        MessageBox.Show("Данный путь уже добавлен");
+                    else if (TracksFromDB.GetMainFolders() == "")
+                        TracksFromDB.AddMainFolder(dialog.FolderName);
+                    else
+                        MessageBox.Show("Путь уже указан");
                 }
 
                 MainWindow.playerControl.GetFilesList(TracksFromDB.GetMainFolders());
