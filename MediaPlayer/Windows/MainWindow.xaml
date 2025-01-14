@@ -91,6 +91,15 @@
                                     </StackPanel>
                                 </Button>
 
+                                <Button x:Name="btnRadio" Style="{DynamicResource ButtonStyleLeft}" Margin="15 10 0 10" Width="256" Height="34" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Left" Click="btnRadio_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Height="34" Width="256">
+                                        <Border x:Name="brdRadio" Width="30" Height="30" BorderThickness="0" CornerRadius="4">
+                                            <Image Source="\Images\radio.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Онлайн-радио" FontFamily="Arial" FontSize="15" Foreground="White"/>
+                                    </StackPanel>
+                                </Button>
+
                             </StackPanel>
 
                         </StackPanel>

@@ -17,9 +17,11 @@ namespace MediaPlayer.Controls
     {
         public List<string>? files;
         public ObservableCollection<Track>? tracks;
+        public ObservableCollection<RadioStation>? radioStations;
         public List<Album>? albums;
         private bool isPlaying;
         private Track? currentPlayingTrack;
+        private RadioStation? currentRadioStation;
 
         DispatcherTimer timer;
         public DispatcherTimer timerSlider;
@@ -29,6 +31,8 @@ namespace MediaPlayer.Controls
         public bool IsPlaying { get { return isPlaying; } }
 
         public Track? CurrentPlayingTrack { get { return currentPlayingTrack; } }
+
+        public RadioStation? CurrentPlayingRadio { get { return currentRadioStation; } }
 
         public Track? PreviousTrack { get
             {
@@ -65,6 +69,7 @@ namespace MediaPlayer.Controls
         {
             files = new List<string>();
             tracks = new ObservableCollection<Track>();
+            radioStations = new ObservableCollection<RadioStation>();
             albums = new List<Album>();
 
             currentPlayingTrack = null;
@@ -354,6 +359,13 @@ namespace MediaPlayer.Controls
 
         public void PlayTrack(Track track)
         {
+            if (currentRadioStation != null)
+            {
+                mediaPlayer.Stop();
+                mediaPlayer.Close();
+                currentRadioStation = null;
+            }
+
             if (currentPlayingTrack == null) {
                 mediaPlayer.Open(new Uri(track.TrackPath));
 
@@ -436,6 +448,75 @@ namespace MediaPlayer.Controls
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                 PlayTrack(NextTrack);
             }
+        }
+
+        public void PlayRadio(RadioStation radio)
+        {
+            if (currentPlayingTrack != null)
+            {
+                mediaPlayer.Stop();
+                mediaPlayer.Close();
+                currentPlayingTrack = null;
+            }
+
+            if (currentRadioStation == null)
+            {
+                mediaPlayer.Open(new Uri(radio.RadioStationUrl));
+
+                ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = 1;
+                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 1;
+
+                radioStations[radioStations.IndexOf(radio)].IsPlaying = true;
+
+                mediaPlayer.Play();
+                currentRadioStation = radio;
+                ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentRadioStation.RadioStationName;
+                ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Hidden;
+                ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Hidden;
+                isPlaying = !isPlaying;
+            }
+            else
+            {
+                if (currentRadioStation != radio)
+                {
+                    mediaPlayer.Stop();
+                    mediaPlayer.Close();
+
+
+                    foreach (var rs in radioStations)
+                        if (rs.RadioStationUrl == currentRadioStation.RadioStationUrl)
+                            rs.IsPlaying = false;
+
+                    mediaPlayer.Open(new Uri(radio.RadioStationUrl));
+
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = 1;
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 1;
+
+                    radioStations[radioStations.IndexOf(radio)].IsPlaying = true;
+
+                    mediaPlayer.Play();
+                    currentRadioStation = radio;
+                    ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentRadioStation.RadioStationName;
+                    ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
+                    ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Hidden;
+                    ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Hidden;
+                    if (!isPlaying)
+                        isPlaying = !isPlaying;
+                }
+            }
+        }
+
+        public void PausePlayingRadio()
+        {
+            mediaPlayer.Pause();
+            isPlaying = !isPlaying;
+        }
+
+        public void ContinuePlayingRadio()
+        {
+            mediaPlayer.Play();
+            isPlaying = !isPlaying;
         }
 
         public void Close()

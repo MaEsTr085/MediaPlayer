@@ -245,7 +245,6 @@ namespace MediaPlayer
 
         private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
         {
-
             var button = sender as Button;
             var item = button?.DataContext;
 

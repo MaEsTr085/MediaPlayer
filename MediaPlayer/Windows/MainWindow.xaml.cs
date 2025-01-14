@@ -18,6 +18,7 @@ using System.Windows.Threading;
 using MediaPlayer.Classes;
 using MediaPlayer.Controls;
 using MediaPlayer.Model;
+using MediaPlayer.Pages;
 using Microsoft.Win32;
 using WpfScreenHelper;
 
@@ -106,6 +107,13 @@ namespace MediaPlayer
             if (resizeDirection != ResizeDirection.None)
             {
                 this.ReleaseMouseCapture();
+
+                if (this.Width == this.MinWidth)
+                    this.Width += 1;
+
+                if (this.Height == this.MinHeight)
+                    this.Height += 1;
+
                 resizeDirection = ResizeDirection.None;
             }
         }
@@ -215,6 +223,8 @@ namespace MediaPlayer
 
         private void btnMinimize_Click(object sender, RoutedEventArgs e)
         {
+            this.MinHeight = 0;
+
             currentWindowHeight = this.Height;
 
             double cur = this.ActualHeight;
@@ -329,6 +339,8 @@ namespace MediaPlayer
                     To = currentWindowHeight,
                     Duration = new Duration(TimeSpan.FromSeconds(0.3))
                 };
+
+                heightAnimation.Completed += (s, e) => this.MinHeight = 550;
 
                 this.BeginAnimation(Window.HeightProperty, heightAnimation);
 
@@ -484,6 +496,14 @@ namespace MediaPlayer
         {
             FrameClass.playlistFrame = mainFrame;
             FrameClass.playlistFrame.Navigate(new PlaylistPage());
+
+            CheckButtonState(sender);
+        }
+
+        private void btnRadio_Click(object sender, RoutedEventArgs e)
+        {
+            FrameClass.radioFrame = mainFrame;
+            FrameClass.radioFrame.Navigate(new RadioPage());
 
             CheckButtonState(sender);
         }

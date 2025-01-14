@@ -16,6 +16,7 @@
     <None Remove="Images\exit.png" />
     <None Remove="Images\history.png" />
     <None Remove="Images\home.png" />
+    <None Remove="Images\img.png" />
     <None Remove="Images\list.png" />
     <None Remove="Images\maximize.png" />
     <None Remove="Images\minimize.png" />
@@ -24,6 +25,7 @@
     <None Remove="Images\new-folder.png" />
     <None Remove="Images\pause.png" />
     <None Remove="Images\play.png" />
+    <None Remove="Images\radio.png" />
     <None Remove="Images\setting.png" />
     <None Remove="Images\show_list.png" />
     <None Remove="Images\shuffle.png" />
@@ -48,6 +50,7 @@
     <Resource Include="Images\new-folder.png" />
     <Resource Include="Images\pause.png" />
     <Resource Include="Images\play.png" />
+    <Resource Include="Images\radio.png" />
     <Resource Include="Images\setting.png" />
   </ItemGroup>
 
