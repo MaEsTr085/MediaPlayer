@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics.Eventing.Reader;
-using System.Drawing;
 using System.Reflection;
 using System.Text;
 using System.Windows;
@@ -183,9 +182,16 @@ namespace MediaPlayer
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             //playerControl.GetFilesList(@"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered");
-            playerControl.GetFilesList(TracksFromDB.GetMainFolders());
-            playerControl.GetTrackList();
-            playerControl.GetAlbums();
+
+            var context = new MediaPlayerContext();
+
+            if (context.MainFolders.Count() > 0)
+            {
+                playerControl.GetFilesList(context.MainFolders.First().Folder);
+
+                playerControl.GetTrackList();
+                playerControl.GetAlbums();
+            }
         }
 
         //private void Border_MouseDown(object sender, MouseButtonEventArgs e)

@@ -37,6 +37,8 @@ namespace MediaPlayer.Classes
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
+        public RadioStation() { }
+
         public RadioStation(string radioStationName, string radioStationUrl, string genre, string favicon)
         {
             RadioStationName = radioStationName;

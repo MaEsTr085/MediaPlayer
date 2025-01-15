@@ -1,4 +1,6 @@
 ﻿using MediaPlayer.Classes;
+using MediaPlayer.Model;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -19,6 +21,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using static System.Collections.Specialized.BitVector32;
 
 namespace MediaPlayer.Pages
 {
@@ -31,6 +34,8 @@ namespace MediaPlayer.Pages
         private readonly HttpClient _httpClient = new HttpClient();
 
         public static ObservableCollection<RadioStation> radioStations;
+
+        ObservableCollection<RadioStation> myRadioStations = new ObservableCollection<RadioStation>();
 
         public RadioPage()
         {
@@ -271,7 +276,6 @@ namespace MediaPlayer.Pages
                 }
 
                 lbRadioStations.ItemsSource = MainWindow.playerControl.radioStations;
-                lbMyRadioStations.ItemsSource = MainWindow.playerControl.radioStations;
             }
         }
 
@@ -302,6 +306,112 @@ namespace MediaPlayer.Pages
         private void lbMyRadioStations_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
 
+        }
+
+        private void btnAddRadioToCollection_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            var item = button?.DataContext;
+
+            var radio = item as RadioStation;
+            if (radio != null)
+            {
+                using (var context = new MediaPlayerContext())
+                {
+                    context.MyRadioStations.Add(new RadioStationDB { RadioStationName = radio.RadioStationName, RadioStationUrl = radio.RadioStationUrl, 
+                        Favicon = radio.Favicon, Genre = radio.Genre});
+
+                    context.SaveChanges();
+                }
+            }
+        }
+
+        private async void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            using (var context = new MediaPlayerContext())
+            {
+                foreach (var radio in context.MyRadioStations.ToList())
+                {
+                    BitmapImage fav = null;
+
+                    using (var httpClient = new HttpClient())
+                    {
+                        var response = await httpClient.GetAsync(radio.Favicon);
+                        response.EnsureSuccessStatusCode();
+
+                        var imageData = await response.Content.ReadAsStreamAsync();
+
+                        // Создаем BitmapImage
+                        var bitmapImage = new BitmapImage();
+                        bitmapImage.BeginInit();
+                        bitmapImage.StreamSource = imageData;
+                        bitmapImage.EndInit();
+
+                        fav = bitmapImage;
+                    }
+
+                    myRadioStations.Add(new RadioStation()
+                    {
+                        RadioStationName = radio.RadioStationName,
+                        RadioStationUrl = radio.RadioStationUrl,
+                        Favicon = radio.Favicon,
+                        Genre = radio.Genre,
+                        FaviconImage = fav
+                    });
+
+                    if (MainWindow.playerControl.CurrentPlayingRadio != null)
+                        if (radio.RadioStationUrl == MainWindow.playerControl.CurrentPlayingRadio.RadioStationUrl)
+                            myRadioStations.Last().IsPlaying = true;
+                }
+
+                lbMyRadioStations.ItemsSource = myRadioStations;
+            }
+        }
+
+        private void btnRemoveRadioStation_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            var item = button?.DataContext;
+
+            var radio = item as RadioStation;
+            if (radio != null)
+            {
+                using (var context = new MediaPlayerContext())
+                {
+
+                    foreach (var radioStation in context.MyRadioStations.ToList())
+                    {
+                        if (radio.RadioStationUrl == radioStation.RadioStationUrl)
+                        {
+                            RadioStationDB radioStationDB = new() { Id = radioStation.Id };
+                            context.MyRadioStations.Attach(radioStationDB);
+                            context.MyRadioStations.Remove(radioStationDB);
+                        }
+                    }
+
+                    //RadioStationDB radioStationDB = new() { Id = 1 };
+                    //context.MyRadioStations.Attach(radioStationDB);
+                    //context.MyRadioStations.Remove(radioStationDB);
+
+                    context.SaveChanges();
+                }
+
+                myRadioStations.Remove(radio);
+
+                lbMyRadioStations.ItemsSource = myRadioStations;
+            }
+        }
+
+        private void btnPlayMyRadioStation_Click(object sender, RoutedEventArgs e)
+        {
+            MainWindow.playerControl.radioStations = myRadioStations;
+
+            var button = sender as Button;
+            var item = button?.DataContext;
+
+            var radio = item as RadioStation;
+            if (radio != null)
+                MainWindow.playerControl.PlayRadio(radio);
         }
     }
 }
