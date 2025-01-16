@@ -225,7 +225,20 @@
                 <TextBlock x:Name="tbCurrentTrackPosition" Grid.Column="0" Margin="0 10 20 0" Text="00:00:00" Foreground="White" TextAlignment="Right"/>
                 <Slider x:Name="playerSlider" Grid.Column="1" Margin="0 10 0 0" Height="30" VerticalAlignment="Top" Maximum="100" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}" MouseDown="playerSlider_MouseDown" MouseUp="playerSlider_MouseUp"
                         Thumb.DragStarted="playerSlider_DragStarted" Thumb.DragCompleted="playerSlider_DragCompleted" ValueChanged="playerSlider_ValueChanged" />
-                <TextBlock x:Name="tbTrackName" Grid.Column="1" Visibility="Hidden" Margin="0 -10 0 0" Width="250" Text="TrackName" FontFamily="Arial" FontSize="20" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+
+                <Grid Grid.Column="1" Width="250" Height="30" HorizontalAlignment="Left">
+                    <ScrollViewer x:Name="trackNameScrollViewer" Margin="0 -10 0 0" VerticalAlignment="Center" HorizontalAlignment="Left" Height="30" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
+                        <TextBlock x:Name="tbTrackName" Visibility="Hidden" Text="TrackName" TextWrapping="NoWrap" FontFamily="Arial" FontSize="20" Foreground="White">
+                            <TextBlock.RenderTransform>
+                                <TranslateTransform x:Name="textTranslate"/>
+                            </TextBlock.RenderTransform>
+                            <TextBlock.RenderTransformOrigin>
+                                <Point X="5" Y="0.5"/>
+                            </TextBlock.RenderTransformOrigin>
+                        </TextBlock>
+                    </ScrollViewer>
+                </Grid>
+
                 <TextBlock x:Name="tbTrackAlbum" Grid.Column="1" Visibility="Hidden" Margin="0 50 0 0" Width="250" Text="TrackAlbum" FontFamily="Arial" FontSize="20" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                 <TextBlock x:Name="tbTrackArtist" Grid.Column="1" Visibility="Hidden" Margin="0 20 0 0" Text="TrackArtist" FontFamily="Arial" FontSize="20" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                 <StackPanel Grid.Column="1" Margin="0 20 0 0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">

@@ -8,6 +8,9 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
@@ -474,6 +477,88 @@ namespace MediaPlayer.Controls
                 ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
                 ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Hidden;
                 ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Hidden;
+
+                // Calculate the maximum horizontal offset (scrollable width)
+                double maxOffset = ((MainWindow)Application.Current.MainWindow).trackNameScrollViewer.ActualWidth - 250;
+
+                if (maxOffset <= 0)
+                {
+                    // Left-Right Anim
+
+                    //// Create a DoubleAnimation for horizontal offset
+                    //ThicknessAnimation animation = new ThicknessAnimation
+                    //{
+                    //    From = new Thickness(0),
+                    //    To = new Thickness(maxOffset, 0, 0, 0),
+                    //    Duration = TimeSpan.FromSeconds(10), // Duration of the animation
+                    //    RepeatBehavior = RepeatBehavior.Forever, // Repeat animation forever
+                    //    AutoReverse = true, // Scroll from left to right and then back
+                    //    EasingFunction = new QuadraticEase() { EasingMode = EasingMode.EaseInOut }
+
+                    //};
+
+                    //// Start the animation on the HorizontalOffset property of the ScrollViewer
+                    //((MainWindow)Application.Current.MainWindow).tbTrackName.BeginAnimation(TextBlock.MarginProperty, animation);
+
+                    // Circle Anim
+
+                    //ThicknessAnimation animation = new ThicknessAnimation
+                    //{
+                    //    From = new Thickness(250, 0, 0, 0),
+                    //    To = new Thickness(-(250 + ((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth), 0, 0, 0),
+                    //    Duration = TimeSpan.FromSeconds(8), // Duration of the animation
+                    //    RepeatBehavior = RepeatBehavior.Forever, // Repeat animation forever
+                    //};
+
+                    //// Start the animation on the HorizontalOffset property of the ScrollViewer
+                    //((MainWindow)Application.Current.MainWindow).tbTrackName.BeginAnimation(TextBlock.MarginProperty, animation);
+
+
+                    //DoubleAnimation animation = new DoubleAnimation
+                    //{
+                    //    From = 5,
+                    //    To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                    //    Duration = TimeSpan.FromSeconds(4),
+                    //    RepeatBehavior = RepeatBehavior.Forever,
+                    //    AutoReverse = true,
+                    //    BeginTime = TimeSpan.FromSeconds(1)
+                    //};
+
+                    //((MainWindow)Application.Current.MainWindow).textTranslate.BeginAnimation(TranslateTransform.XProperty, animation);
+
+
+                    DoubleAnimation animationLeft = new DoubleAnimation
+                    {
+                        From = 5,
+                        To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                        Duration = TimeSpan.FromSeconds(4),
+                        BeginTime = TimeSpan.FromSeconds(2)
+                    };
+
+                    DoubleAnimation animationRight = new DoubleAnimation
+                    {
+                        From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                        To = 5,
+                        Duration = TimeSpan.FromSeconds(4),
+                        BeginTime = TimeSpan.FromSeconds(2)
+                    };
+
+                    animationLeft.Completed += (s, e) =>
+                    {
+                        ((MainWindow)Application.Current.MainWindow).textTranslate.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
+                        ((MainWindow)Application.Current.MainWindow).textTranslate.BeginAnimation(TranslateTransform.XProperty, animationRight);
+                    };
+
+                    animationRight.Completed += (s, e) =>
+                    {
+                        ((MainWindow)Application.Current.MainWindow).textTranslate.X = 5;
+                        ((MainWindow)Application.Current.MainWindow).textTranslate.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+                    };
+
+                    ((MainWindow)Application.Current.MainWindow).textTranslate.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+
+                }
+
                 isPlaying = !isPlaying;
             }
             else
