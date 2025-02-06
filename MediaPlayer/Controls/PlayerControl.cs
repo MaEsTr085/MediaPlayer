@@ -124,7 +124,7 @@ namespace MediaPlayer.Controls
             {
                 var audioFile = TagLib.File.Create(file);
 
-                if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
+                if (audioFile != null && (FileFormats.formats.IndexOf(audioFile.MimeType.Replace("taglib/", "")) != -1))
                 {
                     if (audioFile.Tag.Album != null)
                         if (!albumsName.Contains(audioFile.Tag.Album))
@@ -185,7 +185,7 @@ namespace MediaPlayer.Controls
                 if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
                 {
                     tracks.Add(new Track(audioFile.Tag.Title, string.Join("/", audioFile.Tag.Performers), audioFile.Tag.Album, audioFile.Tag.Year.ToString(), (audioFile.Tag.Genres.Length > 0 ? string.Join(", ", audioFile.Tag.Genres) : "Неизвестно"), String.Format("{0}", audioFile.Properties.Duration.ToString(@"mm\:ss")),
-                        audioFile.Name));
+                        audioFile.Tag.Track, audioFile.Name));
                 }
             }
         }
@@ -387,6 +387,11 @@ namespace MediaPlayer.Controls
                 ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Visible;
                 ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Text = currentPlayingTrack.Artist;
                 ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Visible;
+
+                AnimateMarqueeTextTrackName();
+                AnimateMarqueeTextTrackAlbum();
+                AnimateMarqueeTextTrackArtist();
+
                 isPlaying = !isPlaying;
             }
             else
@@ -413,6 +418,11 @@ namespace MediaPlayer.Controls
                     currentPlayingTrack = track;
                     ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentPlayingTrack.TrackName;
                     ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
+
+                    AnimateMarqueeTextTrackName();
+                    AnimateMarqueeTextTrackAlbum();
+                    AnimateMarqueeTextTrackArtist();
+
                     if (!isPlaying)
                         isPlaying = !isPlaying;
                 }
@@ -477,87 +487,8 @@ namespace MediaPlayer.Controls
                 ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
                 ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Hidden;
                 ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Hidden;
-
-                // Calculate the maximum horizontal offset (scrollable width)
-                double maxOffset = ((MainWindow)Application.Current.MainWindow).trackNameScrollViewer.ActualWidth - 250;
-
-                if (maxOffset <= 0)
-                {
-                    // Left-Right Anim
-
-                    //// Create a DoubleAnimation for horizontal offset
-                    //ThicknessAnimation animation = new ThicknessAnimation
-                    //{
-                    //    From = new Thickness(0),
-                    //    To = new Thickness(maxOffset, 0, 0, 0),
-                    //    Duration = TimeSpan.FromSeconds(10), // Duration of the animation
-                    //    RepeatBehavior = RepeatBehavior.Forever, // Repeat animation forever
-                    //    AutoReverse = true, // Scroll from left to right and then back
-                    //    EasingFunction = new QuadraticEase() { EasingMode = EasingMode.EaseInOut }
-
-                    //};
-
-                    //// Start the animation on the HorizontalOffset property of the ScrollViewer
-                    //((MainWindow)Application.Current.MainWindow).tbTrackName.BeginAnimation(TextBlock.MarginProperty, animation);
-
-                    // Circle Anim
-
-                    //ThicknessAnimation animation = new ThicknessAnimation
-                    //{
-                    //    From = new Thickness(250, 0, 0, 0),
-                    //    To = new Thickness(-(250 + ((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth), 0, 0, 0),
-                    //    Duration = TimeSpan.FromSeconds(8), // Duration of the animation
-                    //    RepeatBehavior = RepeatBehavior.Forever, // Repeat animation forever
-                    //};
-
-                    //// Start the animation on the HorizontalOffset property of the ScrollViewer
-                    //((MainWindow)Application.Current.MainWindow).tbTrackName.BeginAnimation(TextBlock.MarginProperty, animation);
-
-
-                    //DoubleAnimation animation = new DoubleAnimation
-                    //{
-                    //    From = 5,
-                    //    To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                    //    Duration = TimeSpan.FromSeconds(4),
-                    //    RepeatBehavior = RepeatBehavior.Forever,
-                    //    AutoReverse = true,
-                    //    BeginTime = TimeSpan.FromSeconds(1)
-                    //};
-
-                    //((MainWindow)Application.Current.MainWindow).textTranslate.BeginAnimation(TranslateTransform.XProperty, animation);
-
-
-                    DoubleAnimation animationLeft = new DoubleAnimation
-                    {
-                        From = 5,
-                        To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                        Duration = TimeSpan.FromSeconds(4),
-                        BeginTime = TimeSpan.FromSeconds(2)
-                    };
-
-                    DoubleAnimation animationRight = new DoubleAnimation
-                    {
-                        From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                        To = 5,
-                        Duration = TimeSpan.FromSeconds(4),
-                        BeginTime = TimeSpan.FromSeconds(2)
-                    };
-
-                    animationLeft.Completed += (s, e) =>
-                    {
-                        ((MainWindow)Application.Current.MainWindow).textTranslate.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
-                        ((MainWindow)Application.Current.MainWindow).textTranslate.BeginAnimation(TranslateTransform.XProperty, animationRight);
-                    };
-
-                    animationRight.Completed += (s, e) =>
-                    {
-                        ((MainWindow)Application.Current.MainWindow).textTranslate.X = 5;
-                        ((MainWindow)Application.Current.MainWindow).textTranslate.BeginAnimation(TranslateTransform.XProperty, animationLeft);
-                    };
-
-                    ((MainWindow)Application.Current.MainWindow).textTranslate.BeginAnimation(TranslateTransform.XProperty, animationLeft);
-
-                }
+                
+                AnimateMarqueeTextTrackName();
 
                 isPlaying = !isPlaying;
             }
@@ -567,7 +498,6 @@ namespace MediaPlayer.Controls
                 {
                     mediaPlayer.Stop();
                     mediaPlayer.Close();
-
 
                     foreach (var rs in radioStations)
                         if (rs.RadioStationUrl == currentRadioStation.RadioStationUrl)
@@ -586,6 +516,9 @@ namespace MediaPlayer.Controls
                     ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
                     ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Hidden;
                     ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Hidden;
+
+                    AnimateMarqueeTextTrackName();
+
                     if (!isPlaying)
                         isPlaying = !isPlaying;
                 }
@@ -609,6 +542,123 @@ namespace MediaPlayer.Controls
             StopUpdating();
             mediaPlayer.Stop();
             mediaPlayer.Close();
+        }
+
+        private void AnimateMarqueeTextTrackName()
+        {
+            double maxOffset = ((MainWindow)Application.Current.MainWindow).trackNameScrollViewer.ActualWidth - 250;
+
+            if (maxOffset <= 0)
+            {
+                DoubleAnimation animationLeft = new DoubleAnimation
+                {
+                    From = 5,
+                    To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                    Duration = TimeSpan.FromSeconds(4),
+                    BeginTime = TimeSpan.FromSeconds(2)
+                };
+
+                DoubleAnimation animationRight = new DoubleAnimation
+                {
+                    From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                    To = 5,
+                    Duration = TimeSpan.FromSeconds(4),
+                    BeginTime = TimeSpan.FromSeconds(2)
+                };
+
+                animationLeft.Completed += (s, e) =>
+                {
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationRight);
+                };
+
+                animationRight.Completed += (s, e) =>
+                {
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.X = 5;
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+                };
+
+                ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+
+            }
+        }
+
+        private void AnimateMarqueeTextTrackAlbum()
+        {
+            double maxOffset = ((MainWindow)Application.Current.MainWindow).trackAlbumScrollViewer.ActualWidth - 250;
+
+            if (maxOffset <= 0)
+            {
+                DoubleAnimation animationLeft = new DoubleAnimation
+                {
+                    From = 5,
+                    To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                    Duration = TimeSpan.FromSeconds(4),
+                    BeginTime = TimeSpan.FromSeconds(2)
+                };
+
+                DoubleAnimation animationRight = new DoubleAnimation
+                {
+                    From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                    To = 5,
+                    Duration = TimeSpan.FromSeconds(4),
+                    BeginTime = TimeSpan.FromSeconds(2)
+                };
+
+                animationLeft.Completed += (s, e) =>
+                {
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationRight);
+                };
+
+                animationRight.Completed += (s, e) =>
+                {
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.X = 5;
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+                };
+
+                ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+
+            }
+        }
+
+        private void AnimateMarqueeTextTrackArtist()
+        {
+            double maxOffset = ((MainWindow)Application.Current.MainWindow).trackArtistScrollViewer.ActualWidth - 250;
+
+            if (maxOffset <= 0)
+            {
+                DoubleAnimation animationLeft = new DoubleAnimation
+                {
+                    From = 5,
+                    To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                    Duration = TimeSpan.FromSeconds(4),
+                    BeginTime = TimeSpan.FromSeconds(2)
+                };
+
+                DoubleAnimation animationRight = new DoubleAnimation
+                {
+                    From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+                    To = 5,
+                    Duration = TimeSpan.FromSeconds(4),
+                    BeginTime = TimeSpan.FromSeconds(2)
+                };
+
+                animationLeft.Completed += (s, e) =>
+                {
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationRight);
+                };
+
+                animationRight.Completed += (s, e) =>
+                {
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.X = 5;
+                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+                };
+
+                ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+
+            }
         }
     }
 }

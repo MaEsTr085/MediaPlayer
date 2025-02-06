@@ -222,7 +222,7 @@ namespace MediaPlayer
                 if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
                 {
                     tracks.Add(new Track(audioFile.Tag.Title, string.Join("/", audioFile.Tag.Performers), audioFile.Tag.Album, audioFile.Tag.Year.ToString(), (audioFile.Tag.Genres.Length > 0 ? string.Join(", ", audioFile.Tag.Genres) : "Неизвестно"), String.Format("{0}", audioFile.Properties.Duration.ToString(@"mm\:ss")),
-                        audioFile.Name));
+                        audioFile.Tag.Track, audioFile.Name));
                     //listBox2.Items.Add("Полное имя файла: " + fileProperties.Name);
                     //listBox2.Items.Add("Название трека: " + fileProperties.Tag.Title);
                     //listBox2.Items.Add("Тип: " + fileProperties.MimeType);
@@ -300,6 +300,15 @@ namespace MediaPlayer
                 lvTracks.ItemsSource = MainWindow.playerControl.tracks;
                 lvAlbumMainTable.ItemsSource = MainWindow.playerControl.albums;
             }
+        }
+
+        private void Image_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            var item = sender as Image;
+            var lbitem = (FrameworkElement)e.OriginalSource;
+            Album alb = (Album)lbitem.DataContext;
+            FrameClass.particularAlbumFrame = ((MainWindow)Application.Current.MainWindow).mainFrame;
+            FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(alb.Name, alb.Artist, alb.Name + " " + alb.Artist, alb.AlbumImage));
         }
     }
 }

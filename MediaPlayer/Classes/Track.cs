@@ -17,6 +17,7 @@ namespace MediaPlayer.Classes
         public string ReleaseYear { get; set; }
         public string Genre { get; set; }
         public string Duration { get; set; }
+        public uint TrackPosition { get; set; }
 
         private bool isPlaying = false;
         public bool IsPlaying
@@ -39,7 +40,7 @@ namespace MediaPlayer.Classes
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        public Track(string trackName, string artist, string album, string releaseYear, string genre, string duration)
+        public Track(string trackName, string artist, string album, string releaseYear, string genre, string duration, uint trackPosition)
         {
             TrackName = trackName;
             Artist = artist;
@@ -47,10 +48,11 @@ namespace MediaPlayer.Classes
             ReleaseYear = releaseYear;
             Genre = genre;
             Duration = duration;
+            TrackPosition = trackPosition;
             TrackPath = "";
         }
 
-        public Track(string trackName, string artist, string album, string releaseYear, string genre, string duration, string trackPath)
+        public Track(string trackName, string artist, string album, string releaseYear, string genre, string duration, uint trackPosition, string trackPath)
         {
             TrackName = trackName;
             Artist = artist;
@@ -58,6 +60,7 @@ namespace MediaPlayer.Classes
             ReleaseYear = releaseYear;
             Genre = genre;
             Duration = duration;
+            TrackPosition = trackPosition;
             TrackPath = trackPath;
         }
     }
