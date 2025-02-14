@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,23 +13,40 @@ namespace MediaPlayer.Classes
 {
     public class Album
     {
+        [Key]
+        public int Id { get; set; }
         public string Name { get; set; }
         public string Artist { get; set; }
-        public byte[] ImageByte { get; set; }
-        public BitmapImage AlbumImage { get; set; }
+        public byte[] AlbumImageData { get; set; }
 
-        public Album(string name, string artist, byte[] imageByte)
+        [NotMapped]
+        public BitmapImage AlbumImage
+        {
+            get
+            {
+                return ImageConverter.ByteArrayToBitmapImage(AlbumImageData);
+            }
+            set
+            {
+                AlbumImageData = ImageConverter.BitmapImageToByteArray(value);
+            }
+        }
+
+        public Album(string name, string artist, byte[] imageData)
         {
             Name = name;
             Artist = artist;
-            ImageByte = imageByte;
+            AlbumImageData = imageData;
         }
 
-        public Album(string name, string artist, BitmapImage image)
+        public Album(int id, string name, string artist, byte[] imageData)
         {
+            Id = id;
             Name = name;
             Artist = artist;
-            AlbumImage = image;
+            AlbumImageData = imageData;
         }
+
+        public Album() { }
     }
 }

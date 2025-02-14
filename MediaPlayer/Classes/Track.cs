@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -10,6 +12,8 @@ namespace MediaPlayer.Classes
 {
     public class Track : INotifyPropertyChanged
     {
+        [Key]
+        public int Id { get; set; }
         public string TrackPath { get; set; }
         public string TrackName { get; set; }
         public string Artist { get; set; }
@@ -19,7 +23,10 @@ namespace MediaPlayer.Classes
         public string Duration { get; set; }
         public uint TrackPosition { get; set; }
 
+        [NotMapped]
         private bool isPlaying = false;
+
+        [NotMapped]
         public bool IsPlaying
         {
             get => isPlaying;

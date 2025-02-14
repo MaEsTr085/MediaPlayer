@@ -1,4 +1,5 @@
 ﻿using MediaPlayer.Classes;
+using MediaPlayer.Containers;
 using MediaPlayer.Model;
 using System;
 using System.Collections.Generic;
@@ -48,7 +49,7 @@ namespace MediaPlayer.Pages
 
             using (var context = new MediaPlayerContext())
             {
-                foreach (var track in MainWindow.playerControl.tracks)
+                foreach (var track in AudioLists.tracks)
                 {
                     if (track.Album == tbAlbumName.Text)
                     {
@@ -79,7 +80,7 @@ namespace MediaPlayer.Pages
         }
         private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
         {
-            MainWindow.playerControl.tracks = currentAlbum;
+            AudioLists.tracks = currentAlbum;
 
             var button = sender as Button;
             var item = button?.DataContext;

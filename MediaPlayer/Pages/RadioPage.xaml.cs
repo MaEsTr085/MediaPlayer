@@ -1,4 +1,5 @@
 ﻿using MediaPlayer.Classes;
+using MediaPlayer.Containers;
 using MediaPlayer.Model;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -220,7 +221,7 @@ namespace MediaPlayer.Pages
             if (tbSearchRadioStations.Text != "")
             {
                 radioStations = new ObservableCollection<RadioStation>();
-                MainWindow.playerControl.radioStations = new ObservableCollection<RadioStation>();
+                AudioLists.radioStations = new ObservableCollection<RadioStation>();
                 lbRadioStations.ItemsSource = null;
 
                 string url = "https://de1.api.radio-browser.info/json/stations/search?limit=10&name=" + ReplaceSpacesForUrl(tbSearchRadioStations.Text) + "&hidebroken=true&order=clickcount&reverse=true"; // Ваш URL
@@ -253,11 +254,11 @@ namespace MediaPlayer.Pages
                                     bitmapImage.StreamSource = imageData;
                                     bitmapImage.EndInit();
 
-                                    MainWindow.playerControl.radioStations.Add(new RadioStation(station.GetProperty("name").GetString(), station.GetProperty("url_resolved").GetString(), station.GetProperty("tags").GetString(), station.GetProperty("favicon").GetString(), bitmapImage));
+                                    AudioLists.radioStations.Add(new RadioStation(station.GetProperty("name").GetString(), station.GetProperty("url_resolved").GetString(), station.GetProperty("tags").GetString(), station.GetProperty("favicon").GetString(), bitmapImage));
 
-                                    if (MainWindow.playerControl.CurrentPlayingRadio != null)
-                                        if (MainWindow.playerControl.radioStations[i].RadioStationUrl == MainWindow.playerControl.CurrentPlayingRadio.RadioStationUrl)
-                                            MainWindow.playerControl.radioStations[i].IsPlaying = true;
+                                    //if (MainWindow.playerControl.CurrentPlayingRadio != null)
+                                    //    if (MainWindow.playerControl.radioStations[i].RadioStationUrl == MainWindow.playerControl.CurrentPlayingRadio.RadioStationUrl)
+                                    //        MainWindow.playerControl.radioStations[i].IsPlaying = true;
                                 }
                             }
 
@@ -275,7 +276,7 @@ namespace MediaPlayer.Pages
                     //MessageBox.Show("Ошибка: " + ex.Message);
                 }
 
-                lbRadioStations.ItemsSource = MainWindow.playerControl.radioStations;
+                lbRadioStations.ItemsSource = AudioLists.radioStations;
             }
         }
 
@@ -318,7 +319,7 @@ namespace MediaPlayer.Pages
             {
                 using (var context = new MediaPlayerContext())
                 {
-                    context.MyRadioStations.Add(new RadioStationDB { RadioStationName = radio.RadioStationName, RadioStationUrl = radio.RadioStationUrl, 
+                    context.RadioStations.Add(new RadioStation { RadioStationName = radio.RadioStationName, RadioStationUrl = radio.RadioStationUrl, 
                         Favicon = radio.Favicon, Genre = radio.Genre});
 
                     context.SaveChanges();
@@ -330,7 +331,7 @@ namespace MediaPlayer.Pages
         {
             using (var context = new MediaPlayerContext())
             {
-                foreach (var radio in context.MyRadioStations.ToList())
+                foreach (var radio in context.RadioStations.ToList())
                 {
                     BitmapImage fav = null;
 
@@ -359,9 +360,9 @@ namespace MediaPlayer.Pages
                         FaviconImage = fav
                     });
 
-                    if (MainWindow.playerControl.CurrentPlayingRadio != null)
-                        if (radio.RadioStationUrl == MainWindow.playerControl.CurrentPlayingRadio.RadioStationUrl)
-                            myRadioStations.Last().IsPlaying = true;
+                    //if (MainWindow.playerControl.CurrentPlayingRadio != null)
+                    //    if (radio.RadioStationUrl == MainWindow.playerControl.CurrentPlayingRadio.RadioStationUrl)
+                    //        myRadioStations.Last().IsPlaying = true;
                 }
 
                 lbMyRadioStations.ItemsSource = myRadioStations;
@@ -379,13 +380,13 @@ namespace MediaPlayer.Pages
                 using (var context = new MediaPlayerContext())
                 {
 
-                    foreach (var radioStation in context.MyRadioStations.ToList())
+                    foreach (var radioStation in context.RadioStations.ToList())
                     {
                         if (radio.RadioStationUrl == radioStation.RadioStationUrl)
                         {
-                            RadioStationDB radioStationDB = new() { Id = radioStation.Id };
-                            context.MyRadioStations.Attach(radioStationDB);
-                            context.MyRadioStations.Remove(radioStationDB);
+                            RadioStation radioStationDB = new() { Id = radioStation.Id };
+                            context.RadioStations.Attach(radioStationDB);
+                            context.RadioStations.Remove(radioStationDB);
                         }
                     }
 
@@ -404,7 +405,7 @@ namespace MediaPlayer.Pages
 
         private void btnPlayMyRadioStation_Click(object sender, RoutedEventArgs e)
         {
-            MainWindow.playerControl.radioStations = myRadioStations;
+            AudioLists.radioStations = myRadioStations;
 
             var button = sender as Button;
             var item = button?.DataContext;

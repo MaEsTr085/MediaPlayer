@@ -7,7 +7,11 @@ namespace MediaPlayer.Model
     {
         public DbSet<MainFolder> MainFolders { get; set; } = null!;
 
-        public DbSet<RadioStationDB> MyRadioStations { get; set; } = null!;
+        public DbSet<RadioStation> RadioStations { get; set; } = null!;
+
+        public DbSet<Album> Albums { get; set; } = null!;
+
+        public DbSet<Track> Tracks { get; set; } = null!;
 
         public MediaPlayerContext()
         {

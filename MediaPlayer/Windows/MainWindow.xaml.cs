@@ -185,13 +185,13 @@ namespace MediaPlayer
 
             var context = new MediaPlayerContext();
 
-            if (context.MainFolders.Count() > 0)
-            {
-                playerControl.GetFilesList(context.MainFolders.First().Folder);
+            //if (context.MainFolders.Count() > 0)
+            //{
+            //    playerControl.GetFilesList(context.MainFolders.First().Folder);
 
-                playerControl.GetTrackList();
-                playerControl.GetAlbums();
-            }
+            //    playerControl.GetTrackList();
+            //    playerControl.GetAlbums();
+            //}
         }
 
         //private void Border_MouseDown(object sender, MouseButtonEventArgs e)
@@ -611,7 +611,7 @@ namespace MediaPlayer
 
         private void btnPreviousTrack_Click(object sender, RoutedEventArgs e)
         {
-            if (playerControl.PreviousTrack != null)
+            if (playerControl.CanPlayPreviousTrack)
             {
                 BitmapImage img = new BitmapImage();
                 img.BeginInit();
@@ -625,7 +625,7 @@ namespace MediaPlayer
 
         private void btnNextTrack_Click(object sender, RoutedEventArgs e)
         {
-            if (playerControl.NextTrack != null)
+            if (playerControl.CanPlayNextTrack)
             {
                 BitmapImage img = new BitmapImage();
                 img.BeginInit();
@@ -639,7 +639,7 @@ namespace MediaPlayer
 
         private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
         {
-            if (playerControl.IsPlaying)
+            if (playerControl.audioControl.IsPlaying)
             {
                 playerControl.PausePlayingTrack();
 
@@ -668,41 +668,41 @@ namespace MediaPlayer
 
         private void playerSlider_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            playerControl.StopUpdating();
+            playerControl.audioControl.StopUpdating();
         }
 
         private void playerSlider_MouseUp(object sender, MouseButtonEventArgs e)
         {
-            if (playerSlider.Value != playerControl.mediaPlayer.Position.TotalMilliseconds)
+            if (playerSlider.Value != playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
             {
-                if (playerSlider.Value > playerControl.mediaPlayer.Position.TotalMilliseconds)
-                    playerControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.mediaPlayer.Position.TotalMilliseconds);
-                else if (playerSlider.Value < playerControl.mediaPlayer.Position.TotalMilliseconds)
-                    playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
+                if (playerSlider.Value > playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+                    playerControl.audioControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds);
+                else if (playerSlider.Value < playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+                    playerControl.audioControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-                playerControl.StartUpdating();
+                playerControl.audioControl.StartUpdating();
             }  
         }
 
         private void playerSlider_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e)
         {
-            playerControl.StopUpdating();
+            playerControl.audioControl.StopUpdating();
         }
 
         private void playerSlider_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
         {
-            if (playerSlider.Value > playerControl.mediaPlayer.Position.TotalMilliseconds)
-                playerControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.mediaPlayer.Position.TotalMilliseconds);
-            else if (playerSlider.Value < playerControl.mediaPlayer.Position.TotalMilliseconds)
-                playerControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
+            if (playerSlider.Value > playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+                playerControl.audioControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds);
+            else if (playerSlider.Value < playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+                playerControl.audioControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-            playerControl.StartUpdating();
+            playerControl.audioControl.StartUpdating();
         }
 
         private void playerSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (playerSlider.Value == playerSlider.Maximum - 1)
-                if (playerControl.NextTrack != null)
+                if (playerControl.CanPlayNextTrack != null)
                 {
                     BitmapImage img = new BitmapImage();
                     img.BeginInit();

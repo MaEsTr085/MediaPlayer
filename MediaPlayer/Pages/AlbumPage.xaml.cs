@@ -21,6 +21,7 @@ using MediaPlayer.Pages;
 using MediaPlayer.Model;
 using TagLib;
 using TagLib.Ape;
+using MediaPlayer.Containers;
 
 namespace MediaPlayer
 {
@@ -67,175 +68,20 @@ namespace MediaPlayer
 
             //lvTracks.ItemsSource = tracks;
 
-            lvTracks.ItemsSource = MainWindow.playerControl.tracks;
-            lvAlbumMainTable.ItemsSource = MainWindow.playerControl.albums;
+            using (var context = new MediaPlayerContext()) {
+                AudioLists.tracks = new(context.Tracks.ToList());
+            }
+            lvTracks.ItemsSource = AudioLists.tracks;
+            lvAlbumMainTable.ItemsSource = AudioLists.albums;
         }
 
         private void btnRandomOrder_Click(object sender, RoutedEventArgs e)
         {
-            string dirName = @"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered";
-
-            files = new List<string>();
-
-            if (Directory.Exists(dirName))
-            {
-                files = GetFilesInDirectory(dirName);
-            }
-
-            List<string> albumsName = new List<string>();
-
-            albums = new List<Album>();
-
-            List<string> files_temp = new List<string>();
-
-            foreach (var file in files)
-            {
-                string file_format = file.Split(new char[] { '.' }, StringSplitOptions.RemoveEmptyEntries).Last();
-                if (file_format == "mp3" ||
-                    file_format == "m4a")
-                {
-                    files_temp.Add(file);
-                }
-            }
-
-            files = files_temp;
-
-            foreach (var file in files)
-            {
-                var audioFile = TagLib.File.Create(file);
-
-                if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
-                {
-                    if (audioFile.Tag.Album != null)
-                        if (!albumsName.Contains(audioFile.Tag.Album))
-                        {
-                            if (audioFile.Tag.Track == 1)
-                            {
-                                if (audioFile.Tag.Pictures.Length > 0)
-                                {
-                                    var picture = audioFile.Tag.Pictures[0];
-
-                                    byte[] imageData = picture.Data.Data;
-
-                                    MemoryStream mStream = new MemoryStream();
-                                    mStream.Write(imageData, 0, Convert.ToInt32(imageData.Length));
-                                    mStream.Position = 0; // Сброс позиции потока
-
-                                    BitmapImage bm = new BitmapImage();
-                                    bm.BeginInit();
-                                    bm.StreamSource = mStream;
-                                    bm.CacheOption = BitmapCacheOption.OnLoad; // Опция, чтобы загрузить изображение в память
-                                    bm.EndInit();
-                                    bm.Freeze(); // Делает объект потокобезопасным
-                                    mStream.Dispose(); // Теперь безопасно уничтожить 
-
-                                    albums.Add(new Album(audioFile.Tag.Album, string.Join("/", audioFile.Tag.Performers), bm));
-                                }
-                            }
-                        };
-                }
-            }
-
-            lvAlbumMainTable.ItemsSource = albums;
-        }
-
-        private List<string> GetFiles(string directoryPath)
-        {
-            List<string> files = new List<string>();
-
-            if (Directory.Exists(directoryPath))
-            {
-                List<string> dirs = new List<string>();
-                if (Directory.GetDirectories(directoryPath) != null)
-                    dirs = Directory.GetDirectories(directoryPath).ToList();
-
-                if (dirs.Count > 0)
-                    foreach (var dir in dirs)
-                        files.AddRange(GetFilesInDirectory(dir));
-
-                return files;
-            }
-            else
-            {
-                return files;
-            }
-        }
-
-        private List<string> GetFilesInDirectory(string directoryPath)
-        {
-            List<string> files = new List<string>();
-            if (Directory.Exists(directoryPath))
-            {
-                List<string> dirs = new List<string>();
-                if (Directory.GetDirectories(directoryPath) != null)
-                    dirs = Directory.GetDirectories(directoryPath).ToList();
-
-                if (Directory.GetFiles(directoryPath) != null)
-                    files = Directory.GetFiles(directoryPath).ToList();
-
-                foreach (var dir in dirs)
-                {
-                    files.AddRange(GetFilesInDirectory(dir));
-                }
-
-                return files;
-            }
-            else
-            {
-                return files;
-            }
         }
 
         private void btnRandomOrder1_Click(object sender, RoutedEventArgs e)
         {
-            string dirName = @"C:\Create\Music\AC-DC\01 - Studio Albums\CD Non-Remastered";
-
-            files = new List<string>();
-
-            tracks = new ObservableCollection<Track>();
-
-            lvTracks.ItemsSource = null;
-
-            if (Directory.Exists(dirName))
-            {
-                files = GetFilesInDirectory(dirName);
-            }
-
-            List<string> files_temp = new List<string>();
-
-            foreach (var file in files)
-            {
-                string file_format = file.Split(new char[] { '.' }, StringSplitOptions.RemoveEmptyEntries).Last();
-                if (file_format == "mp3" ||
-                    file_format == "m4a")
-                {
-                    files_temp.Add(file);
-                }
-            }
-
-            files = files_temp;
-
-            foreach (var file in files)
-            {
-                var audioFile = TagLib.File.Create(file);
-
-                if (audioFile != null && (audioFile.MimeType == "taglib/mp3" || audioFile.MimeType == "taglib/m4a"))
-                {
-                    tracks.Add(new Track(audioFile.Tag.Title, string.Join("/", audioFile.Tag.Performers), audioFile.Tag.Album, audioFile.Tag.Year.ToString(), (audioFile.Tag.Genres.Length > 0 ? string.Join(", ", audioFile.Tag.Genres) : "Неизвестно"), String.Format("{0}", audioFile.Properties.Duration.ToString(@"mm\:ss")),
-                        audioFile.Tag.Track, audioFile.Name));
-                    //listBox2.Items.Add("Полное имя файла: " + fileProperties.Name);
-                    //listBox2.Items.Add("Название трека: " + fileProperties.Tag.Title);
-                    //listBox2.Items.Add("Тип: " + fileProperties.MimeType);
-                    //listBox2.Items.Add("Длительность: " + fileProperties.Properties.Duration);
-                    //listBox2.Items.Add("Альбом: " + fileProperties.Tag.Album);
-                    //listBox2.Items.Add("Исполнитель: " + string.Join("/", fileProperties.Tag.Performers));
-                    //listBox2.Items.Add("Трек: " + fileProperties.Tag.Track);
-                    //listBox2.Items.Add("Жанр: " + (fileProperties.Tag.Genres.Length > 0 ? string.Join(", ", fileProperties.Tag.Genres) : "Неизвестно"));
-                }
-            }
-
-            lvTracks.ItemsSource = tracks;
-            currentSelectedTrack = ((Track)lvTracks.Items[0]);
+           
         }
 
         private void lvTracks_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -285,20 +131,36 @@ namespace MediaPlayer
 
                 if (Directory.Exists(dialog.FolderName))
                 {
-                    if (TracksFromDB.GetMainFolders() == dialog.FolderName)
-                        MessageBox.Show("Данный путь уже добавлен");
-                    else if (TracksFromDB.GetMainFolders() == "")
-                        TracksFromDB.AddMainFolder(dialog.FolderName);
-                    else
-                        MessageBox.Show("Путь уже указан");
+                    using (var context = new MediaPlayerContext())
+                    {
+                        if (context.MainFolders.Any(e => e.Folder == dialog.FolderName ))
+                        {
+                            MessageBox.Show("Путь уже указан");
+                        }
+                        else
+                        {
+                            context.MainFolders.Add(new MainFolder() { Folder = dialog.FolderName });
+
+                            MediaLoader.LoadMedia(dialog.FolderName);
+
+                            context.SaveChanges();
+                        }
+                    }
+
+                    //if (TracksFromDB.GetMainFolders() == dialog.FolderName)
+                    //    MessageBox.Show("Данный путь уже добавлен");
+                    //else if (TracksFromDB.GetMainFolders() == "")
+                    //    TracksFromDB.AddMainFolder(dialog.FolderName);
+                    //else
+                    //    MessageBox.Show("Путь уже указан");
                 }
 
-                MainWindow.playerControl.GetFilesList(TracksFromDB.GetMainFolders());
-                MainWindow.playerControl.GetTrackList();
-                MainWindow.playerControl.GetAlbums();
+                //MainWindow.playerControl.GetFilesList(TracksFromDB.GetMainFolders());
+                //MainWindow.playerControl.GetTrackList();
+                //MainWindow.playerControl.GetAlbums();
 
-                lvTracks.ItemsSource = MainWindow.playerControl.tracks;
-                lvAlbumMainTable.ItemsSource = MainWindow.playerControl.albums;
+                lvTracks.ItemsSource = AudioLists.tracks;
+                lvAlbumMainTable.ItemsSource = AudioLists.albums;
             }
         }
 

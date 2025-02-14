@@ -10,6 +10,7 @@ using System.Windows;
 
 namespace MediaPlayer.Model
 {
+    [Obsolete("Больше не используется", true)]
     public class TracksFromDB
     {
         public static void AddMainFolder(string folder)
