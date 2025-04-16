@@ -27,6 +27,8 @@
     <None Remove="Images\pause.png" />
     <None Remove="Images\play.png" />
     <None Remove="Images\play_black.png" />
+    <None Remove="Images\plus.png" />
+    <None Remove="Images\plus_black.png" />
     <None Remove="Images\radio.png" />
     <None Remove="Images\setting.png" />
     <None Remove="Images\show_list.png" />
@@ -59,6 +61,8 @@
     <Resource Include="Images\pause.png" />
     <Resource Include="Images\play.png" />
     <Resource Include="Images\play_black.png" />
+    <Resource Include="Images\plus.png" />
+    <Resource Include="Images\plus_black.png" />
     <Resource Include="Images\radio.png" />
     <Resource Include="Images\setting.png" />
   </ItemGroup>
@@ -85,9 +89,15 @@
     <Resource Include="Images\skip_right.png" />
     <Resource Include="Images\vynil.png" />
     <Resource Include="Images\vynil_logo.png" />
+    <Resource Include="Splash\splash.mp4">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Pages\ParticularPlaylistPage.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="Pages\SettingsPage.xaml.cs">
       <SubType>Code</SubType>
     </Compile>

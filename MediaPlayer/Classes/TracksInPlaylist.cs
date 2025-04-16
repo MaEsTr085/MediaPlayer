@@ -1,0 +1,24 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace MediaPlayer.Classes
+{
+    [Keyless]
+    public class TracksInPlaylist
+    {
+        public int PlaylistId { get; set; }
+        public int TrackId { get; set; }
+
+        public TracksInPlaylist(int playlistId, int trackId)
+        {
+            PlaylistId = playlistId;
+            TrackId = trackId;
+        }
+
+        public TracksInPlaylist() { }
+    }
+}

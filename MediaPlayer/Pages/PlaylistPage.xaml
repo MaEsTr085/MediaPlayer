@@ -6,13 +6,188 @@
       xmlns:local="clr-namespace:MediaPlayer"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="PlaylistPage" Background="#2B2B2B">
+      Title="PlaylistPage" Background="#2B2B2B" Loaded="Page_Loaded" KeyDown="Page_KeyDown">
 
     <Grid>
 
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <TextBlock Text="PlaylistPage" Foreground="Orange" FontSize="40" />
-        </StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                <TextBlock Text="Плейлисты" FontFamily="Arial" Foreground="White" FontSize="25"/>
+
+            </StackPanel>
+            
+        </Grid>
         
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Border Margin="20 0" Background="Orange" BorderThickness="0" CornerRadius="6">
+                    <Button x:Name="btnCreatePlaylist" Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="230" Height="40" Click="btnCreatePlaylist_Click">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Image Source="\Images\plus_black.png" Width="16" Height="16" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock Text="Создать новый плейлист" Margin="5 0 0 0" TextAlignment="Center" Foreground="#222222" FontSize="14" FontFamily="Arial" />
+                        </StackPanel>
+                    </Button>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Border Margin="0 0 20 0" Background="Transparent" BorderThickness="0" CornerRadius="6">
+                    <Button Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="Сортировать по:" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Arial" />
+                            <TextBlock Text="Исполнитель" Margin="5 0" TextAlignment="Center" Foreground="Orange" FontSize="14" FontFamily="Arial" />
+                            <Image Source="\Images\show_list.png" Width="16" Height="16"/>
+                        </StackPanel>
+                    </Button>
+                </Border>
+            </StackPanel>
+
+        </Grid>
+
+        <Grid Grid.Row="2">
+
+            <Border x:Name="brdAddNewPlaylist" Visibility="Collapsed" Background="#282828" Margin="250 20" MaxHeight="290" MaxWidth="300" CornerRadius="6" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Panel.ZIndex="1">
+
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" Direction="0"
+                              RenderingBias="Quality" ShadowDepth="0"/>
+                </Border.Effect>
+
+                <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+
+                    <StackPanel Margin="0 10">
+
+                        <Border Background="Transparent" CornerRadius="20" MaxWidth="150" MaxHeight="150">
+                            <Image x:Name="imgPlaylistCover" Source="..\Images\blank_album_face.png" ToolTip="Выбрать обложку плейлиста" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" Cursor="Hand" MouseLeftButtonDown="imgPlaylistCover_MouseLeftButtonDown"/>
+                        </Border>
+
+                    </StackPanel>
+
+                    <TextBox x:Name="tbPlaylistName" Background="#2b2b2b" Foreground="White" BorderBrush="Orange" FontFamily="Arial" Height="24" VerticalContentAlignment="Center" Padding="5 0 0 0" Margin="20 10"/>
+
+                    <Border Margin="40 10 40 10" Background="Orange" BorderThickness="0" CornerRadius="6">
+                        <Button x:Name="btnCreate" Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="130" Height="40" Click="btnCreate_Click">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="Создать" TextAlignment="Center" Foreground="#222222" FontSize="14" FontFamily="Arial" />
+                            </StackPanel>
+                        </Button>
+                    </Border>
+
+                </StackPanel>
+            </Border>
+
+            <ListView x:Name="lvPlaylists" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListViewItem">
+                                    <Border Name="border" 
+BorderBrush="Transparent" 
+BorderThickness="1" 
+Background="Transparent" CornerRadius="6">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#434343" />
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
+                                            <Setter Property="Background" Value="Black" />
+                                        </DataTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ListView.ItemsPanel>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+
+                        <Grid>
+                            <StackPanel Orientation="Vertical" Width="200" Height="250">
+                                <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="6" BorderThickness="0">
+                                    <!--<Image Source="\Images\blank_album_face.png" Width="191" Height="191" />-->
+                                    <Image Source="{Binding PlaylistImage}" Width="191" Height="191" MouseLeftButtonDown="Image_MouseLeftButtonDown"/>
+
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#222222" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
+                                                    <Setter Property="Background" Value="Black" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+
+                                <TextBlock Text="{Binding Name}" Margin="5 5" Foreground="White" FontSize="15" FontFamily="Arial" />
+
+                                <TextBlock Text="{Binding GetNumberOfElements}" Margin="5 5" Foreground="White" FontSize="15" FontFamily="Arial" />
+
+                            </StackPanel>
+                            <StackPanel Panel.ZIndex="2" Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Left" Width="200" Height="250" Margin="4 4">
+                                <Border Margin="15 15 0 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" VerticalAlignment="Top" HorizontalAlignment="Left" CornerRadius="10">
+                                    <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                                        <CheckBox.LayoutTransform>
+                                            <ScaleTransform ScaleX="1.5" ScaleY="1.5" />
+                                        </CheckBox.LayoutTransform>
+
+                                        <CheckBox.Style>
+
+                                            <Style TargetType="CheckBox">
+                                                <Setter Property="Opacity" Value="0" />
+                                                <Setter Property="IsEnabled" Value="False" />
+                                                <Setter Property="Background" Value="DarkGray" />
+                                                <Setter Property="BorderBrush" Value="LightGray" />
+                                                <Setter Property="BorderThickness" Value="1" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
+                                                        <Setter Property="Opacity" Value="0.8" />
+                                                        <Setter Property="IsEnabled" Value="True" />
+                                                    </DataTrigger>
+
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="Gray" />
+                                                        <Setter Property="BorderBrush" Value="Black" />
+                                                        <Setter Property="BorderThickness" Value="1" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+
+                                        </CheckBox.Style>
+
+                                    </CheckBox>
+                                </Border>
+                            </StackPanel>
+
+                        </Grid>
+
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+        </Grid>
+
     </Grid>
 </Page>

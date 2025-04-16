@@ -13,6 +13,10 @@ namespace MediaPlayer.Model
 
         public DbSet<Track> Tracks { get; set; } = null!;
 
+        public DbSet<Playlist> Playlists { get; set; } = null!;
+
+        public DbSet<TracksInPlaylist> TracksInPlaylists { get; set; } = null!; 
+
         public MediaPlayerContext()
         {
             Database.EnsureCreated();

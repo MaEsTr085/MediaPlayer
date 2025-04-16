@@ -44,13 +44,17 @@ namespace MediaPlayer.Model
 
             foreach (var file in files)
             {
-                var audioFile = TagLib.File.Create(file);
-
-                if (audioFile != null && FileFormats.formats.IndexOf(audioFile.MimeType.Replace("taglib/", "")) != -1)
+                try
                 {
-                    tracks.Add(new Track(audioFile.Tag.Title, string.Join("/", audioFile.Tag.Performers), audioFile.Tag.Album, audioFile.Tag.Year.ToString(), audioFile.Tag.Genres.Length > 0 ? string.Join(", ", audioFile.Tag.Genres) : "Неизвестно", string.Format("{0}", audioFile.Properties.Duration.ToString(@"mm\:ss")),
-                        audioFile.Tag.Track, audioFile.Name));
+                    var audioFile = TagLib.File.Create(file);
+
+                    if (audioFile != null && FileFormats.formats.IndexOf(audioFile.MimeType.Replace("taglib/", "")) != -1)
+                    {
+                        tracks.Add(new Track(audioFile.Tag.Title, string.Join("/", audioFile.Tag.Performers), audioFile.Tag.Album, audioFile.Tag.Year.ToString(), audioFile.Tag.Genres.Length > 0 ? string.Join(", ", audioFile.Tag.Genres) : "Неизвестно", string.Format("{0}", audioFile.Properties.Duration.ToString(@"mm\:ss")),
+                            audioFile.Tag.Track, audioFile.Name));
+                    }
                 }
+                catch(TagLib.UnsupportedFormatException ex) { }
             }
 
             return tracks;
@@ -69,38 +73,42 @@ namespace MediaPlayer.Model
 
             foreach (var file in files)
             {
-                var audioFile = TagLib.File.Create(file);
-
-                if (audioFile != null && FileFormats.formats.IndexOf(audioFile.MimeType.Replace("taglib/", "")) != -1)
+                try
                 {
-                    if (audioFile.Tag.Album != null)
-                        if (!albumsName.Contains(audioFile.Tag.Album))
-                        {
-                            if (audioFile.Tag.Track == 1)
+                    var audioFile = TagLib.File.Create(file);
+
+                    if (audioFile != null && FileFormats.formats.IndexOf(audioFile.MimeType.Replace("taglib/", "")) != -1)
+                    {
+                        if (audioFile.Tag.Album != null)
+                            if (!albumsName.Contains(audioFile.Tag.Album))
                             {
-                                if (audioFile.Tag.Pictures.Length > 0)
+                                if (audioFile.Tag.Track == 1)
                                 {
-                                    var picture = audioFile.Tag.Pictures[0];
+                                    if (audioFile.Tag.Pictures.Length > 0)
+                                    {
+                                        var picture = audioFile.Tag.Pictures[0];
 
-                                    byte[] imageData = picture.Data.Data;
+                                        byte[] imageData = picture.Data.Data;
 
-                                    //MemoryStream mStream = new MemoryStream();
-                                    //mStream.Write(imageData, 0, Convert.ToInt32(imageData.Length));
-                                    //mStream.Position = 0; // Сброс позиции потока
+                                        //MemoryStream mStream = new MemoryStream();
+                                        //mStream.Write(imageData, 0, Convert.ToInt32(imageData.Length));
+                                        //mStream.Position = 0; // Сброс позиции потока
 
-                                    //BitmapImage bm = new BitmapImage();
-                                    //bm.BeginInit();
-                                    //bm.StreamSource = mStream;
-                                    //bm.CacheOption = BitmapCacheOption.OnLoad; // Опция, чтобы загрузить изображение в память
-                                    //bm.EndInit();
-                                    //bm.Freeze(); // Делает объект потокобезопасным
-                                    //mStream.Dispose(); // Теперь безопасно уничтожить 
+                                        //BitmapImage bm = new BitmapImage();
+                                        //bm.BeginInit();
+                                        //bm.StreamSource = mStream;
+                                        //bm.CacheOption = BitmapCacheOption.OnLoad; // Опция, чтобы загрузить изображение в память
+                                        //bm.EndInit();
+                                        //bm.Freeze(); // Делает объект потокобезопасным
+                                        //mStream.Dispose(); // Теперь безопасно уничтожить 
 
-                                    albums.Add(new Album(audioFile.Tag.Album, string.Join("/", audioFile.Tag.Performers), imageData));
+                                        albums.Add(new Album(audioFile.Tag.Album, string.Join("/", audioFile.Tag.Performers), imageData));
+                                    }
                                 }
-                            }
-                        };
+                            };
+                    }
                 }
+                catch(TagLib.UnsupportedFormatException ex) { }
             }
 
             return albums;

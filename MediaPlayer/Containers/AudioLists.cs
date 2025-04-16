@@ -20,7 +20,9 @@ namespace MediaPlayer.Containers
 
         public static ObservableCollection<RadioStation>? myRadioStations;
 
-        //public static ObservableCollection<>? playLists;
+        public static ObservableCollection<Playlist>? playlists;
+
+        public static ObservableCollection<Track>? tracksInPlaylist;
 
         //public static ObservableCollection<>? queue;
     }

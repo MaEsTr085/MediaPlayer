@@ -22,6 +22,7 @@ using MediaPlayer.Model;
 using TagLib;
 using TagLib.Ape;
 using MediaPlayer.Containers;
+using System.Windows.Interop;
 
 namespace MediaPlayer
 {
@@ -29,11 +30,11 @@ namespace MediaPlayer
     {
         public static Track currentSelectedTrack;
 
-        static List<string> files;
+        //static List<string> files;
 
-        static List<Album> albums;
+        //static List<Album> albums;
 
-        public static ObservableCollection<Track> tracks;
+        //public static ObservableCollection<Track> tracks;
 
         public AlbumPage()
         {
@@ -41,9 +42,15 @@ namespace MediaPlayer
 
             lvAlbumMainTable.Items.Clear();
 
-            files = new List<string>();
-            albums = new List<Album>();
-            tracks = new ObservableCollection<Track>();
+            //files = new List<string>();
+            //albums = new List<Album>();
+            //tracks = new ObservableCollection<Track>();
+
+            using (var context = new MediaPlayerContext())
+            {
+                AudioLists.tracks = new(context.Tracks.ToList());
+                AudioLists.albums = new(context.Albums.ToList());
+            }
         }
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
@@ -67,12 +74,9 @@ namespace MediaPlayer
             //}
 
             //lvTracks.ItemsSource = tracks;
-
-            using (var context = new MediaPlayerContext()) {
-                AudioLists.tracks = new(context.Tracks.ToList());
-            }
-            lvTracks.ItemsSource = AudioLists.tracks;
-            lvAlbumMainTable.ItemsSource = AudioLists.albums;
+            
+            //lvTracks.ItemsSource = AudioLists.tracks;
+            //lvAlbumMainTable.ItemsSource = AudioLists.albums;
         }
 
         private void btnRandomOrder_Click(object sender, RoutedEventArgs e)
@@ -171,6 +175,12 @@ namespace MediaPlayer
             Album alb = (Album)lbitem.DataContext;
             FrameClass.particularAlbumFrame = ((MainWindow)Application.Current.MainWindow).mainFrame;
             FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(alb.Name, alb.Artist, alb.Name + " " + alb.Artist, alb.AlbumImage));
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            lvTracks.ItemsSource = AudioLists.tracks;
+            lvAlbumMainTable.ItemsSource = AudioLists.albums;
         }
     }
 }

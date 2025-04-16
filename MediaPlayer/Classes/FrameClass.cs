@@ -17,5 +17,6 @@ namespace MediaPlayer.Classes
         public static Frame radioFrame;
         public static Frame settingsFrame;
         public static Frame particularAlbumFrame;
+        public static Frame particularPlaylistFrame;
     }
 }
