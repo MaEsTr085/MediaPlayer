@@ -40,17 +40,17 @@ namespace MediaPlayer
         {
             InitializeComponent();
 
-            lvAlbumMainTable.Items.Clear();
+            //lvAlbumMainTable.Items.Clear();
 
             //files = new List<string>();
             //albums = new List<Album>();
             //tracks = new ObservableCollection<Track>();
 
-            using (var context = new MediaPlayerContext())
-            {
-                AudioLists.tracks = new(context.Tracks.ToList());
-                AudioLists.albums = new(context.Albums.ToList());
-            }
+            //using (var context = new MediaPlayerContext())
+            //{
+            //    AudioLists.tracks = new(context.Tracks.ToList());
+            //    AudioLists.albums = new(context.Albums.ToList());
+            //}
         }
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)

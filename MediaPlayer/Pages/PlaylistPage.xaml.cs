@@ -35,10 +35,10 @@ namespace MediaPlayer
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
-            using (var context = new MediaPlayerContext())
-            {
-                AudioLists.playlists = new ObservableCollection<Playlist>(context.Playlists.ToList());
-            }
+            //using (var context = new MediaPlayerContext())
+            //{
+            //    AudioLists.playlists = new ObservableCollection<Playlist>(context.Playlists.ToList());
+            //}
 
             lvPlaylists.ItemsSource = AudioLists.playlists;
         }

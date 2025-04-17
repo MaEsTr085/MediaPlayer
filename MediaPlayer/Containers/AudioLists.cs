@@ -24,6 +24,6 @@ namespace MediaPlayer.Containers
 
         public static ObservableCollection<Track>? tracksInPlaylist;
 
-        //public static ObservableCollection<>? queue;
+        public static ObservableCollection<Track>? queue;
     }
 }

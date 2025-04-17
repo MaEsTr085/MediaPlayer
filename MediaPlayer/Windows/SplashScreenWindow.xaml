@@ -14,7 +14,7 @@
         WindowStartupLocation="CenterScreen"
         Width="800"
         Height="450" Loaded="Window_Loaded">
-    <Border x:Name="mainBorder" Background="#2B2B2B" CornerRadius="6">
+    <Border x:Name="mainBorder" Background="Black" CornerRadius="6">
         <Grid>
 
             <Grid.RowDefinitions>

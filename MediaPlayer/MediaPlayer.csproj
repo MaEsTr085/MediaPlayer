@@ -13,6 +13,9 @@
 
   <ItemGroup>
     <None Remove="Images\blank_album_face.png" />
+    <None Remove="Images\clickable.png" />
+    <None Remove="Images\delete.png" />
+    <None Remove="Images\delete_black.png" />
     <None Remove="Images\exit.png" />
     <None Remove="Images\history.png" />
     <None Remove="Images\home.png" />
@@ -56,6 +59,9 @@
 
   <ItemGroup>
     <Resource Include="Images\blank_album_face.png" />
+    <Resource Include="Images\clickable.png" />
+    <Resource Include="Images\delete.png" />
+    <Resource Include="Images\delete_black.png" />
     <Resource Include="Images\more.png" />
     <Resource Include="Images\new-folder.png" />
     <Resource Include="Images\pause.png" />
