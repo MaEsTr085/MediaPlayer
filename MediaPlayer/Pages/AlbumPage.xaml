@@ -114,7 +114,7 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal" />
+                                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
                                 </ItemsPanelTemplate>
                             </ListView.ItemsPanel>
                             <ListView.ItemTemplate>
@@ -122,9 +122,13 @@
 
                                     <Grid>
                                         <StackPanel Orientation="Vertical" Width="200" Height="250">
-                                            <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="6" BorderThickness="0">
+                                            <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="10" BorderThickness="0">
                                                 <!--<Image Source="\Images\blank_album_face.png" Width="191" Height="191" />-->
-                                                <Image Source="{Binding AlbumImage}" Width="191" Height="191" MouseLeftButtonDown="Image_MouseLeftButtonDown" />
+                                                <Image Source="{Binding AlbumImage}" Width="190" Height="190" MouseLeftButtonDown="Image_MouseLeftButtonDown">
+                                                    <Image.Clip>
+                                                        <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 190, 190"/>
+                                                    </Image.Clip>
+                                                </Image>
 
                                                 <Border.Style>
                                                     <Style TargetType="Border">

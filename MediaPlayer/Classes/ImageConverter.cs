@@ -14,7 +14,7 @@ namespace MediaPlayer.Classes
         public static byte[] BitmapImageToByteArray(BitmapImage imageSource)
         {
             if (imageSource == null)
-                return null;
+                return new byte[0];
 
             using (MemoryStream stream = new MemoryStream())
             {
@@ -28,7 +28,7 @@ namespace MediaPlayer.Classes
         public static BitmapImage ByteArrayToBitmapImage(byte[] byteArray)
         {
             if (byteArray == null || byteArray.Length == 0)
-                return null;
+                return new BitmapImage();
 
             using (MemoryStream stream = new MemoryStream(byteArray))
             {

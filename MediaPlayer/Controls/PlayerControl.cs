@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Media.Imaging;
 
 namespace MediaPlayer.Controls
 {
@@ -13,10 +15,23 @@ namespace MediaPlayer.Controls
         public AudioControl audioControl;
         public RadioControl radioControl;
 
+        public MediaType CurrentPlayingMedia { get { return currentPlayingMedia; } }
+
+        MediaType currentPlayingMedia;
+
+        public enum MediaType
+        {
+            None,
+            Track,
+            Radio
+        }
+
         public PlayerControl()
         {
             audioControl = new AudioControl();
             radioControl = new RadioControl();
+
+            currentPlayingMedia = MediaType.None;
         }
 
         public bool CanPlayPreviousTrack
@@ -49,6 +64,14 @@ namespace MediaPlayer.Controls
             }
 
             audioControl.PlayTrack(track);
+
+            currentPlayingMedia = MediaType.Track;
+
+            BitmapImage img = new BitmapImage();
+            img.BeginInit();
+            img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+            img.EndInit();
+            ((MainWindow)Application.Current.MainWindow).imgPlay.Source = img;
         }
 
         public void PausePlayingTrack()
@@ -79,6 +102,14 @@ namespace MediaPlayer.Controls
             }
 
             radioControl.PlayRadio(radio);
+
+            currentPlayingMedia = MediaType.Radio;
+
+            BitmapImage img = new BitmapImage();
+            img.BeginInit();
+            img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+            img.EndInit();
+            ((MainWindow)Application.Current.MainWindow).imgPlay.Source = img;
         }
 
         public void PausePlayingRadio()
@@ -104,6 +135,8 @@ namespace MediaPlayer.Controls
                 radioControl.Close();
             }
             catch { }
+
+            currentPlayingMedia = MediaType.None;
         }
     }
 }

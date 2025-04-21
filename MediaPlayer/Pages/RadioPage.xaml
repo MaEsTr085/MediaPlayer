@@ -60,9 +60,9 @@
 
             <TabItem x:Name="tcItemSavedRadioStations" Header="Мои Радиостанции">
                 <TabItem.Content>
-                    <Grid Margin="0 25 0 0">
+                    <Grid>
 
-                        <ListBox x:Name="lbMyRadioStations" Grid.Row="1" Margin="80 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding myRadioStations}"
+                        <!--<ListBox x:Name="lbMyRadioStations" Grid.Row="1" Margin="80 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding myRadioStations}"
 AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
 
                             <ListBox.ItemContainerStyle>
@@ -149,7 +149,120 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                 </Style>
                             </ListBox.ItemContainerStyle>
 
-                        </ListBox>
+                        </ListBox> -->
+
+                        <ListView Grid.Row="1" x:Name="lvMyRadioStations" Margin="20 10" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListViewItem">
+                                                <Border Name="border" 
+                                                    BorderBrush="Transparent" 
+                                                    BorderThickness="1" 
+                                                    Background="Transparent" CornerRadius="10" Margin="10">
+                                                    <ContentPresenter />
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#434343" />
+                                                    </Trigger>
+                                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
+                                                        <Setter Property="Background" Value="#434343" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
+                                                        <Setter Property="Background" Value="#606060"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                        <Setter Property="Background" Value="#763500"/>
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Height="150" Width="350" CornerRadius="10">
+
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#383838" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                        <Setter Property="Background" Value="#763500"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+
+                                        <Grid Height="150" Width="350">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="150"/>
+                                                <ColumnDefinition Width="4"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <Image Source="{Binding RadioStationFavicon}" Margin="10">
+                                                    <Image.Clip>
+                                                        <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 130, 130"/>
+                                                    </Image.Clip>
+                                                </Image>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1">
+                                                <Rectangle Fill="#303030" Width="4" Height="150"/>
+                                            </StackPanel>
+
+                                            <Grid Grid.Column="2">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="2*"/>
+                                                </Grid.RowDefinitions>
+
+                                                <Grid Grid.Row="0">
+                                                    <TextBlock Text="{Binding RadioStationName}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontSize="16" FontFamily="Arial"/>
+                                                </Grid>
+
+                                                <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                    <Button x:Name="btnPlayMyRadioStation" Background="Transparent" BorderThickness="0" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" VerticalAlignment="Center" Width="60" Height="60" Cursor="Hand" Click="btnPlayMyRadioStation_Click">
+                                                        <Border BorderThickness="0" CornerRadius="6" Width="58" Height="58">
+                                                            <Image Source="\Images\play.png"/>
+
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="#252525" />
+                                                                    <Style.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter Property="Background" Value="#a55100" />
+                                                                        </Trigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                        </Border>
+                                                    </Button>
+                                                </StackPanel>
+
+                                                <Button x:Name="btnRemoveRadioStation" Grid.Row="1" Panel.ZIndex="1" Background="Transparent" BorderThickness="0" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0 0 5 5" Width="30" Height="30" Cursor="Hand" Click="btnRemoveRadioStation_Click">
+                                                    <Border Background="Maroon" BorderThickness="0" CornerRadius="6" Width="28" Height="28">
+                                                        <Image Source="\Images\exit.png" Margin="3" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                    </Border>
+                                                </Button>
+
+                                            </Grid>
+
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
 
                     </Grid>
                 </TabItem.Content>
@@ -158,12 +271,16 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
             <TabItem x:Name="tcItemAddRadioStations" Header="Добавить Радиостанции">
                 <TabItem.Content>
                     <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="121*"/>
+                            <ColumnDefinition Width="277*"/>
+                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="60"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <StackPanel Grid.Row="0" Orientation="Horizontal">
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Grid.ColumnSpan="2">
                             <TextBlock Text="Поиск радиостанций" VerticalAlignment="Center" Foreground="White" FontSize="18" FontFamily="Arial" Margin="20 0 10 0"/>
                             <TextBox Style="{DynamicResource TextBoxStyle1}" x:Name="tbSearchRadioStations" Width="200" Height="40">
                                 <!--<TextBox.Style>
@@ -187,8 +304,8 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                             </Button>
                         </StackPanel>
 
-                        <ListBox x:Name="lbRadioStations" Grid.Row="1" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding radioStations}"
-                     AlternationCount="2" SelectionChanged="lbRadioStations_SelectionChanged">
+                        <ListBox x:Name="lbRadioStations" Grid.Row="1" Margin="20,0,20,0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding AudioLists.radioStations}"
+                     AlternationCount="2" Grid.ColumnSpan="2">
 
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="{x:Type ListBoxItem}">
@@ -236,7 +353,7 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                                                             </Grid.ColumnDefinitions>
 
                                                                             <StackPanel Grid.Column="0">
-                                                                                <Image Source="{Binding FaviconImage}" Margin="10 10"/>
+                                                                                <Image Source="{Binding RadioStationFavicon}" Margin="10 10"/>
                                                                             </StackPanel>
 
                                                                             <StackPanel Grid.Column="1">

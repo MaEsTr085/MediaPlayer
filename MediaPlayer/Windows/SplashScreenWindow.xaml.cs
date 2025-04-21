@@ -63,6 +63,7 @@ namespace MediaPlayer.Windows
                 AudioLists.albums = new ObservableCollection<Album>(context.Albums.ToList());
                 AudioLists.playlists = new ObservableCollection<Playlist>(context.Playlists.ToList());
                 AudioLists.myRadioStations = new ObservableCollection<RadioStation>(context.RadioStations.ToList());
+                AudioLists.radioStations = new ObservableCollection<RadioStation>();
 
                 isEnded = true;
             }

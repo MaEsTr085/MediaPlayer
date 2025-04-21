@@ -18,9 +18,7 @@ namespace MediaPlayer.Classes
         public string? RadioStationUrl { get; set; }
         public string? Genre { get; set; }
         public string? Favicon { get; set; }
-
-        [NotMapped]
-        public BitmapImage? FaviconImage { get; set; }
+        public byte[]? RadioStationFaviconData { get; set; }
 
         [NotMapped]
         private bool isPlaying = false;
@@ -39,6 +37,19 @@ namespace MediaPlayer.Classes
             }
         }
 
+        [NotMapped]
+        public BitmapImage RadioStationFavicon
+        {
+            get
+            {
+                return ImageConverter.ByteArrayToBitmapImage(RadioStationFaviconData);
+            }
+            set
+            {
+                RadioStationFaviconData = ImageConverter.BitmapImageToByteArray(value);
+            }
+        }
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         protected virtual void OnPropertyChanged(string propertyName)
@@ -48,18 +59,32 @@ namespace MediaPlayer.Classes
 
         public RadioStation() { }
 
-        public RadioStation(string radioStationName, string radioStationUrl, string genre, string favicon)
+        public RadioStation(string radioStationName, string radioStationUrl, string genre, string favicon, byte[] radioStationFaviconData)
         {
             RadioStationName = radioStationName;
             RadioStationUrl = radioStationUrl;
             Genre = genre;
             Favicon = favicon;
-            FaviconImage = null;
+            RadioStationFaviconData = radioStationFaviconData;
         }
 
-        public RadioStation(string radioStationName, string radioStationUrl, string genre, string favicon, BitmapImage faviconImage) : this(radioStationName, radioStationUrl, genre, favicon)
+        public RadioStation(string radioStationName, string radioStationUrl, string genre, string favicon, BitmapImage bitmapImage)
         {
-            FaviconImage = faviconImage;
+            RadioStationName = radioStationName;
+            RadioStationUrl = radioStationUrl;
+            Genre = genre;
+            Favicon = favicon;
+            RadioStationFavicon = bitmapImage;
+        }
+
+        public RadioStation(string radioStationName, string radioStationUrl, string genre, string favicon, byte[] radioStationFaviconData, BitmapImage bitmapImage)
+        {
+            RadioStationName = radioStationName;
+            RadioStationUrl = radioStationUrl;
+            Genre = genre;
+            Favicon = favicon;
+            RadioStationFaviconData = radioStationFaviconData;
+            RadioStationFavicon = bitmapImage;
         }
     }
 }

@@ -185,6 +185,11 @@ namespace MediaPlayer
 
             var context = new MediaPlayerContext();
 
+            Task.Delay(2500).ContinueWith(_ =>
+            {
+                Dispatcher.Invoke(() => MessagePopup.Show("Оооооооооооооооооооооооооооооооооооооооочень длинное сообщение", 3000));
+            });
+
             //if (context.MainFolders.Count() > 0)
             //{
             //    playerControl.GetFilesList(context.MainFolders.First().Folder);
@@ -637,28 +642,55 @@ namespace MediaPlayer
             }
         }
 
-        private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
+        private void btnPlayPause_Click(object sender, RoutedEventArgs e)
         {
-            if (playerControl.audioControl.IsPlaying)
-            {
-                playerControl.PausePlayingTrack();
+            if (playerControl != null)
+                if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+                {
+                    if (playerControl.audioControl.IsPlaying)
+                    {
+                        playerControl.PausePlayingTrack();
 
-                BitmapImage img = new BitmapImage();
-                img.BeginInit();
-                img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
-                img.EndInit();
-                imgPlay.Source = img;
-            }
-            else
-            {
-                playerControl.ContinuePlayingTrack();
+                        BitmapImage img = new BitmapImage();
+                        img.BeginInit();
+                        img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
+                        img.EndInit();
+                        imgPlay.Source = img;
+                    }
+                    else
+                    {
+                        playerControl.ContinuePlayingTrack();
 
-                BitmapImage img = new BitmapImage();
-                img.BeginInit();
-                img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
-                img.EndInit();
-                imgPlay.Source = img;
-            }
+                        BitmapImage img = new BitmapImage();
+                        img.BeginInit();
+                        img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                        img.EndInit();
+                        imgPlay.Source = img;
+                    }
+                }
+                else if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Radio)
+                {
+                    if (playerControl.radioControl.IsPlaying)
+                    {
+                        playerControl.PausePlayingRadio();
+
+                        BitmapImage img = new BitmapImage();
+                        img.BeginInit();
+                        img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
+                        img.EndInit();
+                        imgPlay.Source = img;
+                    }
+                    else
+                    {
+                        playerControl.ContinuePlayingRadio();
+
+                        BitmapImage img = new BitmapImage();
+                        img.BeginInit();
+                        img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                        img.EndInit();
+                        imgPlay.Source = img;
+                    }
+                }
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)

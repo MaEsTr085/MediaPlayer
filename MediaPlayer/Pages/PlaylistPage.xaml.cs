@@ -76,6 +76,7 @@ namespace MediaPlayer
             OpenFileDialog openFileDialog = new OpenFileDialog();
             openFileDialog.Title = "Выбор обложки";
             openFileDialog.Filter = "Аудиофайлы (*.mp3;*.m4a;*.wav)|*.mp3;*.m4a;*.wav|Изображения (*.png;.*jpg;.*jpeg)|*.png;.*jpg;.*jpeg";
+            openFileDialog.Multiselect = false;
 
             if (openFileDialog.ShowDialog() == true)
             {
@@ -104,7 +105,10 @@ namespace MediaPlayer
                         isDefaultImage = !isDefaultImage;
                     }
                 }
-                catch(Exception) { }
+                catch(Exception)
+                {
+                    ((MainWindow)Application.Current.MainWindow).MessagePopup.Show("Не удалось открыть файл");
+                }
             }
         }
 
