@@ -61,6 +61,7 @@ namespace MediaPlayer.Controls
             if (radioControl.CurrentPlayingRadio != null)
             {
                 radioControl.Stop();
+                AudioLists.radioStations.FirstOrDefault(r => r.IsPlaying == true).IsPlaying = false;
             }
 
             audioControl.PlayTrack(track);
@@ -99,6 +100,7 @@ namespace MediaPlayer.Controls
             if (audioControl.CurrentPlayingTrack != null)
             {
                 audioControl.Stop();
+                AudioLists.tracks.FirstOrDefault(t => t.IsPlaying == true).IsPlaying = false;
             }
 
             radioControl.PlayRadio(radio);

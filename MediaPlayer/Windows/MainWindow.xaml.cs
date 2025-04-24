@@ -39,6 +39,9 @@ namespace MediaPlayer
 
         private Button currentButton;
 
+        private double currentVolume;
+        private bool isVolumeOn = true;
+
 
         #region ChangeWindowSize Block
 
@@ -177,6 +180,16 @@ namespace MediaPlayer
                 this.MouseMove += Window_MouseMove;
                 this.MouseUp += Window_MouseUp;
             };
+
+            tbMediaName.Visibility = Visibility.Hidden;
+            tbArtistAlbum.Visibility = Visibility.Hidden;
+            imgCurrentMedia.Visibility = Visibility.Hidden;
+
+            tbCurrentMediaPosition.Visibility = Visibility.Hidden;
+            tbMediaDuration.Visibility = Visibility.Hidden;
+
+            volumeSlider.Value = playerControl.audioControl.mediaPlayer.Volume;
+            currentVolume = volumeSlider.Value;
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -653,7 +666,7 @@ namespace MediaPlayer
 
                         BitmapImage img = new BitmapImage();
                         img.BeginInit();
-                        img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
+                        img.UriSource = new Uri("pack://application:,,,/Images/pause.png");
                         img.EndInit();
                         imgPlay.Source = img;
                     }
@@ -663,7 +676,7 @@ namespace MediaPlayer
 
                         BitmapImage img = new BitmapImage();
                         img.BeginInit();
-                        img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                        img.UriSource = new Uri("pack://application:,,,/Images/play.png");
                         img.EndInit();
                         imgPlay.Source = img;
                     }
@@ -676,7 +689,7 @@ namespace MediaPlayer
 
                         BitmapImage img = new BitmapImage();
                         img.BeginInit();
-                        img.UriSource = new Uri("\\Images\\pause.png", UriKind.RelativeOrAbsolute);
+                        img.UriSource = new Uri("pack://application:,,,/Images/pause.png");
                         img.EndInit();
                         imgPlay.Source = img;
                     }
@@ -686,7 +699,7 @@ namespace MediaPlayer
 
                         BitmapImage img = new BitmapImage();
                         img.BeginInit();
-                        img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                        img.UriSource = new Uri("pack://application:,,,/Images/play.png");
                         img.EndInit();
                         imgPlay.Source = img;
                     }
@@ -744,6 +757,174 @@ namespace MediaPlayer
 
                     playerControl.PlayNextTrack();
                 }
+        }
+
+        private void btnRepeat_Click(object sender, RoutedEventArgs e)
+        {
+            BitmapImage img = new BitmapImage();
+            switch (playerControl.audioControl.CurrentRepeatStatus)
+            {
+                case AudioControl.RepeatType.RepeatOff:
+                    playerControl.audioControl.CurrentRepeatStatus = AudioControl.RepeatType.RepeatOne;
+                    img.BeginInit();
+                    img.UriSource = new Uri("pack://application:,,,/Images/repeat_one.png");
+                    img.EndInit();
+                    imgRepeatButton.Source = img;
+                    break;
+                case AudioControl.RepeatType.RepeatOne:
+                    playerControl.audioControl.CurrentRepeatStatus = AudioControl.RepeatType.RepeatAll;
+                    img.BeginInit();
+                    img.UriSource = new Uri("pack://application:,,,/Images/repeat.png");
+                    img.EndInit();
+                    imgRepeatButton.Source = img;
+                    break;
+                case AudioControl.RepeatType.RepeatAll:
+                    playerControl.audioControl.CurrentRepeatStatus = AudioControl.RepeatType.RepeatOff;
+                    img.BeginInit();
+                    img.UriSource = new Uri("pack://application:,,,/Images/repeat_off.png");
+                    img.EndInit();
+                    imgRepeatButton.Source = img;
+                    break;
+            }
+        }
+
+        private void btnRandomOrder_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void volumeSlider_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+
+        }
+
+        private void volumeSlider_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+
+        }
+
+        private void volumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            BitmapImage img = new BitmapImage();
+
+            if (volumeSlider.Value > 0.5)
+            {
+                img.BeginInit();
+                img.UriSource = new Uri("pack://application:,,,/Images/volume_high.png");
+                img.EndInit();
+                imgVolumeButton.Source = img;
+            }
+            else if (volumeSlider.Value <= 0.5 && volumeSlider.Value > 0)
+            {
+                img.BeginInit();
+                img.UriSource = new Uri("pack://application:,,,/Images/volume_low.png");
+                img.EndInit();
+                imgVolumeButton.Source = img;
+            }
+            else if (volumeSlider.Value == 0)
+            {
+                img.BeginInit();
+                img.UriSource = new Uri("pack://application:,,,/Images/volume_off.png");
+                img.EndInit();
+                imgVolumeButton.Source = img;
+            }
+
+            if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+                playerControl.audioControl.mediaPlayer.Volume = volumeSlider.Value;
+            else if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Radio)
+                playerControl.radioControl.mediaPlayer.Volume = volumeSlider.Value;
+        }
+
+        private void volumeSlider_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e)
+        {
+
+        }
+
+        private void volumeSlider_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+        {
+
+        }
+
+        private void btnVolume_Click(object sender, RoutedEventArgs e)
+        {
+            BitmapImage img = new BitmapImage();
+
+            if (isVolumeOn)
+            {
+                if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+                {
+                    playerControl.audioControl.mediaPlayer.Volume = 0;
+                    currentVolume = volumeSlider.Value;
+                    volumeSlider.Value = 0;
+
+                    img.BeginInit();
+                    img.UriSource = new Uri("pack://application:,,,/Images/volume_off.png");
+                    img.EndInit();
+                    imgVolumeButton.Source = img;
+
+                    isVolumeOn = false;
+                }
+                else if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Radio)
+                {
+                    playerControl.radioControl.mediaPlayer.Volume = 0;
+                    currentVolume = volumeSlider.Value;
+                    volumeSlider.Value = 0;
+
+                    img.BeginInit();
+                    img.UriSource = new Uri("pack://application:,,,/Images/volume_off.png");
+                    img.EndInit();
+                    imgVolumeButton.Source = img;
+
+                    isVolumeOn = false;
+                }
+            }
+            else
+            {
+                if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+                {
+                    playerControl.audioControl.mediaPlayer.Volume = currentVolume;
+                    volumeSlider.Value = playerControl.audioControl.mediaPlayer.Volume;
+
+                    if (volumeSlider.Value > 0.5)
+                    {
+                        img.BeginInit();
+                        img.UriSource = new Uri("pack://application:,,,/Images/volume_high.png");
+                        img.EndInit();
+                        imgVolumeButton.Source = img;
+                    }
+                    else if (volumeSlider.Value <= 0.5 && volumeSlider.Value > 0)
+                    {
+                        img.BeginInit();
+                        img.UriSource = new Uri("pack://application:,,,/Images/volume_low.png");
+                        img.EndInit();
+                        imgVolumeButton.Source = img;
+                    }
+
+                    isVolumeOn = true;
+                }
+                else if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Radio)
+                {
+                    playerControl.radioControl.mediaPlayer.Volume = currentVolume;
+                    volumeSlider.Value = playerControl.radioControl.mediaPlayer.Volume;
+
+                    if (volumeSlider.Value > 0.5)
+                    {
+                        img.BeginInit();
+                        img.UriSource = new Uri("pack://application:,,,/Images/volume_high.png");
+                        img.EndInit();
+                        imgVolumeButton.Source = img;
+                    }
+                    else if (volumeSlider.Value <= 0.5 && volumeSlider.Value > 0)
+                    {
+                        img.BeginInit();
+                        img.UriSource = new Uri("pack://application:,,,/Images/volume_low.png");
+                        img.EndInit();
+                        imgVolumeButton.Source = img;
+                    }
+
+                    isVolumeOn = true;
+                }
+            }
         }
     }
 }

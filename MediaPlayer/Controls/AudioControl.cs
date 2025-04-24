@@ -10,6 +10,7 @@ using System.Windows.Media.Imaging;
 using System.Windows;
 using MediaPlayer.Classes;
 using MediaPlayer.Model;
+using System.IO;
 
 namespace MediaPlayer.Controls
 {
@@ -51,10 +52,22 @@ namespace MediaPlayer.Controls
             }
         }
 
+        private RepeatType currentRepeatStatus;
+
+        public enum RepeatType
+        {
+            RepeatOff,
+            RepeatOne,
+            RepeatAll
+        }
+
+        public RepeatType CurrentRepeatStatus { get; set; }
+
         public AudioControl() : base()
         {
             currentPlayingTrack = null;
             mediaPlayer.MediaEnded += MediaPlayer_MediaEnded;
+            currentRepeatStatus = RepeatType.RepeatOff;
         }
 
         private void MediaPlayer_MediaEnded(object sender, EventArgs e)
@@ -86,16 +99,23 @@ namespace MediaPlayer.Controls
                 Play();
                 StartUpdating();
                 currentPlayingTrack = track;
-                ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentPlayingTrack.TrackName;
-                ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
-                ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Text = currentPlayingTrack.Album;
-                ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Visible;
-                ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Text = currentPlayingTrack.Artist;
-                ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).tbMediaName.Text = currentPlayingTrack.TrackName;
+                ((MainWindow)Application.Current.MainWindow).tbMediaName.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).tbArtistAlbum.Text = currentPlayingTrack.Artist + " | " + currentPlayingTrack.Album;
+                ((MainWindow)Application.Current.MainWindow).tbArtistAlbum.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Visibility = Visibility.Visible;
 
-                AnimateMarqueeTextTrackName();
-                AnimateMarqueeTextTrackAlbum();
-                AnimateMarqueeTextTrackArtist();
+                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Visibility = Visibility.Visible;
+
+                if (AudioLists.albums.FirstOrDefault(a => a.Name == currentPlayingTrack.Album).AlbumImage != null)
+                    ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = AudioLists.albums.FirstOrDefault(a => a.Name == currentPlayingTrack.Album).AlbumImage;
+                else
+                    ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = new BitmapImage(new Uri("pack://application:,,,/Images/blank_cover.png"));
+
+                //AnimateMarqueeTextTrackName();
+                //AnimateMarqueeTextTrackAlbum();
+                //AnimateMarqueeTextTrackArtist();
 
                 isPlaying = !isPlaying;
             }
@@ -124,12 +144,23 @@ namespace MediaPlayer.Controls
                     Play();
                     StartUpdating();
                     currentPlayingTrack = track;
-                    ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentPlayingTrack.TrackName;
-                    ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
+                    ((MainWindow)Application.Current.MainWindow).tbMediaName.Text = currentPlayingTrack.TrackName;
+                    ((MainWindow)Application.Current.MainWindow).tbMediaName.Visibility = Visibility.Visible;
+                    ((MainWindow)Application.Current.MainWindow).tbArtistAlbum.Text = currentPlayingTrack.Artist + " | " + currentPlayingTrack.Album;
+                    ((MainWindow)Application.Current.MainWindow).tbArtistAlbum.Visibility = Visibility.Visible;
+                    ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Visibility = Visibility.Visible;
 
-                    AnimateMarqueeTextTrackName();
-                    AnimateMarqueeTextTrackAlbum();
-                    AnimateMarqueeTextTrackArtist();
+                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Visibility = Visibility.Visible;
+                    ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Visibility = Visibility.Visible;
+
+                    if (AudioLists.albums.FirstOrDefault(a => a.Name == currentPlayingTrack.Album).AlbumImage != null)
+                        ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = AudioLists.albums.FirstOrDefault(a => a.Name == currentPlayingTrack.Album).AlbumImage;
+                    else
+                        ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = new BitmapImage(new Uri("pack://application:,,,/Images/blank_cover.png"));
+
+                    //AnimateMarqueeTextTrackName();
+                    //AnimateMarqueeTextTrackAlbum();
+                    //AnimateMarqueeTextTrackArtist();
 
                     if (!isPlaying)
                         isPlaying = !isPlaying;
@@ -141,7 +172,7 @@ namespace MediaPlayer.Controls
         {
             if (PreviousTrack != null)
             {
-                ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = "00:00:00";
+                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                 PlayTrack(PreviousTrack);
             }
@@ -151,7 +182,7 @@ namespace MediaPlayer.Controls
         {
             if (NextTrack != null)
             {
-                ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = "00:00:00";
+                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                 PlayTrack(NextTrack);
             }

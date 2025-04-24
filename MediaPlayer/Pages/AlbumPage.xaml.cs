@@ -23,12 +23,15 @@ using TagLib;
 using TagLib.Ape;
 using MediaPlayer.Containers;
 using System.Windows.Interop;
+using MediaPlayer.UserControls;
 
 namespace MediaPlayer
 {
     public partial class AlbumPage : Page
     {
         public static Track currentSelectedTrack;
+
+        MessagePopup messagePopup = ((MainWindow)Application.Current.MainWindow).MessagePopup;
 
         //static List<string> files;
 
@@ -110,36 +113,25 @@ namespace MediaPlayer
             //}
         }
 
-        private void btnAddFolder_Click(object sender, RoutedEventArgs e)
+        private async void btnAddFolder_Click(object sender, RoutedEventArgs e)
         {
             Microsoft.Win32.OpenFolderDialog dialog = new();
 
             dialog.Multiselect = false;
             dialog.Title = "Выберите папку...";
+            dialog.Multiselect = false;
 
-            // Show open folder dialog box
             bool? result = dialog.ShowDialog();
 
-            // Process open folder dialog box results
             if (result == true)
             {
-                // Get the selected folder
-                //MessageBox.Show(dialog.FolderName);
-                //MessageBox.Show(dialog.SafeFolderName);
-
-
-                //MainWindow.playerControl.GetFilesList(dialog.FolderName);
-                //MainWindow.playerControl.GetTrackList();
-
-                //lvTracks.ItemsSource = MainWindow.playerControl.tracks;
-
                 if (Directory.Exists(dialog.FolderName))
                 {
                     using (var context = new MediaPlayerContext())
                     {
                         if (context.MainFolders.Any(e => e.Folder == dialog.FolderName ))
                         {
-                            MessageBox.Show("Путь уже указан");
+                            messagePopup.Show("Путь уже указан");
                         }
                         else
                         {
@@ -148,23 +140,25 @@ namespace MediaPlayer
                             MediaLoader.LoadMedia(dialog.FolderName);
 
                             context.SaveChanges();
+
+                            await Task.Run(async () => await LoadData());
+
+                            lvTracks.ItemsSource = AudioLists.tracks;
+                            lvAlbumMainTable.ItemsSource = AudioLists.albums;
+
+                            messagePopup.Show("Путь успешно добавлен");
                         }
                     }
-
-                    //if (TracksFromDB.GetMainFolders() == dialog.FolderName)
-                    //    MessageBox.Show("Данный путь уже добавлен");
-                    //else if (TracksFromDB.GetMainFolders() == "")
-                    //    TracksFromDB.AddMainFolder(dialog.FolderName);
-                    //else
-                    //    MessageBox.Show("Путь уже указан");
                 }
+            }
+        }
 
-                //MainWindow.playerControl.GetFilesList(TracksFromDB.GetMainFolders());
-                //MainWindow.playerControl.GetTrackList();
-                //MainWindow.playerControl.GetAlbums();
-
-                lvTracks.ItemsSource = AudioLists.tracks;
-                lvAlbumMainTable.ItemsSource = AudioLists.albums;
+        private async Task LoadData()
+        {
+            await using (var context = new MediaPlayerContext())
+            {
+                AudioLists.tracks = new ObservableCollection<Track>(context.Tracks.ToList());
+                AudioLists.albums = new ObservableCollection<Album>(context.Albums.ToList());
             }
         }
 

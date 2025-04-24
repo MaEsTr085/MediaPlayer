@@ -1,6 +1,7 @@
 ﻿using MediaPlayer.Classes;
 using MediaPlayer.Containers;
 using MediaPlayer.Model;
+using MediaPlayer.UserControls;
 using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.IO;
@@ -158,10 +159,10 @@ namespace MediaPlayer.Pages
 
                 url = url.Replace(" ", "^%20");
 
-                Trace.WriteLine(url);
-
                 try
                 {
+                    AudioLists.radioStations.Clear();
+
                     string json = await GetJsonFromUrlAsync(url);
 
                     // Парсинг JSON
@@ -177,8 +178,6 @@ namespace MediaPlayer.Pages
 
                                 JsonElement station = root[i];
 
-                                Trace.WriteLine(station.GetProperty("name").GetString());
-
                                 using (var httpClient = new HttpClient())
                                 {
                                     var bitmapImage = new BitmapImage();
@@ -186,7 +185,14 @@ namespace MediaPlayer.Pages
 
                                     if (station.GetProperty("favicon").GetString() == "")
                                     {
-                                        AudioLists.radioStations.Add(new RadioStation(station.GetProperty("name").GetString(), station.GetProperty("url_resolved").GetString(), radioStation.Genre = station.GetProperty("tags").GetString(), "", null, null));
+                                        BitmapImage blankRadioFavicon = new BitmapImage();
+                                        blankRadioFavicon.BeginInit();
+                                        blankRadioFavicon.UriSource = new Uri("pack://application:,,,/Images/blank_radio.png");
+                                        blankRadioFavicon.EndInit();
+
+                                        byte[] imageData = ImageConverter.BitmapImageToByteArray(blankRadioFavicon);
+
+                                        AudioLists.radioStations.Add(new RadioStation(station.GetProperty("name").GetString(), station.GetProperty("url_resolved").GetString(), radioStation.Genre = station.GetProperty("tags").GetString(), "", imageData));
                                     }
                                     else
                                     {
@@ -250,6 +256,8 @@ namespace MediaPlayer.Pages
                         Favicon = radio.Favicon, Genre = radio.Genre, RadioStationFaviconData = radio.RadioStationFaviconData});
 
                     context.SaveChanges();
+
+                    AudioLists.myRadioStations.Add(context.RadioStations.OrderBy(r => r.Id).Last());
 
                     mainWindow.MessagePopup.Show($"Радиостанция {radio.RadioStationName} добавлена в коллекцию");
                 }

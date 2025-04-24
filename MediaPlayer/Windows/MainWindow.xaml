@@ -217,7 +217,7 @@
 
             <!--#region Player-->
 
-            <Grid Grid.Row="1">
+            <!--<Grid Grid.Row="1">
 
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="80"/>
@@ -291,6 +291,197 @@
                 </StackPanel>
 
                 <TextBlock x:Name="tbTrackDuration" Grid.Column="2" Margin="20 10 0 0" Text="00:00:00" Foreground="White" TextAlignment="Left"/>
+
+            </Grid>-->
+
+            <Grid Grid.Row="1">
+
+                <Border Background="#383838" CornerRadius="6" Margin="10">
+
+                    <Grid>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Image x:Name="imgCurrentMedia" Grid.Column="0" Source="pack://application:,,,/Images/blank_cover.png" Margin="10" RenderOptions.BitmapScalingMode="HighQuality">
+                            <Image.Clip>
+                                <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 80, 80"/>
+                            </Image.Clip>
+                        </Image>
+
+                        <Grid Grid.Column="1">
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="2*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0 0 100 0">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="68"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="68"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <TextBlock x:Name="tbCurrentMediaPosition" Grid.Column="0" Text="00:00:00" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" TextAlignment="Center"/>
+
+                                <Slider x:Name="playerSlider" Grid.Column="1" VerticalAlignment="Center" Maximum="100" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}" MouseDown="playerSlider_MouseDown" MouseUp="playerSlider_MouseUp"
+                                    Thumb.DragStarted="playerSlider_DragStarted" Thumb.DragCompleted="playerSlider_DragCompleted" ValueChanged="playerSlider_ValueChanged" />
+
+                                <TextBlock x:Name="tbMediaDuration" Grid.Column="2" Text="00:00:00" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" TextAlignment="Center"/>
+
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="200"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="300"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
+
+                                    <TextBlock x:Name="tbMediaName" Margin="13 0 0 5" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="MediaName" TextWrapping="NoWrap" FontFamily="Martian Mono SemiBold" FontSize="14" Foreground="White"/>
+
+                                    <TextBlock x:Name="tbArtistAlbum" Margin="13 5 0 0" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="ArtistAlbum" TextWrapping="NoWrap" FontFamily="Martian Mono Light" FontSize="10" Foreground="LightGray"/>
+
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                                    <Button x:Name="btnRandomOrder" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnRandomOrder_Click" >
+                                        <Border Width="28" Height="28" Background="Transparent">
+                                            <Image Source="pack://application:,,,/Images/random.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+                                    </Button>
+
+                                    <Button x:Name="btnPreviousTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="0 0 15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPreviousTrack_Click" >
+                                        <Border Width="38" Height="38" BorderThickness="4" BorderBrush="#606060" CornerRadius="50">
+                                            <Image Source="\Images\skip_left.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+                                    </Button>
+
+                                    <Button x:Name="btnPlayPause" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Width="50" Height="50" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPlayPause_Click" >
+                                        <Border Width="48" Height="48" BorderThickness="4" BorderBrush="Orange" CornerRadius="50">
+                                            <Image x:Name="imgPlay" Source="\Images\play.png" Width="35" Height="35" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+                                    </Button>
+
+                                    <Button x:Name="btnNextTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0 0 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnNextTrack_Click" >
+                                        <Border Width="38" Height="38" BorderThickness="4" BorderBrush="#606060" CornerRadius="50">
+                                            <Image Source="\Images\skip_right.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+                                    </Button>
+
+                                    <Button x:Name="btnRepeat" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnRepeat_Click" >
+                                        <Border Width="28" Height="28" Background="Transparent">
+                                            <Image x:Name="imgRepeatButton" Source="pack://application:,,,/Images/repeat_off.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+                                    </Button>
+
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0 0 30 0">
+
+                                        <Button x:Name="btnVolume" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="5 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnVolume_Click" >
+                                            <Border Width="28" Height="28" Background="Transparent">
+                                                <Image x:Name="imgVolumeButton" Source="pack://application:,,,/Images/volume_high.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            </Border>
+                                        </Button>
+
+                                        <Slider x:Name="volumeSlider" Width="100" Maximum="1" VerticalAlignment="Center" IsMoveToPointEnabled="True" Style="{DynamicResource VolumeSliderStyle}" MouseDown="volumeSlider_MouseDown" MouseUp="volumeSlider_MouseUp"
+                                            Thumb.DragStarted="volumeSlider_DragStarted" Thumb.DragCompleted="volumeSlider_DragCompleted" ValueChanged="volumeSlider_ValueChanged" />
+
+                                    </StackPanel>
+                                    
+                                </StackPanel>
+
+                            </Grid>
+                            
+                        </Grid>
+                        
+                    </Grid>
+                    
+                </Border>
+
+                <!--<Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="80"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="tbCurrentTrackPosition" Grid.Column="0" Margin="0 10 20 0" Text="00:00:00" Foreground="White" TextAlignment="Right"/>
+                <Slider x:Name="playerSlider" Grid.Column="1" Margin="0 10 0 0" Height="30" VerticalAlignment="Top" Maximum="100" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}" MouseDown="playerSlider_MouseDown" MouseUp="playerSlider_MouseUp"
+            Thumb.DragStarted="playerSlider_DragStarted" Thumb.DragCompleted="playerSlider_DragCompleted" ValueChanged="playerSlider_ValueChanged" />
+
+                <Grid Grid.Column="1" Width="250" Height="30" HorizontalAlignment="Left" Margin="0 -10 0 0">
+                    <ScrollViewer x:Name="trackNameScrollViewer" VerticalAlignment="Center" HorizontalAlignment="Left" Height="30" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
+                        <TextBlock x:Name="tbTrackName" Visibility="Hidden" Text="TrackName" TextWrapping="NoWrap" FontFamily="Arial" FontSize="20" Foreground="White">
+                            <TextBlock.RenderTransform>
+                                <TranslateTransform x:Name="textTranslateTrackName"/>
+                            </TextBlock.RenderTransform>
+                            <TextBlock.RenderTransformOrigin>
+                                <Point X="5" Y="0.5"/>
+                            </TextBlock.RenderTransformOrigin>
+                        </TextBlock>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid Grid.Column="1" Width="250" Height="30" HorizontalAlignment="Left" Margin="0 50 0 0">
+                    <ScrollViewer x:Name="trackAlbumScrollViewer" VerticalAlignment="Center" HorizontalAlignment="Left" Height="30" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
+                        <TextBlock x:Name="tbTrackAlbum" Visibility="Hidden" Text="TrackAlbum" TextWrapping="NoWrap" FontFamily="Arial" FontSize="20" Foreground="White">
+                            <TextBlock.RenderTransform>
+                                <TranslateTransform x:Name="textTranslateTrackAlbum"/>
+                            </TextBlock.RenderTransform>
+                            <TextBlock.RenderTransformOrigin>
+                                <Point X="5" Y="0.5"/>
+                            </TextBlock.RenderTransformOrigin>
+                        </TextBlock>
+                    </ScrollViewer>
+                </Grid>
+
+                <Grid Grid.Column="1" Width="250" Height="30" HorizontalAlignment="Right" Margin="0 20 0 0">
+                    <ScrollViewer x:Name="trackArtistScrollViewer" VerticalAlignment="Center" HorizontalAlignment="Left" Height="30" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
+                        <TextBlock x:Name="tbTrackArtist" Visibility="Hidden" TextWrapping="NoWrap" Text="TrackArtist" FontFamily="Arial" FontSize="20" Foreground="White">
+                            <TextBlock.RenderTransform>
+                                <TranslateTransform x:Name="textTranslateTrackArtist"/>
+                            </TextBlock.RenderTransform>
+                            <TextBlock.RenderTransformOrigin>
+                                <Point X="5" Y="0.5"/>
+                            </TextBlock.RenderTransformOrigin>
+                        </TextBlock>
+                    </ScrollViewer>
+                </Grid>
+
+                <StackPanel Grid.Column="1" Margin="0 20 0 0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                    <Button x:Name="btnPreviousTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="0 0 15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPreviousTrack_Click" >
+                        <Border Width="38" Height="38" BorderThickness="4" BorderBrush="LightSlateGray" CornerRadius="50">
+                            <Image Source="\Images\skip_left.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                    </Button>
+
+                    <Button x:Name="btnPlayPause" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Width="50" Height="50" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPlayPause_Click" >
+                        <Border Width="48" Height="48" BorderThickness="4" BorderBrush="Orange" CornerRadius="50">
+                            <Image x:Name="imgPlay" Source="\Images\play.png" Width="35" Height="35" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                    </Button>
+
+                    <Button x:Name="btnNextTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0 0 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnNextTrack_Click" >
+                        <Border Width="38" Height="38" BorderThickness="4" BorderBrush="LightSlateGray" CornerRadius="50">
+                            <Image Source="\Images\skip_right.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                    </Button>
+
+                </StackPanel>
+
+                <TextBlock x:Name="tbTrackDuration" Grid.Column="2" Margin="20 10 0 0" Text="00:00:00" Foreground="White" TextAlignment="Left"/>-->
 
             </Grid>
 

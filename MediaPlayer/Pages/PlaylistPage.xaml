@@ -71,7 +71,7 @@
                     <StackPanel Margin="0 10">
 
                         <Border Background="Transparent" CornerRadius="20" MaxWidth="150" MaxHeight="150">
-                            <Image x:Name="imgPlaylistCover" Source="..\Images\blank_album_face.png" ToolTip="Выбрать обложку плейлиста" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" Cursor="Hand" MouseLeftButtonDown="imgPlaylistCover_MouseLeftButtonDown"/>
+                            <Image x:Name="imgPlaylistCover" Source="..\Images\blank_cover.png" ToolTip="Выбрать обложку плейлиста" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" Cursor="Hand" MouseLeftButtonDown="imgPlaylistCover_MouseLeftButtonDown"/>
                         </Border>
 
                     </StackPanel>
@@ -126,7 +126,7 @@ Background="Transparent" CornerRadius="6">
                             <StackPanel Orientation="Vertical" Width="200" Height="250">
                                 <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="10" BorderThickness="0">
                                     <!--<Image Source="\Images\blank_album_face.png" Width="191" Height="191" />-->
-                                    <Image Source="{Binding PlaylistImage}" Width="190" Height="190" MouseLeftButtonDown="Image_MouseLeftButtonDown">
+                                    <Image Source="{Binding PlaylistImage}" Width="190" Height="190" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="Image_MouseLeftButtonDown">
                                         <Image.Clip>
                                             <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 190, 190"/>
                                         </Image.Clip>

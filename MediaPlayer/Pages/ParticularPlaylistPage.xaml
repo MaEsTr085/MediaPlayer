@@ -245,7 +245,7 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
                 <Grid Grid.Row="0">
                     <StackPanel Margin="10">
                         <Border Background="Transparent" BorderThickness="0">
-                            <Image x:Name="imgPlaylistCover" Source="\Images\blank_album_face.png">
+                            <Image x:Name="imgPlaylistCover" RenderOptions.BitmapScalingMode="HighQuality" Source="\Images\blank_cover.png">
                                 <Image.Clip>
                                     <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 210, 210"/>
                                 </Image.Clip>

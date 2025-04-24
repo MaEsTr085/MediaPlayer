@@ -170,12 +170,12 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                                     <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
                                                         <Setter Property="Background" Value="#434343" />
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
+                                                    <!--<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
                                                         <Setter Property="Background" Value="#606060"/>
-                                                    </DataTrigger>
-                                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                    </DataTrigger>-->
+                                                    <!--<DataTrigger Binding="{Binding IsPlaying}" Value="True">
                                                         <Setter Property="Background" Value="#763500"/>
-                                                    </DataTrigger>
+                                                    </DataTrigger>-->
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Setter.Value>
@@ -198,6 +198,15 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                                     <DataTrigger Binding="{Binding IsPlaying}" Value="True">
                                                         <Setter Property="Background" Value="#763500"/>
                                                     </DataTrigger>
+                                                    <!--<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
+                                                        <Setter Property="Background" Value="#606060"/>
+                                                    </DataTrigger>-->
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#434343" />
+                                                    </Trigger>
+                                                    <!--<DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
+                                                        <Setter Property="Background" Value="#434343" />
+                                                    </DataTrigger>-->
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
@@ -210,7 +219,7 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0">
-                                                <Image Source="{Binding RadioStationFavicon}" Margin="10">
+                                                <Image Source="{Binding RadioStationFavicon}" Margin="10" RenderOptions.BitmapScalingMode="HighQuality">
                                                     <Image.Clip>
                                                         <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 130, 130"/>
                                                     </Image.Clip>
@@ -353,7 +362,7 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                                                             </Grid.ColumnDefinitions>
 
                                                                             <StackPanel Grid.Column="0">
-                                                                                <Image Source="{Binding RadioStationFavicon}" Margin="10 10"/>
+                                                                                <Image Source="{Binding RadioStationFavicon}" Margin="10 10" RenderOptions.BitmapScalingMode="HighQuality"/>
                                                                             </StackPanel>
 
                                                                             <StackPanel Grid.Column="1">

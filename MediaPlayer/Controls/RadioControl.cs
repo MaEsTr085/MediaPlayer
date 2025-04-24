@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media.Imaging;
 
 namespace MediaPlayer.Controls
 {
@@ -34,12 +35,20 @@ namespace MediaPlayer.Controls
 
                 Play();
                 currentRadioStation = radio;
-                ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentRadioStation.RadioStationName;
-                ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
-                ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Hidden;
-                ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Hidden;
+                ((MainWindow)Application.Current.MainWindow).tbMediaName.Text = currentRadioStation.RadioStationName;
+                ((MainWindow)Application.Current.MainWindow).tbMediaName.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Visibility = Visibility.Visible;
+                ((MainWindow)Application.Current.MainWindow).tbArtistAlbum.Visibility = Visibility.Hidden;
 
-                AnimateMarqueeTextTrackName();
+                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Visibility = Visibility.Hidden;
+                ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Visibility = Visibility.Hidden;
+
+                if (AudioLists.radioStations.FirstOrDefault(r => r.RadioStationUrl == currentRadioStation.RadioStationUrl).RadioStationFavicon != null)
+                    ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = AudioLists.radioStations.FirstOrDefault(r => r.RadioStationUrl == currentRadioStation.RadioStationUrl).RadioStationFavicon;
+                else
+                    ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = new BitmapImage(new Uri("pack://application:,,,/Images/blank_radio.png"));
+
+                //AnimateMarqueeTextTrackName();
 
                 isPlaying = !isPlaying;
             }
@@ -62,12 +71,20 @@ namespace MediaPlayer.Controls
 
                     Play();
                     currentRadioStation = radio;
-                    ((MainWindow)Application.Current.MainWindow).tbTrackName.Text = currentRadioStation.RadioStationName;
-                    ((MainWindow)Application.Current.MainWindow).tbTrackName.Visibility = Visibility.Visible;
-                    ((MainWindow)Application.Current.MainWindow).tbTrackAlbum.Visibility = Visibility.Hidden;
-                    ((MainWindow)Application.Current.MainWindow).tbTrackArtist.Visibility = Visibility.Hidden;
+                    ((MainWindow)Application.Current.MainWindow).tbMediaName.Text = currentRadioStation.RadioStationName;
+                    ((MainWindow)Application.Current.MainWindow).tbMediaName.Visibility = Visibility.Visible;
+                    ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Visibility = Visibility.Visible;
+                    ((MainWindow)Application.Current.MainWindow).tbArtistAlbum.Visibility = Visibility.Hidden;
 
-                    AnimateMarqueeTextTrackName();
+                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Visibility = Visibility.Hidden;
+                    ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Visibility = Visibility.Hidden;
+
+                    if (AudioLists.radioStations.FirstOrDefault(r => r.RadioStationUrl == currentRadioStation.RadioStationUrl).RadioStationFavicon != null)
+                        ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = AudioLists.radioStations.FirstOrDefault(r => r.RadioStationUrl == currentRadioStation.RadioStationUrl).RadioStationFavicon;
+                    else
+                        ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = new BitmapImage(new Uri("pack://application:,,,/Images/blank_radio.png"));
+
+                    //AnimateMarqueeTextTrackName();
 
                     if (!isPlaying)
                         isPlaying = !isPlaying;

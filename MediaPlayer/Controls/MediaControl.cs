@@ -55,8 +55,8 @@ namespace MediaPlayer.Controls
             {
                 if (mediaPlayer.NaturalDuration != Duration.Automatic)
                 {
-                    ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
-                    ((MainWindow)Application.Current.MainWindow).tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                    ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
                 }
             }
             else
@@ -128,8 +128,8 @@ namespace MediaPlayer.Controls
                         {
                             if (mediaPlayer.NaturalDuration != Duration.Automatic)
                             {
-                                ((MainWindow)Application.Current.MainWindow).tbCurrentTrackPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
-                                ((MainWindow)Application.Current.MainWindow).tbTrackDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                                ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
                             }
                         }
                     });
@@ -139,121 +139,121 @@ namespace MediaPlayer.Controls
             }
         }
 
-        protected virtual void AnimateMarqueeTextTrackName()
-        {
-            double maxOffset = ((MainWindow)Application.Current.MainWindow).trackNameScrollViewer.ActualWidth - 250;
+        //protected virtual void AnimateMarqueeTextTrackName()
+        //{
+        //    double maxOffset = ((MainWindow)Application.Current.MainWindow).trackNameScrollViewer.ActualWidth - 250;
 
-            if (maxOffset <= 0)
-            {
-                DoubleAnimation animationLeft = new DoubleAnimation
-                {
-                    From = 5,
-                    To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                    Duration = TimeSpan.FromSeconds(4),
-                    BeginTime = TimeSpan.FromSeconds(2)
-                };
+        //    if (maxOffset <= 0)
+        //    {
+        //        DoubleAnimation animationLeft = new DoubleAnimation
+        //        {
+        //            From = 5,
+        //            To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+        //            Duration = TimeSpan.FromSeconds(4),
+        //            BeginTime = TimeSpan.FromSeconds(2)
+        //        };
 
-                DoubleAnimation animationRight = new DoubleAnimation
-                {
-                    From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                    To = 5,
-                    Duration = TimeSpan.FromSeconds(4),
-                    BeginTime = TimeSpan.FromSeconds(2)
-                };
+        //        DoubleAnimation animationRight = new DoubleAnimation
+        //        {
+        //            From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+        //            To = 5,
+        //            Duration = TimeSpan.FromSeconds(4),
+        //            BeginTime = TimeSpan.FromSeconds(2)
+        //        };
 
-                animationLeft.Completed += (s, e) =>
-                {
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationRight);
-                };
+        //        animationLeft.Completed += (s, e) =>
+        //        {
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationRight);
+        //        };
 
-                animationRight.Completed += (s, e) =>
-                {
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.X = 5;
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationLeft);
-                };
+        //        animationRight.Completed += (s, e) =>
+        //        {
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.X = 5;
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+        //        };
 
-                ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+        //        ((MainWindow)Application.Current.MainWindow).textTranslateTrackName.BeginAnimation(TranslateTransform.XProperty, animationLeft);
 
-            }
-        }
+        //    }
+        //}
 
-        protected virtual void AnimateMarqueeTextTrackAlbum()
-        {
-            double maxOffset = ((MainWindow)Application.Current.MainWindow).trackAlbumScrollViewer.ActualWidth - 250;
+        //protected virtual void AnimateMarqueeTextTrackAlbum()
+        //{
+        //    double maxOffset = ((MainWindow)Application.Current.MainWindow).trackAlbumScrollViewer.ActualWidth - 250;
 
-            if (maxOffset <= 0)
-            {
-                DoubleAnimation animationLeft = new DoubleAnimation
-                {
-                    From = 5,
-                    To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                    Duration = TimeSpan.FromSeconds(4),
-                    BeginTime = TimeSpan.FromSeconds(2)
-                };
+        //    if (maxOffset <= 0)
+        //    {
+        //        DoubleAnimation animationLeft = new DoubleAnimation
+        //        {
+        //            From = 5,
+        //            To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+        //            Duration = TimeSpan.FromSeconds(4),
+        //            BeginTime = TimeSpan.FromSeconds(2)
+        //        };
 
-                DoubleAnimation animationRight = new DoubleAnimation
-                {
-                    From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                    To = 5,
-                    Duration = TimeSpan.FromSeconds(4),
-                    BeginTime = TimeSpan.FromSeconds(2)
-                };
+        //        DoubleAnimation animationRight = new DoubleAnimation
+        //        {
+        //            From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+        //            To = 5,
+        //            Duration = TimeSpan.FromSeconds(4),
+        //            BeginTime = TimeSpan.FromSeconds(2)
+        //        };
 
-                animationLeft.Completed += (s, e) =>
-                {
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationRight);
-                };
+        //        animationLeft.Completed += (s, e) =>
+        //        {
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationRight);
+        //        };
 
-                animationRight.Completed += (s, e) =>
-                {
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.X = 5;
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationLeft);
-                };
+        //        animationRight.Completed += (s, e) =>
+        //        {
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.X = 5;
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+        //        };
 
-                ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+        //        ((MainWindow)Application.Current.MainWindow).textTranslateTrackAlbum.BeginAnimation(TranslateTransform.XProperty, animationLeft);
 
-            }
-        }
+        //    }
+        //}
 
-        protected virtual void AnimateMarqueeTextTrackArtist()
-        {
-            double maxOffset = ((MainWindow)Application.Current.MainWindow).trackArtistScrollViewer.ActualWidth - 250;
+        //protected virtual void AnimateMarqueeTextTrackArtist()
+        //{
+        //    double maxOffset = ((MainWindow)Application.Current.MainWindow).trackArtistScrollViewer.ActualWidth - 250;
 
-            if (maxOffset <= 0)
-            {
-                DoubleAnimation animationLeft = new DoubleAnimation
-                {
-                    From = 5,
-                    To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                    Duration = TimeSpan.FromSeconds(4),
-                    BeginTime = TimeSpan.FromSeconds(2)
-                };
+        //    if (maxOffset <= 0)
+        //    {
+        //        DoubleAnimation animationLeft = new DoubleAnimation
+        //        {
+        //            From = 5,
+        //            To = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+        //            Duration = TimeSpan.FromSeconds(4),
+        //            BeginTime = TimeSpan.FromSeconds(2)
+        //        };
 
-                DoubleAnimation animationRight = new DoubleAnimation
-                {
-                    From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
-                    To = 5,
-                    Duration = TimeSpan.FromSeconds(4),
-                    BeginTime = TimeSpan.FromSeconds(2)
-                };
+        //        DoubleAnimation animationRight = new DoubleAnimation
+        //        {
+        //            From = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20,
+        //            To = 5,
+        //            Duration = TimeSpan.FromSeconds(4),
+        //            BeginTime = TimeSpan.FromSeconds(2)
+        //        };
 
-                animationLeft.Completed += (s, e) =>
-                {
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationRight);
-                };
+        //        animationLeft.Completed += (s, e) =>
+        //        {
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.X = -((MainWindow)Application.Current.MainWindow).tbTrackName.ActualWidth - 20;
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationRight);
+        //        };
 
-                animationRight.Completed += (s, e) =>
-                {
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.X = 5;
-                    ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationLeft);
-                };
+        //        animationRight.Completed += (s, e) =>
+        //        {
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.X = 5;
+        //            ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+        //        };
 
-                ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationLeft);
+        //        ((MainWindow)Application.Current.MainWindow).textTranslateTrackArtist.BeginAnimation(TranslateTransform.XProperty, animationLeft);
 
-            }
-        }
+        //    }
+        //}
     }
 }
