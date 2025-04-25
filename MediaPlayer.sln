@@ -9,15 +9,12 @@ Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
-		ReleaseAnim|Any CPU = ReleaseAnim|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.Release|Any CPU.Build.0 = Release|Any CPU
-		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.ReleaseAnim|Any CPU.ActiveCfg = ReleaseAnim|Any CPU
-		{2D071E57-546A-4FE3-B2A7-30820F92EABC}.ReleaseAnim|Any CPU.Build.0 = ReleaseAnim|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

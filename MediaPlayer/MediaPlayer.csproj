@@ -18,6 +18,10 @@
     <None Remove="Images\clickable.png" />
     <None Remove="Images\delete.png" />
     <None Remove="Images\delete_black.png" />
+    <None Remove="Images\details.png" />
+    <None Remove="Images\details_black.png" />
+    <None Remove="Images\equalizer.png" />
+    <None Remove="Images\equalizer_black.png" />
     <None Remove="Images\exit.png" />
     <None Remove="Images\history.png" />
     <None Remove="Images\home.png" />
@@ -45,6 +49,7 @@
     <None Remove="Images\repeat_one_black.png" />
     <None Remove="Images\setting.png" />
     <None Remove="Images\show_list.png" />
+    <None Remove="Images\show_list_right.png" />
     <None Remove="Images\shuffle.png" />
     <None Remove="Images\shuffle_white.png" />
     <None Remove="Images\skip_left.png" />
@@ -80,6 +85,10 @@
     <Resource Include="Images\clickable.png" />
     <Resource Include="Images\delete.png" />
     <Resource Include="Images\delete_black.png" />
+    <Resource Include="Images\details.png" />
+    <Resource Include="Images\details_black.png" />
+    <Resource Include="Images\equalizer.png" />
+    <Resource Include="Images\equalizer_black.png" />
     <Resource Include="Images\more.png" />
     <Resource Include="Images\new-folder.png" />
     <Resource Include="Images\pause.png" />
@@ -115,6 +124,7 @@
     <Resource Include="Images\minimize.png" />
     <Resource Include="Images\music.png" />
     <Resource Include="Images\show_list.png" />
+    <Resource Include="Images\show_list_right.png" />
     <Resource Include="Images\shuffle.png" />
     <Resource Include="Images\shuffle_white.png" />
     <Resource Include="Images\skip_left.png" />
@@ -127,9 +137,9 @@
     <Resource Include="Images\volume_off_black.png" />
     <Resource Include="Images\vynil.png" />
     <Resource Include="Images\vynil_logo.png" />
-    <Resource Include="Splash\splash.mp4">
+    <Content Include="Splash\splash.mp4">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

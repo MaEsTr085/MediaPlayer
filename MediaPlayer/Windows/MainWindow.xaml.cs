@@ -124,10 +124,13 @@ namespace MediaPlayer
         {
             int resizeBorder = 6; // Размер границы для изменения размера
 
-            if (point.X > this.ActualWidth - resizeBorder && point.Y > this.ActualHeight - resizeBorder) return ResizeDirection.BottomRight;
+            if (!(point.X > this.ActualWidth) && !(point.Y > this.ActualHeight))
+            {
+                if (point.X > this.ActualWidth - resizeBorder && point.Y > this.ActualHeight - resizeBorder) return ResizeDirection.BottomRight;
 
-            if (point.X > this.ActualWidth - resizeBorder) return ResizeDirection.Right;
-            if (point.Y > this.ActualHeight - resizeBorder) return ResizeDirection.Bottom;
+                if (point.X > this.ActualWidth - resizeBorder) return ResizeDirection.Right;
+                if (point.Y > this.ActualHeight - resizeBorder) return ResizeDirection.Bottom;
+            }
 
             return ResizeDirection.None;
         }
@@ -136,10 +139,13 @@ namespace MediaPlayer
         {
             int resizeBorder = 6;
 
-            if (point.X > this.ActualWidth - resizeBorder && point.Y > this.ActualHeight - resizeBorder) return Cursors.SizeNWSE;
+            if (!(point.X > this.ActualWidth) && !(point.Y > this.ActualHeight))
+            {
+                if (point.X > this.ActualWidth - resizeBorder && point.Y > this.ActualHeight - resizeBorder) return Cursors.SizeNWSE;
 
-            if (point.X > this.ActualWidth - resizeBorder) return Cursors.SizeWE;
-            if (point.Y > this.ActualHeight - resizeBorder) return Cursors.SizeNS;
+                if (point.X > this.ActualWidth - resizeBorder) return Cursors.SizeWE;
+                if (point.Y > this.ActualHeight - resizeBorder) return Cursors.SizeNS;
+            }
 
             return Cursors.Arrow;
         }
@@ -925,6 +931,36 @@ namespace MediaPlayer
                     isVolumeOn = true;
                 }
             }
+        }
+
+        private void btnContextMenu_Click(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            popupContextMenuMore.PlacementTarget = button;
+            popupContextMenuMore.Placement = System.Windows.Controls.Primitives.PlacementMode.Center;
+            //contextMenuMore.VerticalOffset = -80;
+            popupContextMenuMore.VerticalOffset = -(popupContextMenuMore.ActualHeight * 2 + button.ActualHeight * 2);
+            popupContextMenuMore.IsOpen = true;
+        }
+
+        private void btnAddTo_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            Border button = sender as Border;
+            subPopupContextMenuAddTo.PlacementTarget = button;
+            subPopupContextMenuAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
+            //contextMenuMore.VerticalOffset = -80;
+            //subPopupContextMenuAddTo.VerticalOffset = -(popupContextMenuMore.ActualHeight / 2 + button.ActualHeight / 2);
+            subPopupContextMenuAddTo.IsOpen = true;
+        }
+
+        private async void btnAddTo_MouseEnter(object sender, MouseEventArgs e)
+        {
+            await Task.Delay(500);
+
+            Border button = sender as Border;
+            subPopupContextMenuAddTo.PlacementTarget = button;
+            subPopupContextMenuAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
+            subPopupContextMenuAddTo.IsOpen = true;
         }
     }
 }
