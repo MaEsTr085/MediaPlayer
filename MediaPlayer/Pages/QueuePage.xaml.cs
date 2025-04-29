@@ -29,10 +29,10 @@ namespace MediaPlayer
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
-            using (var context = new MediaPlayerContext())
-            {
-                AudioLists.queue = new ObservableCollection<Track>(context.Tracks.ToList());
-            }
+            //using (var context = new MediaPlayerContext())
+            //{
+            //    AudioLists.queue = new ObservableCollection<Track>(context.Tracks.ToList());
+            //}
 
             lvTracks.ItemsSource = AudioLists.queue;
         }

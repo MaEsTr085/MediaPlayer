@@ -1,10 +1,13 @@
-﻿using MediaPlayer.Model;
+﻿using MediaPlayer.Containers;
+using MediaPlayer.Model;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Drawing.Printing;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
@@ -14,12 +17,32 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace MediaPlayer.Classes
 {
-    public class Playlist
+    public class Playlist : INotifyPropertyChanged
     {
+        private bool isSelected = false;
+
         [Key]
         public int Id { get; set; }
         public string Name { get; set; }
         public byte[] PlaylistImageData { get; set; }
+
+        [NotMapped]
+        public bool IsSelected { get => isSelected; set 
+            {
+                isSelected = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsAnySelected));
+            }
+        }
+
+        [NotMapped]
+        public bool IsAnySelected
+        {
+            get
+            {
+                return AudioLists.playlists.Any(p => p.IsSelected);
+            }
+        }
 
         [NotMapped]
         public BitmapImage PlaylistImage
@@ -77,5 +100,12 @@ namespace MediaPlayer.Classes
         }
 
         public Playlist() { }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
     }
 }

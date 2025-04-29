@@ -1010,5 +1010,134 @@
         
         <!--#endregion-->
 
+        <!--#region Checkbox-->
+        
+        <Style x:Key="CustomCheckboxStyleNoChecked" TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsEnabled" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <!--<BulletDecorator Background="Transparent">
+                            <BulletDecorator.Bullet>
+                                <Border x:Name="Border" Width="13" Height="13" CornerRadius="2" BorderBrush="White" BorderThickness="1">
+                                    <Border.Background>
+                                        <SolidColorBrush Color="#353535" Opacity="0.8"/>
+                                    </Border.Background>
+                                    <ContentPresenter x:Name="ContentPresenter"/>
+                                </Border>
+                            </BulletDecorator.Bullet>
+                            <ContentPresenter Margin="4,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </BulletDecorator>-->
+                        <Grid>
+                            <Border x:Name="Border" Width="13" Height="13" CornerRadius="2" BorderBrush="White" BorderThickness="1">
+                                <Border.Background>
+                                    <SolidColorBrush Color="#353535" Opacity="0.8"/>
+                                </Border.Background>
+
+                                <Grid>
+                                    <Rectangle x:Name="innerRect" Fill="Transparent" RadiusX="2" RadiusY="2" Margin="1"/>
+                                </Grid>
+                            </Border>
+                            <ContentPresenter Margin="4,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="LightGray"/>
+                                <Setter TargetName="innerRect" Property="Fill" Value="LightGray"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#454545"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Border" Property="Opacity" Value="0.5"/>
+                                <!--<Setter TargetName="ContentPresenter" Property="Opacity" Value="0.5"/>-->
+                            </Trigger>
+                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
+                                <!--<Setter TargetName="Border" Property="Background" Value="#454545"/>-->
+                                <Setter Property="Opacity" Value="0.8" />
+                                <Setter Property="IsEnabled" Value="True" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CustomCheckboxStyleIsChecked" TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="IsEnabled" Value="True" />
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <Grid>
+                            <Border x:Name="Border" Width="13" Height="13" CornerRadius="2" BorderBrush="White" BorderThickness="1">
+                                <Border.Background>
+                                    <SolidColorBrush Color="#353535" Opacity="0.8"/>
+                                </Border.Background>
+
+                                <Grid>
+                                    <Rectangle x:Name="innerRect" Fill="Transparent" RadiusX="2" RadiusY="2" Margin="1"/>
+                                </Grid>
+                            </Border>
+                            <ContentPresenter Margin="4,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="LightGray"/>
+                                <Setter TargetName="innerRect" Property="Fill" Value="LightGray"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#454545"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CustomCheckboxStyle1" TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <Grid>
+                            <Border x:Name="Border" Width="13" Height="13" CornerRadius="2" BorderBrush="White" BorderThickness="1">
+                                <Border.Background>
+                                    <SolidColorBrush Color="#353535" Opacity="0.8"/>
+                                </Border.Background>
+
+                                <Grid>
+                                    <Rectangle x:Name="innerRect" Fill="Transparent" RadiusX="2" RadiusY="2" Margin="1"/>
+                                </Grid>
+                            </Border>
+                            <ContentPresenter Margin="4,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="innerRect" Property="Fill" Value="LightGray"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#454545"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <MultiTrigger.Setters>
+                                    <Setter TargetName="innerRect" Property="Fill" Value="DarkGray"/>
+                                </MultiTrigger.Setters>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--#endregion-->
+
     </Application.Resources>
 </Application>

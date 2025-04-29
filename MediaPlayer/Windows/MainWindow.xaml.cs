@@ -15,6 +15,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using MediaPlayer.Classes;
+using MediaPlayer.Containers;
 using MediaPlayer.Controls;
 using MediaPlayer.Model;
 using MediaPlayer.Pages;
@@ -196,6 +197,8 @@ namespace MediaPlayer
 
             volumeSlider.Value = playerControl.audioControl.mediaPlayer.Volume;
             currentVolume = volumeSlider.Value;
+
+            btnBack.Visibility = Visibility.Collapsed;
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -961,6 +964,71 @@ namespace MediaPlayer
             subPopupContextMenuAddTo.PlacementTarget = button;
             subPopupContextMenuAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
             subPopupContextMenuAddTo.IsOpen = true;
+
+            lbPlaylists.ItemsSource = AudioLists.playlists;
+        }
+
+        private void btnBack_Click(object sender, RoutedEventArgs e)
+        {
+            mainFrame.GoBack();
+        }
+
+        private void mainFrame_Navigated(object sender, NavigationEventArgs e)
+        {
+            if (mainFrame.Content is ParticularPlaylistPage || mainFrame.Content is ParticularAlbumPage)
+            {
+                btnBack.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                btnBack.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void brdAddToQueue_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+            {
+                if (playerControl.audioControl.CurrentPlayingTrack != null)
+                {
+                    AudioLists.queue.Add(playerControl.audioControl.CurrentPlayingTrack);
+
+                    MessagePopup.Show($"Трек {playerControl.audioControl.CurrentPlayingTrack.TrackName} добавлен в очередь воспроизведения");
+                }
+            }
+        }
+
+        private void brdAddToNewPlaylist_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+            {
+                if (playerControl.audioControl.CurrentPlayingTrack != null)
+                {
+                    FrameClass.playlistFrame = mainFrame;
+                    FrameClass.playlistFrame.Navigate(new PlaylistPage(playerControl.audioControl.CurrentPlayingTrack));
+                }
+            }
+        }
+
+        private void brdAddToParticularPlaylist_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+            {
+                var lbitem = (FrameworkElement)e.OriginalSource;
+                Playlist playlist = (Playlist)lbitem.DataContext;
+
+                if (playerControl.audioControl.CurrentPlayingTrack != null)
+                {
+                    using (var context = new MediaPlayerContext())
+                    {
+                        context.TracksInPlaylists.Add(new TracksInPlaylist(playlist.Id, playerControl.audioControl.CurrentPlayingTrack.Id));
+
+                        context.SaveChanges();
+                    }
+
+                    MessagePopup.Show($"Трек {playerControl.audioControl.CurrentPlayingTrack.TrackName} добавлен в плейлист {playlist.Name}");
+                }
+            }
         }
     }
 }

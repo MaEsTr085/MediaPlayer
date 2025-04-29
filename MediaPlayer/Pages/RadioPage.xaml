@@ -151,7 +151,7 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
 
                         </ListBox> -->
 
-                        <ListView Grid.Row="1" x:Name="lvMyRadioStations" Margin="20 10" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListView Grid.Row="1" x:Name="lvMyRadioStations" Margin="20 10" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding AudioLists.myRadioStations}">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="Template">

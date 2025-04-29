@@ -12,6 +12,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Images\back.png" />
+    <None Remove="Images\back_black.png" />
     <None Remove="Images\blank_album_face.png" />
     <None Remove="Images\blank_cover.png" />
     <None Remove="Images\blank_radio.png" />
@@ -33,6 +35,8 @@
     <None Remove="Images\music-album.png" />
     <None Remove="Images\music.png" />
     <None Remove="Images\new-folder.png" />
+    <None Remove="Images\next.png" />
+    <None Remove="Images\next_black.png" />
     <None Remove="Images\pause.png" />
     <None Remove="Images\play.png" />
     <None Remove="Images\play_black.png" />
@@ -41,6 +45,8 @@
     <None Remove="Images\radio.png" />
     <None Remove="Images\random.png" />
     <None Remove="Images\random_black.png" />
+    <None Remove="Images\rename.png" />
+    <None Remove="Images\rename_black.png" />
     <None Remove="Images\repeat.png" />
     <None Remove="Images\repeat_black.png" />
     <None Remove="Images\repeat_off.png" />
@@ -91,6 +97,8 @@
     <Resource Include="Images\equalizer_black.png" />
     <Resource Include="Images\more.png" />
     <Resource Include="Images\new-folder.png" />
+    <Resource Include="Images\next.png" />
+    <Resource Include="Images\next_black.png" />
     <Resource Include="Images\pause.png" />
     <Resource Include="Images\play.png" />
     <Resource Include="Images\play_black.png" />
@@ -140,6 +148,16 @@
     <Content Include="Splash\splash.mp4">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\rename.png" />
+    <Resource Include="Images\rename_black.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\back.png" />
+    <Resource Include="Images\back_black.png" />
   </ItemGroup>
 
   <ItemGroup>
