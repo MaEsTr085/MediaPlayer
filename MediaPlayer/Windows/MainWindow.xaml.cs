@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics.Eventing.Reader;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Windows;
@@ -1006,6 +1007,8 @@ namespace MediaPlayer
                 {
                     FrameClass.playlistFrame = mainFrame;
                     FrameClass.playlistFrame.Navigate(new PlaylistPage(playerControl.audioControl.CurrentPlayingTrack));
+
+                    CheckButtonState(btnPlaylist);
                 }
             }
         }
@@ -1021,7 +1024,12 @@ namespace MediaPlayer
                 {
                     using (var context = new MediaPlayerContext())
                     {
-                        context.TracksInPlaylists.Add(new TracksInPlaylist(playlist.Id, playerControl.audioControl.CurrentPlayingTrack.Id));
+                        int lastPosition = 0;
+
+                        if (context.TracksInPlaylists.Any(t => t.PlaylistId == playlist.Id))
+                            lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == playlist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+
+                        context.TracksInPlaylists.Add(new TracksInPlaylist(playlist.Id, playerControl.audioControl.CurrentPlayingTrack.Id, lastPosition == 0 ? 1 : lastPosition));
 
                         context.SaveChanges();
                     }

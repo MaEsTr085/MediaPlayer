@@ -308,7 +308,7 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
         
         <!--#endregion-->
 
-        <ListBox x:Name="lvTracks" Grid.Column="1" Margin="10 10 20 10" Background="Transparent" BorderThickness="0" ItemsSource="{Binding tracks}" Focusable="True"
+        <ListBox x:Name="lvTracks" Grid.Column="1" Margin="10 10 20 10" Background="Transparent" BorderThickness="0" ItemsSource="{Binding currentAlbum}" Focusable="True"
                      AlternationCount="2">
 
             <ListBox.ItemContainerStyle>

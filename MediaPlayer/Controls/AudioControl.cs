@@ -94,7 +94,7 @@ namespace MediaPlayer.Controls
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                 audioFile.Dispose();
 
-                AudioLists.tracks[AudioLists.tracks.IndexOf(track)].IsPlaying = true;
+                AudioLists.queue[AudioLists.queue.IndexOf(track)].IsPlaying = true;
 
                 Play();
                 StartUpdating();
@@ -128,7 +128,7 @@ namespace MediaPlayer.Controls
 
                     try
                     {
-                        AudioLists.tracks[AudioLists.tracks.IndexOf(currentPlayingTrack)].IsPlaying = false;
+                        AudioLists.queue[AudioLists.queue.IndexOf(currentPlayingTrack)].IsPlaying = false;
                     }
                     catch { }
 
@@ -139,7 +139,7 @@ namespace MediaPlayer.Controls
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                     audioFile.Dispose();
 
-                    AudioLists.tracks[AudioLists.tracks.IndexOf(track)].IsPlaying = true;
+                    AudioLists.queue[AudioLists.queue.IndexOf(track)].IsPlaying = true;
 
                     Play();
                     StartUpdating();

@@ -21,17 +21,15 @@ namespace MediaPlayer.Pages
 {
     public partial class ParticularAlbumPage : Page
     {
-        public static ObservableCollection<Track> currentAlbum = new ObservableCollection<Track>();
-
         public ParticularAlbumPage()
         {
             InitializeComponent();
+
+            AudioLists.tracksFromAlbum = new ObservableCollection<Track>();
         }
 
-        public ParticularAlbumPage(string albumName, string artist, string albumInfo, BitmapImage imgAlbumCover)
+        public ParticularAlbumPage(string albumName, string artist, string albumInfo, BitmapImage imgAlbumCover) : this()
         {
-            InitializeComponent();
-
             tbAlbumName.Text = albumName;
             tbArtist.Text = artist;
             tbAlbumInfo.Text = albumInfo;
@@ -40,24 +38,17 @@ namespace MediaPlayer.Pages
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
-            //for (int i = 0; i < 20; i++)
-            //{
-            //    lvTracks.Items.Add(new Track($"Track{i + 1}", $"Artist{i + 1}", $"Album{i + 1}", "1986", "Rock", "4:30", (uint)i + 1));
-            //}
-
-            currentAlbum = new ObservableCollection<Track>();
-
             using (var context = new MediaPlayerContext())
             {
                 foreach (var track in AudioLists.tracks)
                 {
                     if (track.Album == tbAlbumName.Text)
                     {
-                        currentAlbum.Add(track);
+                        AudioLists.tracksFromAlbum.Add(track);
                     }
                 }
 
-                lvTracks.ItemsSource = currentAlbum;
+                lvTracks.ItemsSource = AudioLists.tracksFromAlbum;
             }
 
             if (tbAlbumName.Text.Length > 20)
@@ -80,7 +71,7 @@ namespace MediaPlayer.Pages
         }
         private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
         {
-            AudioLists.tracks = currentAlbum;
+            AudioLists.queue = AudioLists.tracksFromAlbum;
 
             var button = sender as Button;
             var item = button?.DataContext;

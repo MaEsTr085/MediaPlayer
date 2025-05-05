@@ -25,6 +25,8 @@ namespace MediaPlayer.Pages
         List<TracksInPlaylist> tracksInPlaylist;
         Playlist? currentPlaylist;
 
+        bool playFirst = false;
+
         public ParticularPlaylistPage()
         {
             InitializeComponent();
@@ -45,6 +47,11 @@ namespace MediaPlayer.Pages
             this.imgPlaylistCover.Source = playlist.PlaylistImage;
         }
 
+        public ParticularPlaylistPage(Playlist playlist, bool playFirst = false) : this(playlist)
+        {
+            this.playFirst = playFirst;
+        }
+
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
             using (var context = new MediaPlayerContext())
@@ -56,6 +63,16 @@ namespace MediaPlayer.Pages
                     {
                         AudioLists.tracksInPlaylist.Add(context.Tracks.Where(t => t.Id == track.TrackId).FirstOrDefault());
                     }
+            }
+            
+            if (playFirst)
+            {
+                AudioLists.queue = AudioLists.tracksInPlaylist;
+
+                if (AudioLists.tracksInPlaylist != null)
+                {
+                    MainWindow.playerControl.PlayTrack(AudioLists.tracksInPlaylist.First());
+                }
             }
 
             lvTracks.ItemsSource = AudioLists.tracksInPlaylist;
@@ -74,7 +91,7 @@ namespace MediaPlayer.Pages
         }
         private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
         {
-            AudioLists.tracks = AudioLists.tracksInPlaylist;
+            AudioLists.queue = AudioLists.tracksInPlaylist;
 
             var button = sender as Button;
             var item = button?.DataContext;

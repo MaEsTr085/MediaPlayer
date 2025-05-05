@@ -98,6 +98,8 @@ namespace MediaPlayer
 
         private void btnPlayTrack_Click(object sender, RoutedEventArgs e)
         {
+            AudioLists.queue = AudioLists.tracks;
+
             var button = sender as Button;
             var item = button?.DataContext;
 

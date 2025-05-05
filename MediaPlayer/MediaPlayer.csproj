@@ -53,6 +53,8 @@
     <None Remove="Images\repeat_off_black.png" />
     <None Remove="Images\repeat_one.png" />
     <None Remove="Images\repeat_one_black.png" />
+    <None Remove="Images\selected.png" />
+    <None Remove="Images\selected_black.png" />
     <None Remove="Images\setting.png" />
     <None Remove="Images\show_list.png" />
     <None Remove="Images\show_list_right.png" />
@@ -113,6 +115,8 @@
     <Resource Include="Images\repeat_off_black.png" />
     <Resource Include="Images\repeat_one.png" />
     <Resource Include="Images\repeat_one_black.png" />
+    <Resource Include="Images\selected.png" />
+    <Resource Include="Images\selected_black.png" />
     <Resource Include="Images\setting.png" />
   </ItemGroup>
 

@@ -14,11 +14,13 @@ namespace MediaPlayer.Classes
     {
         public int PlaylistId { get; set; }
         public int TrackId { get; set; }
+        public int TrackPositionInPlaylist { get; set; }
 
-        public TracksInPlaylist(int playlistId, int trackId)
+        public TracksInPlaylist(int playlistId, int trackId, int trackPositionInPlaylist)
         {
             PlaylistId = playlistId;
             TrackId = trackId;
+            TrackPositionInPlaylist = trackPositionInPlaylist;
         }
 
         public TracksInPlaylist() { }
