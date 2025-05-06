@@ -41,6 +41,8 @@ namespace MediaPlayer
 
         Track? trackForPlaylist = null;
 
+        List<Track>? tracksForPlaylist = null;
+
         Album? albumForPlaylist = null;
 
         List<Album>? albumsForPlaylist = null;
@@ -59,6 +61,13 @@ namespace MediaPlayer
             InitializeComponent();
 
             this.trackForPlaylist = trackForPlaylist;
+        }
+
+        public PlaylistPage(List<Track> tracksForPlaylist)
+        {
+            InitializeComponent();
+
+            this.tracksForPlaylist = tracksForPlaylist;
         }
 
         public PlaylistPage(Album albumForPlaylist)
@@ -92,7 +101,7 @@ namespace MediaPlayer
                     playlist.IsSelected = false;
                 }
 
-            if (trackForPlaylist != null || albumForPlaylist != null || albumsForPlaylist != null)
+            if (trackForPlaylist != null || tracksForPlaylist != null || albumForPlaylist != null || albumsForPlaylist != null)
             {
                 brdAddNewPlaylist.Visibility = Visibility.Visible;
             }
@@ -120,6 +129,10 @@ namespace MediaPlayer
                         if (trackForPlaylist != null)
                         {
                             AddTrack(context);
+                        }
+                        else if (tracksForPlaylist != null)
+                        {
+                            AddTracks(context);
                         }
                         else if (albumForPlaylist != null)
                         {
@@ -159,6 +172,20 @@ namespace MediaPlayer
             context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, trackForPlaylist.Id, 1));
 
             trackForPlaylist = null;
+        }
+
+        private void AddTracks(MediaPlayerContext context)
+        {
+            int counter = 1;
+
+            foreach (var track in tracksForPlaylist)
+            {
+                context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, track.Id, counter));
+
+                counter++;
+            }
+
+            tracksForPlaylist = null;
         }
 
         private void AddAlbum(MediaPlayerContext context)
@@ -253,7 +280,7 @@ namespace MediaPlayer
 
         private void btnCreate_Click(object sender, RoutedEventArgs e)
         {
-            if (trackForPlaylist != null || albumForPlaylist != null || albumsForPlaylist != null || 
+            if (trackForPlaylist != null || tracksForPlaylist != null || albumForPlaylist != null || albumsForPlaylist != null || 
                 playlistForPlaylist != null || playlistsForPlaylist != null)
             {
                 AddElementsToNewPlaylist();
@@ -394,6 +421,7 @@ namespace MediaPlayer
                 brdAddNewPlaylist.Visibility = Visibility.Collapsed;
 
                 trackForPlaylist = null;
+                tracksForPlaylist = null;
                 albumForPlaylist = null;
                 albumsForPlaylist = null;
                 playlistForPlaylist = null;
