@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MediaPlayer.Containers;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -12,6 +13,8 @@ namespace MediaPlayer.Classes
 {
     public class Track : INotifyPropertyChanged
     {
+        private bool isSelected = false;
+
         [Key]
         public int Id { get; set; }
         public string TrackPath { get; set; }
@@ -40,9 +43,29 @@ namespace MediaPlayer.Classes
             }
         }
 
-        public event PropertyChangedEventHandler? PropertyChanged;
+        [NotMapped]
+        public bool IsSelected
+        {
+            get => isSelected; set
+            {
+                isSelected = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsAnySelected));
+            }
+        }
 
-        protected virtual void OnPropertyChanged(string propertyName)
+        [NotMapped]
+        public bool IsAnySelected
+        {
+            get
+            {
+                return AudioLists.tracks.Any(t => t.IsSelected);
+            }
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }

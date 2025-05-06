@@ -24,10 +24,10 @@ namespace MediaPlayer.Controls
         {
             get
             {
-                if (AudioLists.tracks != null)
-                    if (!(AudioLists.tracks.IndexOf(currentPlayingTrack) - 1 <= -1))
+                if (AudioLists.queue != null && AudioLists.queue.Count != 0)
+                    if (!(AudioLists.queue.IndexOf(currentPlayingTrack) - 1 <= -1))
                     {
-                        return AudioLists.tracks[AudioLists.tracks.IndexOf(currentPlayingTrack) - 1];
+                        return AudioLists.queue[AudioLists.queue.IndexOf(currentPlayingTrack) - 1];
                     }
                     else
                         return null;
@@ -40,10 +40,10 @@ namespace MediaPlayer.Controls
         {
             get
             {
-                if (AudioLists.tracks != null)
-                    if (!(AudioLists.tracks.IndexOf(currentPlayingTrack) == AudioLists.tracks.Count - 1))
+                if (AudioLists.queue != null && AudioLists.queue.Count != 0)
+                    if (!(AudioLists.queue.IndexOf(currentPlayingTrack) == AudioLists.queue.Count - 1))
                     {
-                        return AudioLists.tracks[AudioLists.tracks.IndexOf(currentPlayingTrack) + 1];
+                        return AudioLists.queue[AudioLists.queue.IndexOf(currentPlayingTrack) + 1];
                     }
                     else
                         return null;

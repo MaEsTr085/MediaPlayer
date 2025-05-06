@@ -21,6 +21,8 @@ namespace MediaPlayer.Pages
 {
     public partial class ParticularAlbumPage : Page
     {
+        bool playFirst = false;
+
         public ParticularAlbumPage()
         {
             InitializeComponent();
@@ -28,12 +30,17 @@ namespace MediaPlayer.Pages
             AudioLists.tracksFromAlbum = new ObservableCollection<Track>();
         }
 
-        public ParticularAlbumPage(string albumName, string artist, string albumInfo, BitmapImage imgAlbumCover) : this()
+        public ParticularAlbumPage(Album album) : this()
         {
-            tbAlbumName.Text = albumName;
-            tbArtist.Text = artist;
-            tbAlbumInfo.Text = albumInfo;
-            this.imgAlbumCover.Source = imgAlbumCover;
+            tbAlbumName.Text = album.Name;
+            tbArtist.Text = album.Artist;
+            tbAlbumInfo.Text = album.Name + " - " + album.Artist;
+            this.imgAlbumCover.Source = album.AlbumImage;
+        }
+
+        public ParticularAlbumPage(Album album, bool playFirst = false) : this(album)
+        {
+            this.playFirst = playFirst;
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)

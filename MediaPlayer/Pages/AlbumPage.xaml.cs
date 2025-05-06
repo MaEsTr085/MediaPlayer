@@ -31,7 +31,10 @@ namespace MediaPlayer
     {
         public static Track currentSelectedTrack;
 
-        MessagePopup messagePopup = ((MainWindow)Application.Current.MainWindow).MessagePopup;
+        MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
+
+        bool isOneContextMenu = false;
+        Album popupAlbumOpened = null;
 
         //static List<string> files;
 
@@ -133,7 +136,7 @@ namespace MediaPlayer
                     {
                         if (context.MainFolders.Any(e => e.Folder == dialog.FolderName ))
                         {
-                            messagePopup.Show("Путь уже указан");
+                            mainWindow.MessagePopup.Show("Путь уже указан");
                         }
                         else
                         {
@@ -148,7 +151,7 @@ namespace MediaPlayer
                             lvTracks.ItemsSource = AudioLists.tracks;
                             lvAlbumMainTable.ItemsSource = AudioLists.albums;
 
-                            messagePopup.Show("Путь успешно добавлен");
+                            mainWindow.MessagePopup.Show("Путь успешно добавлен");
                         }
                     }
                 }
@@ -168,15 +171,451 @@ namespace MediaPlayer
         {
             var item = sender as Image;
             var lbitem = (FrameworkElement)e.OriginalSource;
-            Album alb = (Album)lbitem.DataContext;
+            Album album = (Album)lbitem.DataContext;
             FrameClass.particularAlbumFrame = ((MainWindow)Application.Current.MainWindow).mainFrame;
-            FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(alb.Name, alb.Artist, alb.Name + " " + alb.Artist, alb.AlbumImage));
+            FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(album));
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
             lvTracks.ItemsSource = AudioLists.tracks;
             lvAlbumMainTable.ItemsSource = AudioLists.albums;
+
+            if (AudioLists.albums.Any(a => a.IsSelected))
+                foreach(var album in AudioLists.albums.Where(a => a.IsSelected))
+                {
+                    album.IsSelected = false;
+                }
+
+            brdControlSelected.Visibility = Visibility.Collapsed;
+        }
+
+        private void CheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            if (AudioLists.albums.Count(a => a.IsSelected) > 0)
+            {
+
+                foreach (var albums in AudioLists.albums)
+                {
+                    albums.OnPropertyChanged(nameof(albums.IsAnySelected));
+                }
+
+                brdControlSelected.Visibility = Visibility.Visible;
+
+                if (AudioLists.albums.Count(a => a.IsSelected) > 1)
+                {
+                    brdShowAlbum.Visibility = Visibility.Collapsed;
+                    brdShowArtist.Visibility = Visibility.Collapsed;
+                    btnPlay.Visibility = Visibility.Collapsed;
+                }
+                else if (AudioLists.albums.Count(a => a.IsSelected) == 1)
+                {
+                    brdShowAlbum.Visibility = Visibility.Visible;
+                    brdShowArtist.Visibility = Visibility.Visible;
+                    btnPlay.Visibility = Visibility.Visible;
+                }
+
+                CheckNumberOfElements();
+
+                if (AudioLists.albums.Count(a => a.IsSelected == true) == AudioLists.albums.Count())
+                {
+                    checkBoxSelection.IsChecked = true;
+                }
+            }
+        }
+
+        private void CheckNumberOfElements()
+        {
+            string elements = "";
+            if (AudioLists.albums.Count(a => a.IsSelected == true) == 1)
+                elements = "элемент";
+            else if (new[] { 2, 3, 4 }.Contains(AudioLists.albums.Count(a => a.IsSelected == true)) || new[] { 2, 3, 4 }.Contains((int)AudioLists.albums.Count(a => a.IsSelected == true).ToString().Last()))
+                elements = "элемента";
+            else
+                elements = "элементов";
+
+            tblNumberOFElements.Text = AudioLists.albums.Count(a => a.IsSelected == true).ToString() + " " + elements;
+        }
+
+        private void CheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            if (AudioLists.albums.Count(a => a.IsSelected == true) == 0)
+            {
+                brdControlSelected.Visibility = Visibility.Collapsed;
+
+                checkBoxSelection.IsChecked = false;
+            }
+            else
+            {
+                CheckNumberOfElements();
+
+                if (AudioLists.albums.Count(a => a.IsSelected == true) != AudioLists.albums.Count())
+                {
+                    checkBoxSelection.Unchecked -= checkBoxSelection_Unchecked;
+                    checkBoxSelection.IsChecked = false;
+                    checkBoxSelection.Unchecked += checkBoxSelection_Unchecked;
+                }
+
+                if (AudioLists.albums.Count(a => a.IsSelected) > 1)
+                {
+                    brdShowAlbum.Visibility = Visibility.Collapsed;
+                    brdShowArtist.Visibility = Visibility.Collapsed;
+                    btnPlay.Visibility = Visibility.Collapsed;
+                }
+                else if (AudioLists.albums.Count(a => a.IsSelected) == 1)
+                {
+                    brdShowAlbum.Visibility = Visibility.Visible;
+                    brdShowArtist.Visibility = Visibility.Visible;
+                    btnPlay.Visibility = Visibility.Visible;
+                }
+            }
+        }
+
+        private void checkBoxSelection_Checked(object sender, RoutedEventArgs e)
+        {
+            foreach (var album in AudioLists.albums)
+            {
+                album.IsSelected = true;
+            }
+
+            CheckNumberOfElements();
+
+            lvAlbumMainTable.Items.Refresh();
+        }
+
+        private void checkBoxSelection_Unchecked(object sender, RoutedEventArgs e)
+        {
+            foreach (var album in AudioLists.albums)
+            {
+                album.IsSelected = false;
+            }
+
+            brdControlSelected.Visibility = Visibility.Collapsed;
+
+            lvAlbumMainTable.Items.Refresh();
+        }
+
+        private void btnClear_Click(object sender, RoutedEventArgs e)
+        {
+            HideSelection();
+        }
+
+        private void HideSelection()
+        {
+            foreach (var album in AudioLists.albums)
+            {
+                album.IsSelected = false;
+            }
+
+            brdControlSelected.Visibility = Visibility.Collapsed;
+
+            checkBoxSelection.IsChecked = false;
+
+            lvAlbumMainTable.Items.Refresh();
+        }
+
+        private void btnContextMenu_Click(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            popupContextMenuMore.PlacementTarget = button;
+            popupContextMenuMore.Placement = System.Windows.Controls.Primitives.PlacementMode.Center;
+            popupContextMenuMore.VerticalOffset = (popupContextMenuMore.ActualHeight * 2 + button.ActualHeight * 2);
+            popupContextMenuMore.IsOpen = true;
+        }
+
+        private async void btnAddTo_MouseEnter(object sender, MouseEventArgs e)
+        {
+            await Task.Delay(500);
+
+            Border button = sender as Border;
+            subPopupContextMenuAddTo.PlacementTarget = button;
+            subPopupContextMenuAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
+            subPopupContextMenuAddTo.IsOpen = true;
+
+            lbPlaylists.ItemsSource = AudioLists.playlists;
+        }
+
+        private void btnAddTo_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            Border button = sender as Border;
+            subPopupContextMenuAddTo.PlacementTarget = button;
+            subPopupContextMenuAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
+            subPopupContextMenuAddTo.IsOpen = true;
+
+            lbPlaylists.ItemsSource = AudioLists.playlists;
+        }
+
+        private void btnPlay_Click(object sender, RoutedEventArgs e)
+        {
+            brdControlSelected.Visibility = Visibility.Collapsed;
+
+            AudioLists.tracksFromAlbum.Clear();
+
+            if (isOneContextMenu)
+            {
+                using (var context = new MediaPlayerContext())
+                {
+                    if (context.Tracks.Any(t => t.Album == popupAlbumOpened.Name))
+                        foreach (var track in context.Tracks.Where(t => t.Album == popupAlbumOpened.Name).OrderBy(t => t.TrackPosition))
+                        {
+                            AudioLists.tracksFromAlbum.Add(track);
+                        }
+                }
+
+                AudioLists.queue = AudioLists.tracksFromAlbum;
+
+                if (AudioLists.queue.Count != 0)
+                {
+                    MainWindow.playerControl.PlayTrack(AudioLists.queue.First());
+                }
+
+                isOneContextMenu = false;
+            }
+            else
+            {
+                Album album = AudioLists.albums.First(a => a.IsSelected);
+
+                using (var context = new MediaPlayerContext())
+                {
+                    if (context.Tracks.Any(t => t.Album == album.Name))
+                        foreach (var track in context.Tracks.Where(t => t.Album == album.Name).OrderBy(t => t.TrackPosition))
+                        {
+                            AudioLists.tracksFromAlbum.Add(track);
+                        }
+                }
+
+                AudioLists.queue = AudioLists.tracksFromAlbum;
+
+                if (AudioLists.queue.Count != 0)
+                {
+                    MainWindow.playerControl.PlayTrack(AudioLists.queue.First());
+                }
+            }
+        }
+
+        private void btnPlayNext_Click(object sender, RoutedEventArgs e)
+        {
+            Track trackForQueue = null;
+
+            if (isOneContextMenu)
+            {
+                using (var context = new MediaPlayerContext())
+                {
+                    if (context.Tracks.Any(t => t.Album == popupAlbumOpened.Name))
+                        foreach (var track in context.Tracks.Where(t => t.Album == popupAlbumOpened.Name).OrderBy(t => t.TrackPosition))
+                        {
+                            AudioLists.queue.Add(track);
+
+                            if (trackForQueue == null)
+                                trackForQueue = track;
+                        }
+                }
+
+                isOneContextMenu = false;
+            }
+            else
+            {
+                using (var context = new MediaPlayerContext())
+                {
+                    foreach (var album in AudioLists.albums.Where(a => a.IsSelected))
+                    {
+                        if (context.Tracks.Any(t => t.Album == album.Name))
+                            foreach (var track in context.Tracks.Where(t => t.Album == album.Name).OrderBy(t => t.TrackPosition))
+                            {
+                                AudioLists.queue.Add(track);
+
+                                if (trackForQueue == null)
+                                    trackForQueue = track;
+                            }
+                    }
+                }
+            }
+
+            if (MainWindow.playerControl.audioControl.CurrentPlayingTrack == null)
+                MainWindow.playerControl.PlayTrack(trackForQueue);
+
+            mainWindow.MessagePopup.Show("Треки добавлены в очередь воспроизведения");
+        }
+
+        private void brdSelect_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            AudioLists.albums.First(a => a.Id == popupAlbumOpened.Id).IsSelected = true;
+
+            popupContextMenuParticularAlbum.IsOpen = false;
+            subPopupContextMenuParticularAlbumAddTo.IsOpen = false;
+        }
+
+        private void brdAddToParticularPlaylist_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            var lbitem = (FrameworkElement)e.OriginalSource;
+            Playlist destPlaylist = (Playlist)lbitem.DataContext;
+
+            if (isOneContextMenu)
+            {
+                using (var context = new MediaPlayerContext())
+                {
+                    if (context.Tracks.Any(t => t.Album == popupAlbumOpened.Name))
+                        foreach (var track in context.Tracks.Where(t => t.Album == popupAlbumOpened.Name).OrderBy(t => t.TrackPosition))
+                        {
+                            int lastPosition = 0;
+
+                            if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
+                                lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+
+                            context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.Id, lastPosition == 0 ? 1 : lastPosition));
+                        }
+
+                    context.SaveChanges();
+                }
+
+                isOneContextMenu = false;
+            }
+            else
+            {
+                using (var context = new MediaPlayerContext())
+                {
+                    foreach (var album in AudioLists.albums.Where(a => a.IsSelected))
+                    {
+                        if (context.Tracks.Any(t => t.Album == album.Name))
+                            foreach (var track in context.Tracks.Where(t => t.Album == album.Name).OrderBy(t => t.TrackPosition))
+                            {
+                                int lastPosition = 0;
+
+                                if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
+                                    lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+
+                                context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.Id, lastPosition == 0 ? 1 : lastPosition));
+                            }
+                    }
+
+                    context.SaveChanges();
+                }
+            }
+
+            mainWindow.MessagePopup.Show($"Треки успешно добавлены в {destPlaylist.Name}");
+        }
+
+        private void brdAddToQueue_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (isOneContextMenu)
+            {
+                using (var context = new MediaPlayerContext())
+                {
+                    if (context.Tracks.Any(t => t.Album == popupAlbumOpened.Name))
+                        foreach (var track in context.Tracks.Where(t => t.Album == popupAlbumOpened.Name).OrderBy(t => t.TrackPosition))
+                        {
+                            AudioLists.queue.Add(track);
+                        }
+                }
+
+                isOneContextMenu = false;
+            }
+            else
+            {
+                using (var context = new MediaPlayerContext())
+                {
+                    foreach (var album in AudioLists.albums.Where(a => a.IsSelected))
+                    {
+                        if (context.Tracks.Any(t => t.Album == album.Name))
+                            foreach (var track in context.Tracks.Where(t => t.Album == album.Name).OrderBy(t => t.TrackPosition))
+                            {
+                                AudioLists.queue.Add(track);
+                            }
+                    }
+                }
+            }
+
+            mainWindow.MessagePopup.Show($"Треки добавлены в очередь воспроизведения");
+        }
+
+        private void brdAddToNewPlaylist_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (isOneContextMenu)
+            {
+                FrameClass.playlistFrame = mainWindow.mainFrame;
+                FrameClass.playlistFrame.Navigate(new PlaylistPage(popupAlbumOpened));
+
+                mainWindow.CheckButtonState(mainWindow.btnPlaylist);
+            }
+            else
+            {
+                if (AudioLists.albums.Where(a => a.IsSelected).Count() == 1)
+                {
+                    FrameClass.playlistFrame = mainWindow.mainFrame;
+                    FrameClass.playlistFrame.Navigate(new PlaylistPage(AudioLists.albums.First(a => a.IsSelected)));
+
+                    mainWindow.CheckButtonState(mainWindow.btnPlaylist);
+                }
+                else
+                {
+                    FrameClass.playlistFrame = mainWindow.mainFrame;
+                    FrameClass.playlistFrame.Navigate(new PlaylistPage(AudioLists.albums.Where(a => a.IsSelected).ToList()));
+
+                    mainWindow.CheckButtonState(mainWindow.btnPlaylist);
+                }
+            }
+        }
+
+        private void brdShowAlbum_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (isOneContextMenu)
+            {
+                FrameClass.particularAlbumFrame = mainWindow.mainFrame;
+                FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(popupAlbumOpened));
+            }
+            else
+            {
+                FrameClass.particularAlbumFrame = mainWindow.mainFrame;
+                FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(AudioLists.albums.First(a => a.IsSelected)));
+            }
+
+            isOneContextMenu = false;
+        }
+
+        private void brdShowArtist_MouseLeftButtonDown(object sender, MouseButtonEventArgs e) // Возможно сделаю (надеюсь)
+        {
+            
+        }
+
+        private void Image_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (!AudioLists.albums.First().IsAnySelected)
+            {
+                var lbitem = (FrameworkElement)e.OriginalSource;
+                popupAlbumOpened = (Album)lbitem.DataContext;
+
+                Image image = sender as Image;
+                var mousePosition = e.GetPosition(this);
+                popupContextMenuParticularAlbum.PlacementTarget = this;
+                popupContextMenuParticularAlbum.Placement = System.Windows.Controls.Primitives.PlacementMode.Relative;
+                popupContextMenuParticularAlbum.HorizontalOffset = mousePosition.X - 5;
+                popupContextMenuParticularAlbum.VerticalOffset = mousePosition.Y - 5;
+                popupContextMenuParticularAlbum.IsOpen = true;
+
+                isOneContextMenu = true;
+            }
+        }
+
+        private async void brdParticularAddTo_MouseEnter(object sender, MouseEventArgs e)
+        {
+            await Task.Delay(500);
+
+            Border button = sender as Border;
+            subPopupContextMenuParticularAlbumAddTo.PlacementTarget = button;
+            subPopupContextMenuParticularAlbumAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
+            subPopupContextMenuParticularAlbumAddTo.IsOpen = true;
+
+            lbPlaylistsParticular.ItemsSource = AudioLists.playlists;
+        }
+
+        private void brdParticularAddTo_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            Border button = sender as Border;
+            subPopupContextMenuParticularAlbumAddTo.PlacementTarget = button;
+            subPopupContextMenuParticularAlbumAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
+            subPopupContextMenuParticularAlbumAddTo.IsOpen = true;
+
+            lbPlaylistsParticular.ItemsSource = AudioLists.playlists;
         }
     }
 }

@@ -65,7 +65,7 @@
                                     </StackPanel>
                                 </Button>
 
-                                <Button x:Name="btnRecent" Style="{DynamicResource ButtonStyleLeft}" Margin="15 10 0 10" Width="256" Height="34" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Left" Click="btnRecent_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
+                                <Button x:Name="btnRecent" Visibility="Collapsed" Style="{DynamicResource ButtonStyleLeft}" Margin="15 10 0 10" Width="256" Height="34" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Left" Click="btnRecent_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Height="34" Width="256">
                                         <Border x:Name="brdRecent" Width="30" Height="30" BorderThickness="0" CornerRadius="4">
                                             <Image Source="\Images\history.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>

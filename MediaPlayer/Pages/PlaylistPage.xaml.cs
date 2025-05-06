@@ -11,6 +11,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics.Metrics;
 using System.IO;
 using System.Linq;
+using System.Printing;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
@@ -34,11 +35,19 @@ namespace MediaPlayer
         bool isEdit = false;
         bool isOneContextMenu = false;
 
-        Playlist popupPlaylistOpened = null;
+        Playlist? popupPlaylistOpened = null;
 
         MainWindow mainWindow = (MainWindow)Application.Current.MainWindow;
 
-        Track trackForPlaylist = null;
+        Track? trackForPlaylist = null;
+
+        Album? albumForPlaylist = null;
+
+        List<Album>? albumsForPlaylist = null;
+
+        Playlist? playlistForPlaylist = null;
+
+        List<Playlist>? playlistsForPlaylist = null;
 
         public PlaylistPage()
         {
@@ -52,6 +61,20 @@ namespace MediaPlayer
             this.trackForPlaylist = trackForPlaylist;
         }
 
+        public PlaylistPage(Album albumForPlaylist)
+        {
+            InitializeComponent();
+
+            this.albumForPlaylist = albumForPlaylist;
+        }
+
+        public PlaylistPage(List<Album> albumsForPlaylist)
+        {
+            InitializeComponent();
+
+            this.albumsForPlaylist = albumsForPlaylist;
+        }
+
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
             //using (var context = new MediaPlayerContext())
@@ -63,13 +86,19 @@ namespace MediaPlayer
 
             lvPlaylists.ItemsSource = AudioLists.playlists;
 
-            if (trackForPlaylist != null)
+            if (AudioLists.playlists.Any(p => p.IsSelected))
+                foreach (var playlist in AudioLists.playlists.Where(p => p.IsSelected))
+                {
+                    playlist.IsSelected = false;
+                }
+
+            if (trackForPlaylist != null || albumForPlaylist != null || albumsForPlaylist != null)
             {
                 brdAddNewPlaylist.Visibility = Visibility.Visible;
             }
         }
 
-        private void AddTrackToNewPlaylist()
+        private void AddElementsToNewPlaylist()
         {
             if (tbPlaylistName.Text != "")
             {
@@ -88,52 +117,25 @@ namespace MediaPlayer
 
                         AudioLists.playlists.Add(context.Playlists.OrderBy(p => p.Id).Last());
 
-                        context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, trackForPlaylist.Id, 1));
-
-                        context.SaveChanges();
-                    }
-
-                    lvPlaylists.ItemsSource = AudioLists.playlists;
-
-                    trackForPlaylist = null;
-
-                    mainWindow.MessagePopup.Show("Плейлист успешно добавлен");
-                }
-                else
-                {
-                    mainWindow.MessagePopup.Show("Плейлист с таким именем уже существует");
-                }
-            }
-
-            brdAddNewPlaylist.Visibility = Visibility.Collapsed;
-        }
-
-        private void AddPlaylistToNewPlaylist(Playlist playlistForAdding)
-        {
-            if (tbPlaylistName.Text != "")
-            {
-                if (!(AudioLists.playlists.Any(p => p.Name == tbPlaylistName.Text)))
-                {
-                    if (isDefaultImage)
-                    {
-                        imageData = BitmapToByteArray(imgPlaylistCover.Source as BitmapSource);
-                    }
-
-                    using (var context = new MediaPlayerContext())
-                    {
-                        context.Playlists.Add(new Playlist(tbPlaylistName.Text, imageData));
-
-                        context.SaveChanges();
-
-                        AudioLists.playlists.Add(context.Playlists.OrderBy(p => p.Id).Last());
-
-                        int counter = 1;
-
-                        foreach(var track in AudioLists.playlists.Where(p => p.Id == playlistForAdding.Id))
+                        if (trackForPlaylist != null)
                         {
-                            context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, track.Id, counter));
-
-                            counter++;
+                            AddTrack(context);
+                        }
+                        else if (albumForPlaylist != null)
+                        {
+                            AddAlbum(context);
+                        }
+                        else if (albumsForPlaylist != null)
+                        {
+                            AddAlbums(context);
+                        }
+                        else if (playlistForPlaylist != null)
+                        {
+                            AddPlaylist(context);
+                        }
+                        else if (playlistsForPlaylist != null)
+                        {
+                            AddPlaylists(context);
                         }
 
                         context.SaveChanges();
@@ -141,8 +143,6 @@ namespace MediaPlayer
 
                     lvPlaylists.ItemsSource = AudioLists.playlists;
 
-                    trackForPlaylist = null;
-
                     mainWindow.MessagePopup.Show("Плейлист успешно добавлен");
                 }
                 else
@@ -152,6 +152,79 @@ namespace MediaPlayer
             }
 
             brdAddNewPlaylist.Visibility = Visibility.Collapsed;
+        }
+
+        private void AddTrack(MediaPlayerContext context)
+        {
+            context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, trackForPlaylist.Id, 1));
+
+            trackForPlaylist = null;
+        }
+
+        private void AddAlbum(MediaPlayerContext context)
+        {
+            int counter = 1;
+
+            if (AudioLists.tracks.Any(t => t.Album == albumForPlaylist.Name))
+                foreach (var track in AudioLists.tracks.Where(t => t.Album == albumForPlaylist.Name))
+                {
+                    context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, track.Id, counter));
+
+                    counter++;
+                }
+
+            albumForPlaylist = null;
+        }
+
+        private void AddAlbums(MediaPlayerContext context)
+        {
+            int counter = 1;
+
+            foreach (var album in albumsForPlaylist)
+            {
+                if (AudioLists.tracks.Any(t => t.Album == album.Name))
+                    foreach (var track in AudioLists.tracks.Where(t => t.Album == album.Name))
+                    {
+                        context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, track.Id, counter));
+
+                        counter++;
+                    }
+            }
+
+            albumsForPlaylist = null;
+        }
+
+        private void AddPlaylist(MediaPlayerContext context)
+        {
+            int counter = 1;
+
+            if (context.TracksInPlaylists.Any(t => t.PlaylistId == playlistForPlaylist.Id))
+                foreach (var track in context.TracksInPlaylists.Where(t => t.PlaylistId == playlistForPlaylist.Id))
+                {
+                    context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, track.TrackId, counter));
+
+                    counter++;
+                }
+
+            playlistForPlaylist = null;
+        }
+
+        private void AddPlaylists(MediaPlayerContext context)
+        {
+            int counter = 1;
+
+            foreach (var playlist in playlistsForPlaylist)
+            {
+                if (context.TracksInPlaylists.Any(t => t.PlaylistId == playlist.Id))
+                    foreach (var track in context.TracksInPlaylists.Where(t => t.PlaylistId == playlist.Id))
+                    {
+                        context.TracksInPlaylists.Add(new TracksInPlaylist(context.Playlists.OrderBy(p => p.Id).Last().Id, track.TrackId, counter));
+
+                        counter++;
+                    }
+            }
+
+            playlistsForPlaylist = null;
         }
 
         private void btnCreatePlaylist_Click(object sender, RoutedEventArgs e)
@@ -180,15 +253,10 @@ namespace MediaPlayer
 
         private void btnCreate_Click(object sender, RoutedEventArgs e)
         {
-            if (trackForPlaylist != null)
+            if (trackForPlaylist != null || albumForPlaylist != null || albumsForPlaylist != null || 
+                playlistForPlaylist != null || playlistsForPlaylist != null)
             {
-                AddTrackToNewPlaylist();
-            }
-            else if (isOneContextMenu)
-            {
-                AddPlaylistToNewPlaylist(popupPlaylistOpened);
-
-                isOneContextMenu = false;
+                AddElementsToNewPlaylist();
             }
             else
             {
@@ -324,6 +392,12 @@ namespace MediaPlayer
             if (brdAddNewPlaylist.Visibility == Visibility.Visible && e.Key == Key.Escape)
             {
                 brdAddNewPlaylist.Visibility = Visibility.Collapsed;
+
+                trackForPlaylist = null;
+                albumForPlaylist = null;
+                albumsForPlaylist = null;
+                playlistForPlaylist = null;
+                playlistsForPlaylist = null;
             }
         }
 
@@ -488,18 +562,47 @@ namespace MediaPlayer
         {
             brdControlSelected.Visibility = Visibility.Collapsed;
 
+            AudioLists.tracksInPlaylist.Clear();
+
             if (isOneContextMenu)
             {
-                FrameClass.particularPlaylistFrame = ((MainWindow)Application.Current.MainWindow).mainFrame;
-                FrameClass.particularPlaylistFrame.Navigate(new ParticularPlaylistPage(popupPlaylistOpened, true));
+                using (var context = new MediaPlayerContext())
+                {
+                    if (context.TracksInPlaylists.Any(t => t.PlaylistId == popupPlaylistOpened.Id))
+                        foreach (var track in context.TracksInPlaylists.Where(t => t.PlaylistId == popupPlaylistOpened.Id).OrderBy(t => t.TrackPositionInPlaylist))
+                        {
+                            AudioLists.tracksInPlaylist.Add(context.Tracks.FirstOrDefault(t => t.Id == track.TrackId));
+                        }
+                }
+
+                AudioLists.queue = AudioLists.tracksInPlaylist;
+
+                if (AudioLists.queue.Count != 0)
+                {
+                    MainWindow.playerControl.PlayTrack(AudioLists.queue.First());
+                }
 
                 isOneContextMenu = false;
             }
             else
             {
                 Playlist playlist = AudioLists.playlists.First(p => p.IsSelected);
-                FrameClass.particularPlaylistFrame = ((MainWindow)Application.Current.MainWindow).mainFrame;
-                FrameClass.particularPlaylistFrame.Navigate(new ParticularPlaylistPage(playlist, true));
+
+                using (var context = new MediaPlayerContext())
+                {
+                    if (context.TracksInPlaylists.Any(t => t.PlaylistId == playlist.Id))
+                        foreach (var track in context.TracksInPlaylists.Where(t => t.PlaylistId == playlist.Id).OrderBy(t => t.TrackPositionInPlaylist))
+                        {
+                            AudioLists.tracksInPlaylist.Add(context.Tracks.FirstOrDefault(t => t.Id == track.TrackId));
+                        }
+                }
+
+                AudioLists.queue = AudioLists.tracksInPlaylist;
+
+                if (AudioLists.queue.Count != 0)
+                {
+                    MainWindow.playerControl.PlayTrack(AudioLists.queue.First());
+                }
             }
         }
 
@@ -527,14 +630,17 @@ namespace MediaPlayer
             {
                 using (var context = new MediaPlayerContext())
                 {
-                    if (context.TracksInPlaylists.Any(t => t.PlaylistId == popupPlaylistOpened.Id))
-                        foreach (var track in context.TracksInPlaylists.Where(t => t.PlaylistId == popupPlaylistOpened.Id).OrderBy(t => t.TrackPositionInPlaylist))
-                        {
-                            AudioLists.queue.Add(context.Tracks.FirstOrDefault(t => t.Id == track.TrackId));
+                    foreach (var playlist in AudioLists.playlists.Where(p => p.IsSelected))
+                    {
+                        if (context.TracksInPlaylists.Any(t => t.PlaylistId == playlist.Id))
+                            foreach (var track in context.TracksInPlaylists.Where(t => t.PlaylistId == playlist.Id).OrderBy(t => t.TrackPositionInPlaylist))
+                            {
+                                AudioLists.queue.Add(context.Tracks.FirstOrDefault(t => t.Id == track.TrackId));
 
-                            if (trackForQueue == null)
-                                trackForQueue = context.Tracks.FirstOrDefault(t => t.Id == track.TrackId);
-                        }
+                                if (trackForQueue == null)
+                                    trackForQueue = context.Tracks.FirstOrDefault(t => t.Id == track.TrackId);
+                            }
+                    }
                 }
             }
 
@@ -660,7 +766,7 @@ namespace MediaPlayer
             {
                 using (var context = new MediaPlayerContext())
                 {
-                    if (context.TracksInPlaylists.Where(t => t.PlaylistId == popupPlaylistOpened.Id) != null)
+                    if (context.TracksInPlaylists.Any(t => t.PlaylistId == popupPlaylistOpened.Id))
                         foreach (var track in context.TracksInPlaylists.Where(t => t.PlaylistId == popupPlaylistOpened.Id).OrderBy(t => t.TrackPositionInPlaylist).ToList())
                         {
                             int lastPosition = 0;
@@ -680,9 +786,9 @@ namespace MediaPlayer
             {
                 using (var context = new MediaPlayerContext())
                 {
-                    foreach (var selectedPlaylist in AudioLists.playlists)
+                    foreach (var selectedPlaylist in AudioLists.playlists.Where(p => p.IsSelected))
                     {
-                        if (context.TracksInPlaylists.Where(t => t.PlaylistId == selectedPlaylist.Id) != null)
+                        if (context.TracksInPlaylists.Any(t => t.PlaylistId == selectedPlaylist.Id))
                             foreach (var track in context.TracksInPlaylists.Where(t => t.PlaylistId == selectedPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).ToList())
                             {
                                 int lastPosition = 0;
@@ -790,6 +896,18 @@ namespace MediaPlayer
 
         private void brdAddToNewPlaylist_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            if (isOneContextMenu)
+            {
+                playlistForPlaylist = popupPlaylistOpened;
+            }
+            else
+            {
+                if (AudioLists.playlists.Where(p => p.IsSelected).Count() == 1)
+                    playlistForPlaylist = AudioLists.playlists.First();
+                else
+                    playlistsForPlaylist = AudioLists.playlists.Where(p => p.IsSelected).ToList();
+            }
+
             brdAddNewPlaylist.Visibility = Visibility.Visible;
         }
     }

@@ -4,9 +4,14 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:MediaPlayer"
+      xmlns:conv="clr-namespace:MediaPlayer.Classes"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
       Title="AlbumPage" Background="#2B2B2B" Loaded="Page_Loaded">
+
+    <Page.Resources>
+        <conv:SelectionToStyleConverter x:Key="StyleConverter"/>
+    </Page.Resources>
 
     <Grid Loaded="Grid_Loaded">
 
@@ -50,15 +55,363 @@
                     <Grid>
 
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="100" />
+                            <RowDefinition Height="60" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-
+                        
                         <Grid Grid.Row="0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
+
+                            <Grid x:Name="brdControlSelected" Grid.Column="0" Grid.ColumnSpan="2" Panel.ZIndex="1">
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Background="#353535" CornerRadius="6" Margin="10 5">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.5"/>
+                                    </Border.Effect>
+
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <CheckBox x:Name="checkBoxSelection" Style="{DynamicResource CustomCheckboxStyle1}" Margin="15 0" RenderTransformOrigin="0.5,0.5" Checked="checkBoxSelection_Checked" Unchecked="checkBoxSelection_Unchecked">
+                                                <CheckBox.RenderTransform>
+                                                    <ScaleTransform ScaleX="1.3" ScaleY="1.3"/>
+                                                </CheckBox.RenderTransform>
+                                            </CheckBox>
+                                            <TextBlock x:Name="tblNumberOFElements" Text="0 элементов" VerticalAlignment="Center" FontFamily="Martian Mono Regular" Foreground="White" FontSize="14"/>
+                                            <Button x:Name="btnClear" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="30 0 0 0" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnClear_Click" >
+                                                <Border Style="{DynamicResource playerControlStyle}" CornerRadius="6">
+                                                    <TextBlock Text="Очистить" FontFamily="Martian Mono Regular" Foreground="Orange" FontSize="14" Margin="5"/>
+                                                </Border>
+                                            </Button>
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button x:Name="btnPlay" Style="{DynamicResource ButtonStyle1}" Margin="0 10 10 10" Resources="{StaticResource btnTest}" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPlay_Click" >
+                                                <Border Style="{DynamicResource playerControlStyle}" CornerRadius="6">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <Image Source="pack://application:,,,/Images/play.png" Margin="5" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <TextBlock Text="Воспроизвести" FontFamily="Martian Mono Regular" Foreground="White" FontSize="12" Margin="5" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Button>
+
+                                            <Button x:Name="btnPlayNext" Style="{DynamicResource ButtonStyle1}" Margin="10 10" Resources="{StaticResource btnTest}" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPlayNext_Click" >
+                                                <Border Style="{DynamicResource playerControlStyle}" CornerRadius="6">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <Image Source="pack://application:,,,/Images/play.png" Margin="5" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        <TextBlock Text="В очередь воспроизведения" FontFamily="Martian Mono Regular" Foreground="White" FontSize="12" Margin="5" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Button>
+
+                                            <Button x:Name="btnContextMenu" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="0 0 15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnContextMenu_Click" >
+                                                <Border Style="{DynamicResource playerControlStyle}" Width="38" Height="38" CornerRadius="6">
+                                                    <Image Source="pack://application:,,,/Images/more.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
+                                            </Button>
+
+                                            <Popup x:Name="popupContextMenuMore" AllowsTransparency="True" StaysOpen="False">
+                                                <Border CornerRadius="6" Margin="5" RenderTransformOrigin="0.5,0.5">
+
+                                                    <Border.Background>
+                                                        <SolidColorBrush Color="#323232" Opacity="0.9"/>
+                                                    </Border.Background>
+
+                                                    <Border.Effect>
+                                                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.5"/>
+                                                    </Border.Effect>
+
+                                                    <Grid Margin="5">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="*"/>
+                                                        </Grid.RowDefinitions>
+
+                                                        <Border x:Name="btnAddTo" Grid.Row="0" Style="{DynamicResource playerControlStyle}" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="btnAddTo_MouseLeftButtonDown" MouseEnter="btnAddTo_MouseEnter">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/plus.png" Height="25" Width="25" Margin="5" 
+                                                                                HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="Добавить в ..." VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+
+                                                                <Image Source="pack://application:,,,/Images/show_list_right.png" Height="25" Width="25" Margin="20 0 5 0" 
+                                                                                HorizontalAlignment="Right" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Popup Name="subPopupContextMenuAddTo" StaysOpen="True" AllowsTransparency="True">
+                                                            <Border CornerRadius="6" Margin="5" RenderTransformOrigin="0.5,0.5">
+
+                                                                <Border.Background>
+                                                                    <SolidColorBrush Color="#323232" Opacity="0.9"/>
+                                                                </Border.Background>
+
+                                                                <Border.Effect>
+                                                                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.5"/>
+                                                                </Border.Effect>
+
+                                                                <Grid Margin="5">
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="*"/>
+                                                                        <RowDefinition Height="auto"/>
+                                                                        <RowDefinition Height="*"/>
+                                                                        <RowDefinition Height="*"/>
+                                                                    </Grid.RowDefinitions>
+
+                                                                    <Border x:Name="brdAddToQueue" Style="{DynamicResource playerControlStyle}" Grid.Row="0" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdAddToQueue_MouseLeftButtonDown">
+                                                                        <StackPanel Orientation="Horizontal">
+                                                                            <Image Source="pack://application:,,,/Images/list.png" Height="25" Width="25" Margin="5" 
+HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                            <TextBlock Text="Очередь воспроизведения" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                                        </StackPanel>
+                                                                    </Border>
+
+                                                                    <Separator Grid.Row="1"/>
+
+                                                                    <Border x:Name="brdAddToNewPlaylist" Style="{DynamicResource playerControlStyle}" Grid.Row="2" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdAddToNewPlaylist_MouseLeftButtonDown">
+                                                                        <StackPanel Orientation="Horizontal">
+                                                                            <Image Source="pack://application:,,,/Images/plus.png" Height="25" Width="25" Margin="5" 
+                                HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                            <TextBlock Text="Новый плейлист" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                                        </StackPanel>
+                                                                    </Border>
+
+                                                                    <ListBox x:Name="lbPlaylists" Grid.Row="3" Margin="0" MaxHeight="150" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding AudioLists.playlists}">
+
+                                                                        <ListBox.ItemContainerStyle>
+                                                                            <Style TargetType="{x:Type ListBoxItem}">
+                                                                                <Setter Property="Background" Value="Transparent"/>
+                                                                                <Setter Property="Template">
+                                                                                    <Setter.Value>
+                                                                                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                                                            <Border x:Name="brd" Background="{TemplateBinding Background}" 
+BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Margin="0">
+                                                                                                <ContentPresenter Margin="{TemplateBinding Padding}">
+                                                                                                    <ContentPresenter.ContentTemplate>
+                                                                                                        <DataTemplate>
+                                                                                                            <Grid>
+                                                                                                                <Grid.RowDefinitions>
+                                                                                                                    <RowDefinition Height="*"/>
+                                                                                                                </Grid.RowDefinitions>
+
+                                                                                                                <Border x:Name="brdAddToParticularPlaylist" Style="{DynamicResource playerControlStyle}" Grid.Row="0" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdAddToParticularPlaylist_MouseLeftButtonDown">
+                                                                                                                    <StackPanel Orientation="Horizontal">
+                                                                                                                        <Image Source="pack://application:,,,/Images/list.png" Height="25" Width="25" Margin="5" 
+                                                                                                                                HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                                                                                    </StackPanel>
+                                                                                                                </Border>
+
+                                                                                                            </Grid>
+                                                                                                        </DataTemplate>
+                                                                                                    </ContentPresenter.ContentTemplate>
+                                                                                                </ContentPresenter>
+                                                                                            </Border>
+                                                                                            <ControlTemplate.Triggers>
+                                                                                            </ControlTemplate.Triggers>
+                                                                                        </ControlTemplate>
+                                                                                    </Setter.Value>
+                                                                                </Setter>
+                                                                            </Style>
+                                                                        </ListBox.ItemContainerStyle>
+                                                                    </ListBox>
+
+                                                                </Grid>
+                                                            </Border>
+                                                        </Popup>
+
+                                                        <Border x:Name="brdShowAlbum" Style="{DynamicResource playerControlStyle}" Grid.Row="1" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdShowAlbum_MouseLeftButtonDown">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/music-album.png" Height="25" Width="25" Margin="5" 
+                                                                                    HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="Показать альбом" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Border x:Name="brdShowArtist" Style="{DynamicResource playerControlStyle}" Grid.Row="2" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdShowArtist_MouseLeftButtonDown">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/microphone.png" Height="25" Width="25" Margin="5" 
+                                                                                    HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="Показать исполнителя" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </Popup>
+
+                                            <Popup x:Name="popupContextMenuParticularAlbum" AllowsTransparency="True" StaysOpen="False">
+                                                <Border CornerRadius="6" Margin="5" RenderTransformOrigin="0.5,0.5">
+
+                                                    <Border.Background>
+                                                        <SolidColorBrush Color="#323232" Opacity="0.9"/>
+                                                    </Border.Background>
+
+                                                    <Border.Effect>
+                                                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.5"/>
+                                                    </Border.Effect>
+
+                                                    <Grid Margin="5">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="auto"/>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="auto"/>
+                                                            <RowDefinition Height="*"/>
+                                                        </Grid.RowDefinitions>
+
+                                                        <Border Style="{DynamicResource playerControlStyle}" Grid.Row="0" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="btnPlay_Click">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/play.png" Height="25" Width="25" Margin="5" 
+                                            HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="Воспроизвести" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Border Style="{DynamicResource playerControlStyle}" Grid.Row="1" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="btnPlayNext_Click">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/play.png" Height="25" Width="25" Margin="5" 
+    HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="В очередь воспроизведения" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Separator Grid.Row="2"/>
+
+                                                        <Border x:Name="brdParticularAddTo" Style="{DynamicResource playerControlStyle}" Grid.Row="3" CornerRadius="6" Cursor="Hand" MouseEnter="brdParticularAddTo_MouseEnter" MouseLeftButtonDown="brdParticularAddTo_MouseLeftButtonDown">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/plus.png" Height="25" Width="25" Margin="5" 
+                                                                                HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="Добавить в ..." VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+
+                                                                <Image Source="pack://application:,,,/Images/show_list_right.png" Height="25" Width="25" Margin="20 0 5 0" 
+                                                                                HorizontalAlignment="Right" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Popup Name="subPopupContextMenuParticularAlbumAddTo" StaysOpen="True" AllowsTransparency="True">
+                                                            <Border CornerRadius="6" Margin="5" RenderTransformOrigin="0.5,0.5">
+
+                                                                <Border.Background>
+                                                                    <SolidColorBrush Color="#323232" Opacity="0.9"/>
+                                                                </Border.Background>
+
+                                                                <Border.Effect>
+                                                                    <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.5"/>
+                                                                </Border.Effect>
+
+                                                                <Grid Margin="5">
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="*"/>
+                                                                        <RowDefinition Height="auto"/>
+                                                                        <RowDefinition Height="*"/>
+                                                                        <RowDefinition Height="*"/>
+                                                                    </Grid.RowDefinitions>
+
+                                                                    <Border Style="{DynamicResource playerControlStyle}" Grid.Row="0" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdAddToQueue_MouseLeftButtonDown">
+                                                                        <StackPanel Orientation="Horizontal">
+                                                                            <Image Source="pack://application:,,,/Images/list.png" Height="25" Width="25" Margin="5" 
+HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                            <TextBlock Text="Очередь воспроизведения" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                                        </StackPanel>
+                                                                    </Border>
+
+                                                                    <Separator Grid.Row="1"/>
+
+                                                                    <Border Style="{DynamicResource playerControlStyle}" Grid.Row="2" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdAddToNewPlaylist_MouseLeftButtonDown">
+                                                                        <StackPanel Orientation="Horizontal">
+                                                                            <Image Source="pack://application:,,,/Images/plus.png" Height="25" Width="25" Margin="5" 
+                                HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                            <TextBlock Text="Новый плейлист" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                                        </StackPanel>
+                                                                    </Border>
+
+                                                                    <ListBox x:Name="lbPlaylistsParticular" Grid.Row="3" Margin="0" MaxHeight="150" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding AudioLists.playlists}">
+
+                                                                        <ListBox.ItemContainerStyle>
+                                                                            <Style TargetType="{x:Type ListBoxItem}">
+                                                                                <Setter Property="Background" Value="Transparent"/>
+                                                                                <Setter Property="Template">
+                                                                                    <Setter.Value>
+                                                                                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                                                            <Border x:Name="brd" Background="{TemplateBinding Background}" 
+BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Margin="0">
+                                                                                                <ContentPresenter Margin="{TemplateBinding Padding}">
+                                                                                                    <ContentPresenter.ContentTemplate>
+                                                                                                        <DataTemplate>
+                                                                                                            <Grid>
+                                                                                                                <Grid.RowDefinitions>
+                                                                                                                    <RowDefinition Height="*"/>
+                                                                                                                </Grid.RowDefinitions>
+
+                                                                                                                <Border x:Name="brdAddToParticularPlaylist" Style="{DynamicResource playerControlStyle}" Grid.Row="0" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdAddToParticularPlaylist_MouseLeftButtonDown">
+                                                                                                                    <StackPanel Orientation="Horizontal">
+                                                                                                                        <Image Source="pack://application:,,,/Images/list.png" Height="25" Width="25" Margin="5" 
+                                                                                                                                HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                                                                                    </StackPanel>
+                                                                                                                </Border>
+
+                                                                                                            </Grid>
+                                                                                                        </DataTemplate>
+                                                                                                    </ContentPresenter.ContentTemplate>
+                                                                                                </ContentPresenter>
+                                                                                            </Border>
+                                                                                            <ControlTemplate.Triggers>
+                                                                                            </ControlTemplate.Triggers>
+                                                                                        </ControlTemplate>
+                                                                                    </Setter.Value>
+                                                                                </Setter>
+                                                                            </Style>
+                                                                        </ListBox.ItemContainerStyle>
+                                                                    </ListBox>
+
+                                                                </Grid>
+                                                            </Border>
+                                                        </Popup>
+
+                                                        <Border Style="{DynamicResource playerControlStyle}" Grid.Row="4" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdShowAlbum_MouseLeftButtonDown">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/vynil.png" Height="25" Width="25" Margin="5" 
+                            HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="Показать альбом" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Border Style="{DynamicResource playerControlStyle}" Grid.Row="5" CornerRadius="5" Cursor="Hand" MouseLeftButtonDown="brdShowArtist_MouseLeftButtonDown">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/microphone.png" Height="25" Width="25" Margin="5" 
+                                                                    HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="Показать исполнителя" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Separator Grid.Row="6"/>
+
+                                                        <Border x:Name="brdSelect" Style="{DynamicResource playerControlStyle}" Grid.Row="7" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdSelect_MouseLeftButtonDown">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Image Source="pack://application:,,,/Images/selected.png" Height="25" Width="25" Margin="5" 
+                                                                    HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                <TextBlock Text="Выбрать" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Arial" Foreground="White" FontSize="14"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </Popup>
+
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                            </Grid>
 
                             <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
                                 <Border Margin="20 0" Background="Orange" BorderThickness="0" CornerRadius="6">
@@ -124,7 +477,7 @@
                                         <StackPanel Orientation="Vertical" Width="200" Height="250">
                                             <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="10" BorderThickness="0">
                                                 <!--<Image Source="\Images\blank_album_face.png" Width="191" Height="191" />-->
-                                                <Image Source="{Binding AlbumImage}" Width="190" Height="190" MouseLeftButtonDown="Image_MouseLeftButtonDown">
+                                                <Image Source="{Binding AlbumImage}" Width="190" Height="190" MouseLeftButtonDown="Image_MouseLeftButtonDown" MouseRightButtonDown="Image_MouseRightButtonDown">
                                                     <Image.Clip>
                                                         <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 190, 190"/>
                                                     </Image.Clip>
@@ -147,35 +500,11 @@
                                         </StackPanel>
                                         <StackPanel Panel.ZIndex="2" Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Left" Width="200" Height="250" Margin="4 4">
                                             <Border Margin="15 15 0 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" VerticalAlignment="Top" HorizontalAlignment="Left" CornerRadius="10">
-                                                <CheckBox VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                <CheckBox x:Name="checkboxListView" Style="{Binding IsAnySelected, Converter={StaticResource StyleConverter}}" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" HorizontalAlignment="Center" Checked="CheckBox_Checked" Unchecked="CheckBox_Unchecked">
 
                                                     <CheckBox.LayoutTransform>
                                                         <ScaleTransform ScaleX="1.5" ScaleY="1.5" />
                                                     </CheckBox.LayoutTransform>
-
-                                                    <CheckBox.Style>
-
-                                                        <Style TargetType="CheckBox">
-                                                            <Setter Property="Opacity" Value="0" />
-                                                            <Setter Property="IsEnabled" Value="False" />
-                                                            <Setter Property="Background" Value="DarkGray" />
-                                                            <Setter Property="BorderBrush" Value="LightGray" />
-                                                            <Setter Property="BorderThickness" Value="1" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
-                                                                    <Setter Property="Opacity" Value="0.8" />
-                                                                    <Setter Property="IsEnabled" Value="True" />
-                                                                </DataTrigger>
-
-                                                                <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter Property="Background" Value="Gray" />
-                                                                    <Setter Property="BorderBrush" Value="Black" />
-                                                                    <Setter Property="BorderThickness" Value="1" />
-                                                                </Trigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-
-                                                    </CheckBox.Style>
 
                                                 </CheckBox>
                                             </Border>
@@ -200,7 +529,7 @@
                     <Grid>
 
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="100" />
+                            <RowDefinition Height="60" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
@@ -214,7 +543,7 @@
                                 <Border Margin="20 0" Background="Orange" BorderThickness="0" CornerRadius="6">
                                     <Button x:Name="btnRandomOrder1" Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40" Click="btnRandomOrder1_Click">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Image Source="\Images\shuffle.png" Width="16" Height="16" Margin="0 0 5 0"/>
+                                            <Image Source="\Images\shuffle.png" Width="16" Height="16" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality"/>
                                             <TextBlock Text="Воспроизвести в случайном порядке" Margin="5 0 0 0" TextAlignment="Center" Foreground="#222222" FontSize="14" FontFamily="Arial" />
                                         </StackPanel>
                                     </Button>
@@ -237,38 +566,15 @@
 
                         <!--#region TrackTable-->
 
-                        <ListBox x:Name="lvTracks" Grid.Row="1" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding tracks}"
+                        <ListView x:Name="lvTracks" Grid.Row="1" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding tracks}"
                                   AlternationCount="2" SelectionChanged="lvTracks_SelectionChanged">
 
-                            <ListBox.ItemContainerStyle>
-                                <!--<Style TargetType="ListViewItem">
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="ListViewItem">
-                                                <Border Name="border" 
-                                                    BorderBrush="Transparent" 
-                                                    BorderThickness="0" CornerRadius="10"
-                                                    Margin="0 5">
-                                                    <ContentPresenter />
-                                                </Border>
-                                                <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="border" Property="Background" Value="#2b2b2b" />
-                                                    </Trigger>
-                                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
-                                                        <Setter Property="Background" Value="#2b2b2b" />
-                                                    </DataTrigger>
-                                                </ControlTemplate.Triggers>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>-->
-
-                                <Style TargetType="{x:Type ListBoxItem}">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="{x:Type ListViewItem}">
                                     <Setter Property="Background" Value="Transparent"/>
                                     <Setter Property="Template">
                                         <Setter.Value>
-                                            <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                            <ControlTemplate TargetType="{x:Type ListViewItem}">
                                                 <Border x:Name="brd" Background="{TemplateBinding Background}" 
              BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Margin="0 0 20 0">
                                                     <ContentPresenter Margin="{TemplateBinding Padding}">
@@ -282,13 +588,13 @@
                                                                             <Style TargetType="Border">
                                                                                 <Setter Property="Background" Value="#2b2b2b"/>
                                                                                 <Style.Triggers>
-                                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=(ItemsControl.AlternationIndex)}" Value="0">
+                                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=(ItemsControl.AlternationIndex)}" Value="0">
                                                                                         <Setter Property="Background" Value="#383838"/>
                                                                                     </DataTrigger>
                                                                                     <Trigger Property="IsMouseOver" Value="True">
                                                                                         <Setter Property="Background" Value="#424242"/>
                                                                                     </Trigger>
-                                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected}" Value="True">
+                                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
                                                                                         <Setter Property="Background" Value="#606060"/>
                                                                                     </DataTrigger>
                                                                                     <DataTrigger Binding="{Binding IsPlaying}" Value="True">
@@ -311,8 +617,8 @@
                                                                             </Grid.ColumnDefinitions>
 
                                                                             <StackPanel Grid.Column="0" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                                                <CheckBox>
-                                                                                    <CheckBox.Style>
+                                                                                <CheckBox x:Name="checkboxListView" Style="{Binding IsAnySelected, Converter={StaticResource StyleConverter}}" IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center" HorizontalAlignment="Center" Checked="CheckBox_Checked" Unchecked="CheckBox_Unchecked">
+                                                                                    <!--<CheckBox.Style>
 
                                                                                         <Style TargetType="CheckBox">
                                                                                             <Setter Property="Opacity" Value="0" />
@@ -334,13 +640,29 @@
                                                                                             </Style.Triggers>
                                                                                         </Style>
 
-                                                                                    </CheckBox.Style>
+                                                                                    </CheckBox.Style>-->
+
+                                                                                    <CheckBox.LayoutTransform>
+                                                                                        <ScaleTransform ScaleX="1.5" ScaleY="1.5" />
+                                                                                    </CheckBox.LayoutTransform>
+                                                                                    
                                                                                 </CheckBox>
                                                                             </StackPanel>
 
                                                                             <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                                                <Button x:Name="btnPlayTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Click="btnPlayTrack_Click">
-                                                                                    <Image Source="\Images\play.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                                                <Button x:Name="btnPlayTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPlayTrack_Click">
+                                                                                    <Image Source="\Images\play.png" Width="26" Height="26" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                                        <Image.Style>
+                                                                                            <Style TargetType="Image">
+                                                                                                <Setter Property="Opacity" Value="0" />
+                                                                                                <Style.Triggers>
+                                                                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
+                                                                                                        <Setter Property="Opacity" Value="1"/>
+                                                                                                    </DataTrigger>
+                                                                                                </Style.Triggers>
+                                                                                            </Style>
+                                                                                        </Image.Style>
+                                                                                    </Image>
                                                                                 </Button>
                                                                             </StackPanel>
                                                                             <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left">
@@ -386,7 +708,7 @@
                                         </Setter.Value>
                                     </Setter>
                                 </Style>
-                            </ListBox.ItemContainerStyle>
+                            </ListView.ItemContainerStyle>
 
                             <!--<ListBox.ItemTemplate>
 
@@ -456,7 +778,7 @@
                                 
                             </ListBox.ItemTemplate>-->
                             
-                        </ListBox>
+                        </ListView>
 
                         <!--#endregion-->
 
@@ -497,7 +819,7 @@
             </TabItem>
         </TabControl>
 
-        <Button x:Name="btnAddFolder" Panel.ZIndex="1" Style="{DynamicResource ButtonStyleLeft}" Margin="0 10 10 0" Background="Transparent" BorderThickness="0" Width="150" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top" Click="btnAddFolder_Click">
+        <Button x:Name="btnAddFolder" Panel.ZIndex="1" Style="{DynamicResource ButtonStyleLeft}" Margin="0 5 10 0" Background="Transparent" BorderThickness="0" Width="150" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top" Click="btnAddFolder_Click">
             <Border Width="146" Height="36" CornerRadius="6" BorderThickness="0">
                 <StackPanel Orientation="Horizontal">
                     <Image Source="\Images\new-folder.png" Width="24" Margin="10 0 10 0" RenderOptions.BitmapScalingMode="HighQuality"/>

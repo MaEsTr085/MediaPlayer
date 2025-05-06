@@ -550,7 +550,7 @@ namespace MediaPlayer
             CheckButtonState(sender);
         }
 
-        private void CheckButtonState(object sender)
+        public void CheckButtonState(object sender)
         {
             Button btn = sender as Button;
 

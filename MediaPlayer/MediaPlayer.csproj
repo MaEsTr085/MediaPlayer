@@ -30,6 +30,8 @@
     <None Remove="Images\img.png" />
     <None Remove="Images\list.png" />
     <None Remove="Images\maximize.png" />
+    <None Remove="Images\microphone.png" />
+    <None Remove="Images\microphone_black.png" />
     <None Remove="Images\minimize.png" />
     <None Remove="Images\more.png" />
     <None Remove="Images\music-album.png" />
@@ -97,6 +99,8 @@
     <Resource Include="Images\details_black.png" />
     <Resource Include="Images\equalizer.png" />
     <Resource Include="Images\equalizer_black.png" />
+    <Resource Include="Images\microphone.png" />
+    <Resource Include="Images\microphone_black.png" />
     <Resource Include="Images\more.png" />
     <Resource Include="Images\new-folder.png" />
     <Resource Include="Images\next.png" />
