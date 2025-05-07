@@ -1038,5 +1038,10 @@ namespace MediaPlayer
                 }
             }
         }
+
+        private void brdEqualizer_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+
+        }
     }
 }
