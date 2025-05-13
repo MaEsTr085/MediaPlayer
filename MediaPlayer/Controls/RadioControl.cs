@@ -1,5 +1,6 @@
 ﻿using MediaPlayer.Classes;
 using MediaPlayer.Containers;
+using MediaPlayer.UserControls;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -27,9 +28,10 @@ namespace MediaPlayer.Controls
             if (currentRadioStation == null)
             {
                 mediaPlayer.Open(new Uri(radio.RadioStationUrl));
+                mediaPlayer.Volume = ((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
 
-                ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = 1;
-                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 1;
+                ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = 0;
+                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
 
                 AudioLists.radioStations[AudioLists.radioStations.IndexOf(radio)].IsPlaying = true;
 
@@ -63,9 +65,10 @@ namespace MediaPlayer.Controls
                             rs.IsPlaying = false;
 
                     mediaPlayer.Open(new Uri(radio.RadioStationUrl));
+                    mediaPlayer.Volume = ((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
 
-                    ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = 1;
-                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 1;
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = 0;
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
 
                     AudioLists.radioStations[AudioLists.radioStations.IndexOf(radio)].IsPlaying = true;
 

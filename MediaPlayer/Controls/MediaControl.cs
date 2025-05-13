@@ -1,5 +1,7 @@
 ﻿using MediaPlayer.Classes;
 using MediaPlayer.Containers;
+using MediaPlayer.UserControls;
+using NAudio.Wave;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -20,6 +22,8 @@ namespace MediaPlayer.Controls
     public abstract class MediaControl
     {
         public System.Windows.Media.MediaPlayer mediaPlayer;
+        public WaveOutEvent outputDevice;
+        public AudioFileReader audioFile;
 
         protected bool isPlaying;
 
@@ -33,6 +37,8 @@ namespace MediaPlayer.Controls
         public MediaControl()
         {
             mediaPlayer = new System.Windows.Media.MediaPlayer();
+
+            outputDevice = new WaveOutEvent();
 
             timer = new DispatcherTimer();
             timer.Interval = TimeSpan.FromSeconds(1);
@@ -51,27 +57,62 @@ namespace MediaPlayer.Controls
 
         protected void timer_Tick(object sender, EventArgs e)
         {
-            if (mediaPlayer.Source != null)
+            if (Equalizer.IsEqualizerEnabled)
             {
-                if (mediaPlayer.NaturalDuration != Duration.Automatic)
+                if (audioFile != null && audioFile.WaveFormat != null)
                 {
-                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
-                    ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss"));
+                    try
+                    {
+                        var currentTime = audioFile.CurrentTime;
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", currentTime.ToString(@"hh\:mm\:ss"), audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
+                        ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
+                    }
+                    catch (NullReferenceException) { }
                 }
             }
             else
-                MessageBox.Show("Трек не выбран");
+            {
+                if (mediaPlayer.Source != null && mediaPlayer.NaturalDuration != Duration.Automatic)
+                {
+                    Application.Current.Dispatcher.Invoke(() =>
+                    {
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                        ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                    });
+                }
+            }
         }
 
         protected void timerSlider_Tick(object sender, EventArgs e)
         {
-            if (mediaPlayer.Source != null)
+            if (Equalizer.IsEqualizerEnabled)
             {
-                if (isPlaying)
-                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
+                if (audioFile != null)
+                {
+                    if (isPlaying)
+                    {
+                        try
+                        {
+                            var currentTime = audioFile.CurrentTime;
+                            ((MainWindow)Application.Current.MainWindow).playerSlider.Value = currentTime.TotalMilliseconds;
+                        }
+                        catch (NullReferenceException) { }
+                    }
+                }
             }
             else
-                MessageBox.Show("Трек не выбран");
+            {
+                if (mediaPlayer.Source != null)
+                {
+                    if (isPlaying)
+                    {
+                        Application.Current.Dispatcher.Invoke(() =>
+                        {
+                            ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
+                        });
+                    }
+                }
+            }
         }
 
         public async void StartUpdating()
@@ -97,16 +138,34 @@ namespace MediaPlayer.Controls
             {
                 if (Application.Current != null)
                 {
-                    Application.Current.Dispatcher.Invoke(() =>
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
                     {
-                        if (mediaPlayer.Source != null)
+                        if (Equalizer.IsEqualizerEnabled)
                         {
-                            if (isPlaying)
+                            if (audioFile != null)
                             {
-                                Application.Current.Dispatcher.Invoke(() =>
+                                if (isPlaying)
                                 {
-                                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
-                                });
+                                    try
+                                    {
+                                        var currentTime = audioFile.CurrentTime;
+                                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = currentTime.TotalMilliseconds;
+                                    }
+                                    catch (NullReferenceException) { }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (mediaPlayer.Source != null)
+                            {
+                                if (isPlaying)
+                                {
+                                    Application.Current.Dispatcher.Invoke(() =>
+                                    {
+                                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
+                                    });
+                                }
                             }
                         }
                     });
@@ -122,14 +181,30 @@ namespace MediaPlayer.Controls
             {
                 if (Application.Current != null)
                 {
-                    Application.Current.Dispatcher.Invoke(() =>
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
                     {
-                        if (mediaPlayer.Source != null)
+                        if (Equalizer.IsEqualizerEnabled)
                         {
-                            if (mediaPlayer.NaturalDuration != Duration.Automatic)
+                            if (audioFile != null && audioFile.WaveFormat != null)
                             {
-                                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
-                                ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                                try
+                                {
+                                    var currentTime = audioFile.CurrentTime;
+                                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", currentTime.ToString(@"hh\:mm\:ss"), audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
+                                    ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
+                                }
+                                catch (NullReferenceException) { }
+                            }
+                        }
+                        else
+                        {
+                            if (mediaPlayer.Source != null && mediaPlayer.NaturalDuration != Duration.Automatic)
+                            {
+                                Application.Current.Dispatcher.Invoke(() =>
+                                {
+                                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                                    ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+                                });
                             }
                         }
                     });

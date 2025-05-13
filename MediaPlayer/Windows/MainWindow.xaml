@@ -7,7 +7,7 @@
         xmlns:user="clr-namespace:MediaPlayer.UserControls"
         mc:Ignorable="d"
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
-        AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated" Closing="Window_Closing">
+        AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated" Closing="Window_Closing" KeyDown="Window_KeyDown">
     <Window.Resources>
         
     </Window.Resources>
