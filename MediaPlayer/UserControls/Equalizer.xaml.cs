@@ -73,8 +73,12 @@ namespace MediaPlayer.UserControls
         {
             if (MainWindow.playerControl.CurrentPlayingMedia == Controls.PlayerControl.MediaType.Track)
             {
-                MainWindow.playerControl.audioControl.PlayTrack(MainWindow.playerControl.audioControl.CurrentPlayingTrack);
-                isEqualizerEnabled = true;
+                MainWindow.playerControl.audioControl.ToggleEqualizer(true);
+                MainWindow.playerControl.audioControl.UseEqualizer = true;
+            }
+            else if (MainWindow.playerControl.CurrentPlayingMedia == Controls.PlayerControl.MediaType.None)
+            {
+                MainWindow.playerControl.audioControl.UseEqualizer = true;
             }
             else if (MainWindow.playerControl.CurrentPlayingMedia == Controls.PlayerControl.MediaType.Radio)
                 e.Handled = true;
@@ -84,8 +88,12 @@ namespace MediaPlayer.UserControls
         {
             if (MainWindow.playerControl.CurrentPlayingMedia == Controls.PlayerControl.MediaType.Track)
             {
-                MainWindow.playerControl.audioControl.PlayTrack(MainWindow.playerControl.audioControl.CurrentPlayingTrack);
-                isEqualizerEnabled = false;
+                MainWindow.playerControl.audioControl.ToggleEqualizer(false);
+                MainWindow.playerControl.audioControl.UseEqualizer = false;
+            }
+            else if (MainWindow.playerControl.CurrentPlayingMedia == Controls.PlayerControl.MediaType.None)
+            {
+                MainWindow.playerControl.audioControl.UseEqualizer = false;
             }
             else if (MainWindow.playerControl.CurrentPlayingMedia == Controls.PlayerControl.MediaType.Radio)
                 e.Handled = true;

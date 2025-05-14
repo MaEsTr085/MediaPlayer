@@ -9,7 +9,6 @@
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
         AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated" Closing="Window_Closing" KeyDown="Window_KeyDown">
     <Window.Resources>
-        
     </Window.Resources>
 
     <!--<WindowChrome.WindowChrome>
@@ -338,7 +337,7 @@
                                 
                                 <TextBlock x:Name="tbCurrentMediaPosition" Grid.Column="0" Text="00:00:00" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" TextAlignment="Center"/>
 
-                                <Slider x:Name="playerSlider" Grid.Column="1" VerticalAlignment="Center" Maximum="100" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}" MouseDown="playerSlider_MouseDown" MouseUp="playerSlider_MouseUp"
+                                <Slider x:Name="playerSlider" Grid.Column="1" VerticalAlignment="Center" Maximum="1" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}" MouseDown="playerSlider_MouseDown" MouseUp="playerSlider_MouseUp"
                                     Thumb.DragStarted="playerSlider_DragStarted" Thumb.DragCompleted="playerSlider_DragCompleted" ValueChanged="playerSlider_ValueChanged" />
 
                                 <TextBlock x:Name="tbMediaDuration" Grid.Column="2" Text="00:00:00" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" TextAlignment="Center"/>

@@ -13,11 +13,19 @@ using MediaPlayer.Model;
 using System.IO;
 using MediaPlayer.UserControls;
 using NAudio.Wave;
+using System.ComponentModel;
+using TagLib.Mpeg;
+using System.Windows.Threading;
+using Microsoft.EntityFrameworkCore.Metadata;
+using System.DirectoryServices.ActiveDirectory;
 
 namespace MediaPlayer.Controls
 {
-    public class AudioControl : MediaControl, IDisposable
+    public class AudioControl : MediaControl, IDisposable, INotifyPropertyChanged
     {
+        public WaveOutEvent outputDevice;
+        public AudioFileReader audioFile;
+
         private Track? currentPlayingTrack;
 
         private EqualizerControl equalizer;
@@ -58,28 +66,52 @@ namespace MediaPlayer.Controls
             }
         }
 
-        public TimeSpan CurrentTime
-        {
+        private bool useEqualizer = false;
+        private double currentPosition;
+        private double totalDuration;
+        private bool doNextTrack = true;
+        private readonly object audioLock = new object();
+
+        public bool UseEqualizer 
+        { 
             get
             {
-                if (Equalizer.IsEqualizerEnabled)
-                    return audioFile?.CurrentTime ?? TimeSpan.Zero;
-                else
-                    return mediaPlayer?.Position ?? TimeSpan.Zero;
+                return useEqualizer;
+            }
+            set
+            {
+                useEqualizer = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UseEqualizer)));
             }
         }
 
-        public TimeSpan TotalTime
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public double CurrentPosition
         {
-            get
+            get => currentPosition;
+            set
             {
-                if (Equalizer.IsEqualizerEnabled)
-                    return audioFile?.TotalTime ?? TimeSpan.Zero;
-                else
-                    return mediaPlayer?.NaturalDuration.TimeSpan ?? TimeSpan.Zero;
+                if (Math.Abs(currentPosition - value) > 0.1)
+                {
+                    currentPosition = value;
+                    UpdateSourcePosition();
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentPosition)));
+                }
             }
         }
 
+        public double TotalDuration
+        {
+            get => totalDuration;
+            private set
+            {
+                totalDuration = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TotalDuration)));
+            }
+        }
+
+        private readonly DispatcherTimer positionUpdateTimer = new DispatcherTimer();
 
         private RepeatType currentRepeatStatus;
 
@@ -94,11 +126,18 @@ namespace MediaPlayer.Controls
 
         public AudioControl() : base()
         {
+            outputDevice = new WaveOutEvent
+            {
+                DesiredLatency = 250,
+                NumberOfBuffers = 4
+            };
+
             currentPlayingTrack = null;
-            mediaPlayer.MediaEnded += MediaPlayer_MediaEnded;
             currentRepeatStatus = RepeatType.RepeatOff;
 
-            outputDevice.PlaybackStopped += OnPlaybackStopped;
+            mediaPlayer.MediaEnded += MediaPlayer_MediaEnded;
+
+            mediaPlayer.MediaOpened += (s, e) => UpdateTotalDuration();
 
             //frequencies = new float[] { 60, 170, 310, 600, 1000, 3000, 6000, 12000, 16000 };
 
@@ -114,6 +153,118 @@ namespace MediaPlayer.Controls
                 new EqualizerBand { Frequency = 12000f, Bandwidth = 1.0f, GainDB = 0 },
                 new EqualizerBand { Frequency = 16000f, Bandwidth = 1.0f, GainDB = 0 }
             };
+
+            positionUpdateTimer.Interval = TimeSpan.FromSeconds(1);
+            positionUpdateTimer.Tick += (s, e) => UpdateFromSource();
+            positionUpdateTimer.Start();
+        }
+
+        private void UpdateSourcePosition()
+        {
+            var time = TimeSpan.FromSeconds(CurrentPosition);
+
+            if (useEqualizer && audioFile != null)
+            {
+                audioFile.CurrentTime = time;
+            }
+            else if (mediaPlayer != null)
+            {
+                mediaPlayer.Position = time;
+            }
+        }
+
+        private void UpdateTotalDuration()
+        {
+            TotalDuration = useEqualizer
+                ? (audioFile?.TotalTime.TotalSeconds ?? 0)
+                : (mediaPlayer.NaturalDuration.HasTimeSpan
+                    ? mediaPlayer.NaturalDuration.TimeSpan.TotalSeconds
+                    : 0);
+
+            Application.Current.Dispatcher.Invoke(new Action(() =>
+            {
+                ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", TimeSpan.FromSeconds(TotalDuration).ToString(@"hh\:mm\:ss"));
+                ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = TotalDuration;
+            }));
+        }
+
+        public void UpdateFromSource()
+        {
+            //CurrentPosition = useEqualizer
+            //    ? (audioFile?.CurrentTime.TotalSeconds ?? 0)
+            //    : (mediaPlayer?.Position.TotalSeconds ?? 0);
+
+            //Application.Current.Dispatcher.Invoke(new Action(() =>
+            //{
+            //    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", TimeSpan.FromSeconds(CurrentPosition).ToString(@"hh\:mm\:ss"), TimeSpan.FromSeconds(TotalDuration).ToString(@"hh\:mm\:ss"));
+            //    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = CurrentPosition;
+            //}));
+
+            try
+            {
+                //if (outputDevice?.PlaybackState != PlaybackState.Playing) return;
+
+                var newPos = useEqualizer
+                    ? audioFile?.CurrentTime.TotalSeconds ?? 0
+                    : mediaPlayer?.Position.TotalSeconds ?? 0;
+
+                if (Math.Abs(currentPosition - newPos) > 0.1)
+                {
+                    Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        currentPosition = newPos;
+                        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentPosition)));
+
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", TimeSpan.FromSeconds(CurrentPosition).ToString(@"hh\:mm\:ss"), TimeSpan.FromSeconds(TotalDuration).ToString(@"hh\:mm\:ss"));
+                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = CurrentPosition;
+                    });
+                }
+            }
+            catch { /* Игнорируем ошибки */ }
+        }
+
+        public void ToggleEqualizer(bool useEqualizer)
+        {
+            if (useEqualizer == this.useEqualizer) return;
+
+            if (useEqualizer && mediaPlayer != null)
+            {
+                outputDevice.PlaybackStopped += OnPlaybackStopped;
+                audioFile = new AudioFileReader(mediaPlayer.Source.ToString());
+                audioFile.CurrentTime = mediaPlayer.Position;
+                audioFile.Volume = (float)mediaPlayer.Volume;
+                equalizer = new EqualizerControl(audioFile, bands);
+
+                mediaPlayer.Stop();
+
+                outputDevice.Init(equalizer);
+                outputDevice.Play();
+            }
+            else if (!useEqualizer && audioFile != null)
+            {
+                doNextTrack = false;
+                mediaPlayer.Open(new Uri(audioFile.FileName));
+                mediaPlayer.Position = audioFile.CurrentTime;
+                mediaPlayer.Volume = audioFile.Volume;
+
+                outputDevice.PlaybackStopped -= OnPlaybackStopped;
+                outputDevice.Stop();
+                outputDevice.Dispose();
+
+                outputDevice = new WaveOutEvent
+                {
+                    DesiredLatency = 250,
+                    NumberOfBuffers = 4
+                };
+
+                doNextTrack = true;
+
+                mediaPlayer.Play();
+            }
+
+            this.useEqualizer = useEqualizer;
+
+            UpdateTotalDuration();
         }
 
         private void MediaPlayer_MediaEnded(object sender, EventArgs e)
@@ -123,7 +274,10 @@ namespace MediaPlayer.Controls
 
         private void OnPlaybackStopped(object sender, StoppedEventArgs e)
         {
-            PlayNext();
+            if (doNextTrack && e.Exception == null)
+            {
+                PlayNext();
+            }
         }
 
         private void PlayNext()
@@ -142,7 +296,7 @@ namespace MediaPlayer.Controls
 
         public void PlayTrack(Track track)
         {
-            if (Equalizer.IsEqualizerEnabled)
+            if (useEqualizer)
             {
                 PlayTrackWithEqualizer(track);
             }
@@ -158,23 +312,38 @@ namespace MediaPlayer.Controls
 
             if (currentPlayingTrack == null)
             {
+                outputDevice.PlaybackStopped += OnPlaybackStopped;
+
                 this.audioFile = new AudioFileReader(track.TrackPath);
                 this.audioFile.Volume = (float)((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
                 equalizer = new EqualizerControl(this.audioFile, this.bands);
                 outputDevice.Init(equalizer);
 
-                ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = TotalTime.TotalMilliseconds;
+                UpdateTotalDuration();
+                ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = TotalDuration;
 
                 UpdateUI(track);
 
                 isPlaying = !isPlaying;
+
+                this.useEqualizer = true;
             }
             else
             {
                 if (currentPlayingTrack != track)
                 {
-                    StopUpdating();
+                    //StopUpdating();
                     outputDevice?.Stop();
+                    outputDevice?.Dispose();
+
+                    outputDevice = new WaveOutEvent
+                    {
+                        DesiredLatency = 250,
+                        NumberOfBuffers = 4
+                    };
+
+                    var oldFile = audioFile;
+                    Task.Run(() => oldFile?.Dispose());
 
                     try
                     {
@@ -182,13 +351,16 @@ namespace MediaPlayer.Controls
                     }
                     catch { }
 
+                    outputDevice.PlaybackStopped += OnPlaybackStopped;
+
                     this.audioFile = new AudioFileReader(track.TrackPath);
                     this.audioFile.Volume = (float)((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
                     equalizer = new EqualizerControl(this.audioFile, this.bands);
                     outputDevice.Init(equalizer);
 
+                    UpdateTotalDuration();
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
-                    ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = TotalTime.TotalMilliseconds;
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = TotalDuration;
                     audioFile.Dispose();
 
                     UpdateUI(track);
@@ -208,6 +380,7 @@ namespace MediaPlayer.Controls
                 mediaPlayer.Open(new Uri(track.TrackPath));
                 mediaPlayer.Volume = ((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
 
+                UpdateTotalDuration();
                 var audioFile = TagLib.File.Create(track.TrackPath);
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                 audioFile.Dispose();
@@ -220,7 +393,7 @@ namespace MediaPlayer.Controls
             {
                 if (currentPlayingTrack != track)
                 {
-                    StopUpdating();
+                    //StopUpdating();
                     mediaPlayer.Stop();
 
                     try
@@ -232,6 +405,7 @@ namespace MediaPlayer.Controls
                     mediaPlayer.Open(new Uri(track.TrackPath));
                     mediaPlayer.Volume = ((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
 
+                    UpdateTotalDuration();
                     var audioFile = TagLib.File.Create(track.TrackPath);
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
@@ -250,7 +424,7 @@ namespace MediaPlayer.Controls
             AudioLists.queue[AudioLists.queue.IndexOf(track)].IsPlaying = true;
 
             Play();
-            StartUpdating();
+            //StartUpdating();
             currentPlayingTrack = track;
             ((MainWindow)Application.Current.MainWindow).tbMediaName.Text = currentPlayingTrack.TrackName;
             ((MainWindow)Application.Current.MainWindow).tbMediaName.Visibility = Visibility.Visible;
@@ -269,7 +443,7 @@ namespace MediaPlayer.Controls
 
         public void EnableEqualizer(Track track)
         {
-            StopUpdating();
+            //StopUpdating();
 
             audioFile = new AudioFileReader(track.TrackPath);
             audioFile.CurrentTime = mediaPlayer.Position;
@@ -281,12 +455,12 @@ namespace MediaPlayer.Controls
 
             outputDevice?.Play();
 
-            StartUpdating();
+            //StartUpdating();
         }
 
         public void DisableEqualizer(Track track)
         {
-            StopUpdating();
+            //StopUpdating();
 
             mediaPlayer.Open(new Uri(track.TrackPath));
             mediaPlayer.Volume = ((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
@@ -298,7 +472,7 @@ namespace MediaPlayer.Controls
 
             mediaPlayer?.Play();
 
-            StartUpdating();
+            //StartUpdating();
         }
 
         public void SetBandGain(int band, float gainDb)
@@ -328,47 +502,47 @@ namespace MediaPlayer.Controls
 
         public override void Play()
         {
-            if (Equalizer.IsEqualizerEnabled)
-                outputDevice?.Play();
+            if (useEqualizer && audioFile != null)
+                this.outputDevice?.Play();
             else
                 mediaPlayer?.Play();
         }
 
         public override void Pause()
         {
-            if (Equalizer.IsEqualizerEnabled)
-                outputDevice?.Pause();
+            if (useEqualizer && audioFile != null)
+                this.outputDevice?.Pause();
             else
                 mediaPlayer?.Pause();
 
-            StopUpdating();
+            //StopUpdating();
             isPlaying = !isPlaying;
         }
 
         public override void Continue()
         {
-            if (Equalizer.IsEqualizerEnabled)
-                outputDevice?.Play();
+            if (useEqualizer && audioFile != null)
+                this.outputDevice?.Play();
             else
                 mediaPlayer?.Play();
 
-            StartUpdating();
+            //StartUpdating();
             isPlaying = !isPlaying;
         }
 
         public override void Stop()
         {
-            if (Equalizer.IsEqualizerEnabled)
-                outputDevice?.Stop();
+            if (useEqualizer && audioFile != null)
+                this.outputDevice?.Stop();
             else
                 mediaPlayer?.Stop();
 
-            StopUpdating();
+            //StopUpdating();
         }
 
         public override void Close()
         {
-            if (Equalizer.IsEqualizerEnabled)
+            if (useEqualizer)
             {
                 outputDevice?.Stop();
                 outputDevice?.Dispose();
@@ -379,7 +553,7 @@ namespace MediaPlayer.Controls
                 mediaPlayer?.Close();
             }
 
-            StopUpdating();
+            //StopUpdating();
         }
 
         public void Dispose()

@@ -22,8 +22,6 @@ namespace MediaPlayer.Controls
     public abstract class MediaControl
     {
         public System.Windows.Media.MediaPlayer mediaPlayer;
-        public WaveOutEvent outputDevice;
-        public AudioFileReader audioFile;
 
         protected bool isPlaying;
 
@@ -38,15 +36,13 @@ namespace MediaPlayer.Controls
         {
             mediaPlayer = new System.Windows.Media.MediaPlayer();
 
-            outputDevice = new WaveOutEvent();
-
             timer = new DispatcherTimer();
             timer.Interval = TimeSpan.FromSeconds(1);
-            timer.Tick += timer_Tick;
+            //timer.Tick += timer_Tick;
 
             timerSlider = new DispatcherTimer();
             timerSlider.Interval = TimeSpan.FromMilliseconds(1);
-            timerSlider.Tick += timerSlider_Tick;
+            //timerSlider.Tick += timerSlider_Tick;
         }
 
         public abstract void Play();
@@ -55,164 +51,164 @@ namespace MediaPlayer.Controls
         public abstract void Stop();
         public abstract void Close();
 
-        protected void timer_Tick(object sender, EventArgs e)
-        {
-            if (Equalizer.IsEqualizerEnabled)
-            {
-                if (audioFile != null && audioFile.WaveFormat != null)
-                {
-                    try
-                    {
-                        var currentTime = audioFile.CurrentTime;
-                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", currentTime.ToString(@"hh\:mm\:ss"), audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
-                        ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
-                    }
-                    catch (NullReferenceException) { }
-                }
-            }
-            else
-            {
-                if (mediaPlayer.Source != null && mediaPlayer.NaturalDuration != Duration.Automatic)
-                {
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
-                        ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
-                    });
-                }
-            }
-        }
+        //protected void timer_Tick(object sender, EventArgs e)
+        //{
+        //    if (Equalizer.IsEqualizerEnabled)
+        //    {
+        //        if (audioFile != null && audioFile.WaveFormat != null)
+        //        {
+        //            try
+        //            {
+        //                var currentTime = audioFile.CurrentTime;
+        //                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", currentTime.ToString(@"hh\:mm\:ss"), audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
+        //                ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
+        //            }
+        //            catch (NullReferenceException) { }
+        //        }
+        //    }
+        //    else
+        //    {
+        //        if (mediaPlayer.Source != null && mediaPlayer.NaturalDuration != Duration.Automatic)
+        //        {
+        //            Application.Current.Dispatcher.Invoke(() =>
+        //            {
+        //                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+        //                ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+        //            });
+        //        }
+        //    }
+        //}
 
-        protected void timerSlider_Tick(object sender, EventArgs e)
-        {
-            if (Equalizer.IsEqualizerEnabled)
-            {
-                if (audioFile != null)
-                {
-                    if (isPlaying)
-                    {
-                        try
-                        {
-                            var currentTime = audioFile.CurrentTime;
-                            ((MainWindow)Application.Current.MainWindow).playerSlider.Value = currentTime.TotalMilliseconds;
-                        }
-                        catch (NullReferenceException) { }
-                    }
-                }
-            }
-            else
-            {
-                if (mediaPlayer.Source != null)
-                {
-                    if (isPlaying)
-                    {
-                        Application.Current.Dispatcher.Invoke(() =>
-                        {
-                            ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
-                        });
-                    }
-                }
-            }
-        }
+        //protected void timerSlider_Tick(object sender, EventArgs e)
+        //{
+        //    if (Equalizer.IsEqualizerEnabled)
+        //    {
+        //        if (audioFile != null)
+        //        {
+        //            if (isPlaying)
+        //            {
+        //                try
+        //                {
+        //                    var currentTime = audioFile.CurrentTime;
+        //                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = currentTime.TotalMilliseconds;
+        //                }
+        //                catch (NullReferenceException) { }
+        //            }
+        //        }
+        //    }
+        //    else
+        //    {
+        //        if (mediaPlayer.Source != null)
+        //        {
+        //            if (isPlaying)
+        //            {
+        //                Application.Current.Dispatcher.Invoke(() =>
+        //                {
+        //                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
+        //                });
+        //            }
+        //        }
+        //    }
+        //}
 
-        public async void StartUpdating()
-        {
-            _playbackTokenSource = new CancellationTokenSource();
-            var token = _playbackTokenSource.Token;
+        //public async void StartUpdating()
+        //{
+        //    _playbackTokenSource = new CancellationTokenSource();
+        //    var token = _playbackTokenSource.Token;
 
-            var trackPositionTask = Task.Run(() => UpdateTrackPositionAndDuration(token));
+        //    var trackPositionTask = Task.Run(() => UpdateTrackPositionAndDuration(token));
 
-            var sliderTask = Task.Run(() => UpdateSlider(token));
+        //    var sliderTask = Task.Run(() => UpdateSlider(token));
 
-            await Task.WhenAll(trackPositionTask, sliderTask);
-        }
+        //    await Task.WhenAll(trackPositionTask, sliderTask);
+        //}
 
-        public void StopUpdating()
-        {
-            _playbackTokenSource?.Cancel();
-        }
+        //public void StopUpdating()
+        //{
+        //    _playbackTokenSource?.Cancel();
+        //}
 
-        protected async Task UpdateSlider(CancellationToken token)
-        {
-            while (!token.IsCancellationRequested)
-            {
-                if (Application.Current != null)
-                {
-                    await Application.Current.Dispatcher.InvokeAsync(() =>
-                    {
-                        if (Equalizer.IsEqualizerEnabled)
-                        {
-                            if (audioFile != null)
-                            {
-                                if (isPlaying)
-                                {
-                                    try
-                                    {
-                                        var currentTime = audioFile.CurrentTime;
-                                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = currentTime.TotalMilliseconds;
-                                    }
-                                    catch (NullReferenceException) { }
-                                }
-                            }
-                        }
-                        else
-                        {
-                            if (mediaPlayer.Source != null)
-                            {
-                                if (isPlaying)
-                                {
-                                    Application.Current.Dispatcher.Invoke(() =>
-                                    {
-                                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
-                                    });
-                                }
-                            }
-                        }
-                    });
-                }
+        //protected async Task UpdateSlider(CancellationToken token)
+        //{
+        //    while (!token.IsCancellationRequested)
+        //    {
+        //        if (Application.Current != null)
+        //        {
+        //            await Application.Current.Dispatcher.InvokeAsync(() =>
+        //            {
+        //                if (Equalizer.IsEqualizerEnabled)
+        //                {
+        //                    if (audioFile != null)
+        //                    {
+        //                        if (isPlaying)
+        //                        {
+        //                            try
+        //                            {
+        //                                var currentTime = audioFile.CurrentTime;
+        //                                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = currentTime.TotalMilliseconds;
+        //                            }
+        //                            catch (NullReferenceException) { }
+        //                        }
+        //                    }
+        //                }
+        //                else
+        //                {
+        //                    if (mediaPlayer.Source != null)
+        //                    {
+        //                        if (isPlaying)
+        //                        {
+        //                            Application.Current.Dispatcher.Invoke(() =>
+        //                            {
+        //                                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = mediaPlayer.Position.TotalMilliseconds;
+        //                            });
+        //                        }
+        //                    }
+        //                }
+        //            });
+        //        }
 
-                await Task.Delay(100);
-            }
-        }
+        //        await Task.Delay(100);
+        //    }
+        //}
 
-        protected async Task UpdateTrackPositionAndDuration(CancellationToken token)
-        {
-            while (!token.IsCancellationRequested)
-            {
-                if (Application.Current != null)
-                {
-                    await Application.Current.Dispatcher.InvokeAsync(() =>
-                    {
-                        if (Equalizer.IsEqualizerEnabled)
-                        {
-                            if (audioFile != null && audioFile.WaveFormat != null)
-                            {
-                                try
-                                {
-                                    var currentTime = audioFile.CurrentTime;
-                                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", currentTime.ToString(@"hh\:mm\:ss"), audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
-                                    ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
-                                }
-                                catch (NullReferenceException) { }
-                            }
-                        }
-                        else
-                        {
-                            if (mediaPlayer.Source != null && mediaPlayer.NaturalDuration != Duration.Automatic)
-                            {
-                                Application.Current.Dispatcher.Invoke(() =>
-                                {
-                                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
-                                    ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
-                                });
-                            }
-                        }
-                    });
-                }
+        //protected async Task UpdateTrackPositionAndDuration(CancellationToken token)
+        //{
+        //    while (!token.IsCancellationRequested)
+        //    {
+        //        if (Application.Current != null)
+        //        {
+        //            await Application.Current.Dispatcher.InvokeAsync(() =>
+        //            {
+        //                if (Equalizer.IsEqualizerEnabled)
+        //                {
+        //                    if (audioFile != null && audioFile.WaveFormat != null)
+        //                    {
+        //                        try
+        //                        {
+        //                            var currentTime = audioFile.CurrentTime;
+        //                            ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", currentTime.ToString(@"hh\:mm\:ss"), audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
+        //                            ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", audioFile.TotalTime.ToString(@"hh\:mm\:ss"));
+        //                        }
+        //                        catch (NullReferenceException) { }
+        //                    }
+        //                }
+        //                else
+        //                {
+        //                    if (mediaPlayer.Source != null && mediaPlayer.NaturalDuration != Duration.Automatic)
+        //                    {
+        //                        Application.Current.Dispatcher.Invoke(() =>
+        //                        {
+        //                            ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", mediaPlayer.Position.ToString(@"hh\:mm\:ss"), mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+        //                            ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", mediaPlayer.NaturalDuration.HasTimeSpan ? mediaPlayer.NaturalDuration.TimeSpan.ToString(@"hh\:mm\:ss") : "00:00:00");
+        //                        });
+        //                    }
+        //                }
+        //            });
+        //        }
 
-                await Task.Delay(100);
-            }
-        }
+        //        await Task.Delay(100);
+        //    }
+        //}
 
         //protected virtual void AnimateMarqueeTextTrackName()
         //{

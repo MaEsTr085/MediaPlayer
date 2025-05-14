@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics.Eventing.Reader;
 using System.Linq;
+using System.Numerics;
 using System.Reflection;
 using System.Text;
 using System.Windows;
@@ -180,6 +181,8 @@ namespace MediaPlayer
             currentWindowHeight = this.Height;
 
             mediaPlayer = new System.Windows.Media.MediaPlayer();
+
+            this.DataContext = playerControl.audioControl;
 
             //gridMain.RowDefinitions[1].Height = new GridLength(0, GridUnitType.Pixel);
 
@@ -728,68 +731,72 @@ namespace MediaPlayer
 
         private void playerSlider_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            playerControl.audioControl.StopUpdating();
+            //playerControl.audioControl.StopUpdating();
+
+            playerControl.audioControl.CurrentPosition = playerSlider.Value;
         }
 
         private void playerSlider_MouseUp(object sender, MouseButtonEventArgs e)
         {
-            if (Equalizer.IsEqualizerEnabled)
-            {
-                if (playerSlider.Value != playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
-                {
-                    if (playerSlider.Value > playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
-                        playerControl.audioControl.audioFile.CurrentTime += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds);
-                    else if (playerSlider.Value < playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
-                        playerControl.audioControl.audioFile.CurrentTime -= TimeSpan.FromMilliseconds(playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds - playerSlider.Value);
+            //if (Equalizer.IsEqualizerEnabled)
+            //{
+            //    if (playerSlider.Value != playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
+            //    {
+            //        if (playerSlider.Value > playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
+            //            playerControl.audioControl.audioFile.CurrentTime += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds);
+            //        else if (playerSlider.Value < playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
+            //            playerControl.audioControl.audioFile.CurrentTime -= TimeSpan.FromMilliseconds(playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds - playerSlider.Value);
 
-                    playerControl.audioControl.StartUpdating();
-                }
-            }
-            else
-            {
-                if (playerSlider.Value != playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
-                {
-                    if (playerSlider.Value > playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
-                        playerControl.audioControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds);
-                    else if (playerSlider.Value < playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
-                        playerControl.audioControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
+            //        playerControl.audioControl.StartUpdating();
+            //    }
+            //}
+            //else
+            //{
+            //    if (playerSlider.Value != playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+            //    {
+            //        if (playerSlider.Value > playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+            //            playerControl.audioControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds);
+            //        else if (playerSlider.Value < playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+            //            playerControl.audioControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-                    playerControl.audioControl.StartUpdating();
-                }
-            }
+            //        playerControl.audioControl.StartUpdating();
+            //    }
+            //}
         }
 
         private void playerSlider_DragStarted(object sender, System.Windows.Controls.Primitives.DragStartedEventArgs e)
         {
-            playerControl.audioControl.StopUpdating();
+            //playerControl.audioControl.StopUpdating();
         }
 
         private void playerSlider_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
         {
-            if (Equalizer.IsEqualizerEnabled)
-            {
-                if (playerSlider.Value != playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
-                {
-                    if (playerSlider.Value > playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
-                        playerControl.audioControl.audioFile.CurrentTime += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds);
-                    else if (playerSlider.Value < playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
-                        playerControl.audioControl.audioFile.CurrentTime -= TimeSpan.FromMilliseconds(playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds - playerSlider.Value);
+            //if (Equalizer.IsEqualizerEnabled)
+            //{
+            //    if (playerSlider.Value != playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
+            //    {
+            //        if (playerSlider.Value > playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
+            //            playerControl.audioControl.audioFile.CurrentTime += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds);
+            //        else if (playerSlider.Value < playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds)
+            //            playerControl.audioControl.audioFile.CurrentTime -= TimeSpan.FromMilliseconds(playerControl.audioControl.audioFile.CurrentTime.TotalMilliseconds - playerSlider.Value);
 
-                    playerControl.audioControl.StartUpdating();
-                }
-            }
-            else
-            {
-                if (playerSlider.Value != playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
-                {
-                    if (playerSlider.Value > playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
-                        playerControl.audioControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds);
-                    else if (playerSlider.Value < playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
-                        playerControl.audioControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
+            //        playerControl.audioControl.StartUpdating();
+            //    }
+            //}
+            //else
+            //{
+            //    if (playerSlider.Value != playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+            //    {
+            //        if (playerSlider.Value > playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+            //            playerControl.audioControl.mediaPlayer.Position += TimeSpan.FromMilliseconds(playerSlider.Value - playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds);
+            //        else if (playerSlider.Value < playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds)
+            //            playerControl.audioControl.mediaPlayer.Position -= TimeSpan.FromMilliseconds(playerControl.audioControl.mediaPlayer.Position.TotalMilliseconds - playerSlider.Value);
 
-                    playerControl.audioControl.StartUpdating();
-                }
-            }
+            //        playerControl.audioControl.StartUpdating();
+            //    }
+            //}
+
+            playerControl.audioControl.CurrentPosition = playerSlider.Value;
         }
 
         private void playerSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -878,7 +885,7 @@ namespace MediaPlayer
             }
 
             if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
-                if (Equalizer.IsEqualizerEnabled)
+                if (playerControl.audioControl.UseEqualizer)
                     playerControl.audioControl.audioFile.Volume = (float)volumeSlider.Value;
                 else
                     playerControl.audioControl.mediaPlayer.Volume = volumeSlider.Value;
@@ -904,7 +911,7 @@ namespace MediaPlayer
             {
                 if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
                 {
-                    if (Equalizer.IsEqualizerEnabled)
+                    if (playerControl.audioControl.UseEqualizer)
                         playerControl.audioControl.audioFile.Volume = 0;
                     else
                         playerControl.audioControl.mediaPlayer.Volume = 0;
@@ -936,7 +943,7 @@ namespace MediaPlayer
             {
                 if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
                 {
-                    if (Equalizer.IsEqualizerEnabled)
+                    if (playerControl.audioControl.UseEqualizer)
                         playerControl.audioControl.audioFile.Volume = (float)currentVolume;
                     else
                         playerControl.audioControl.mediaPlayer.Volume = currentVolume;
@@ -1039,9 +1046,16 @@ namespace MediaPlayer
             {
                 if (playerControl.audioControl.CurrentPlayingTrack != null)
                 {
-                    AudioLists.queue.Add(playerControl.audioControl.CurrentPlayingTrack);
+                    //if (AudioLists.queue.IndexOf(playerControl.audioControl.CurrentPlayingTrack) != 0)
+                    //{
+                    //    MessagePopup.Show($"Трек уже находится в очереди воспроизведения");
+                    //}
+                    //else
+                    //{
+                        AudioLists.queue.Add(playerControl.audioControl.CurrentPlayingTrack);
 
-                    MessagePopup.Show($"Трек {playerControl.audioControl.CurrentPlayingTrack.TrackName} добавлен в очередь воспроизведения");
+                        MessagePopup.Show($"Трек {playerControl.audioControl.CurrentPlayingTrack.TrackName} добавлен в очередь воспроизведения");
+                    //}
                 }
             }
         }
@@ -1071,17 +1085,24 @@ namespace MediaPlayer
                 {
                     using (var context = new MediaPlayerContext())
                     {
-                        int lastPosition = 0;
+                        if (context.TracksInPlaylists.Any(t => t.PlaylistId == playlist.Id && t.TrackId == playerControl.audioControl.CurrentPlayingTrack.Id))
+                        {
+                            MessagePopup.Show($"Трек уже существует в плейлисте {playlist.Name}");
+                        }
+                        else
+                        {
+                            int lastPosition = 0;
 
-                        if (context.TracksInPlaylists.Any(t => t.PlaylistId == playlist.Id))
-                            lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == playlist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+                            if (context.TracksInPlaylists.Any(t => t.PlaylistId == playlist.Id))
+                                lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == playlist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
 
-                        context.TracksInPlaylists.Add(new TracksInPlaylist(playlist.Id, playerControl.audioControl.CurrentPlayingTrack.Id, lastPosition == 0 ? 1 : lastPosition));
+                            context.TracksInPlaylists.Add(new TracksInPlaylist(playlist.Id, playerControl.audioControl.CurrentPlayingTrack.Id, lastPosition == 0 ? 1 : lastPosition));
 
-                        context.SaveChanges();
+                            context.SaveChanges();
+
+                            MessagePopup.Show($"Трек {playerControl.audioControl.CurrentPlayingTrack.TrackName} добавлен в плейлист {playlist.Name}");
+                        }
                     }
-
-                    MessagePopup.Show($"Трек {playerControl.audioControl.CurrentPlayingTrack.TrackName} добавлен в плейлист {playlist.Name}");
                 }
             }
         }
