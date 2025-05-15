@@ -25,6 +25,8 @@
     <None Remove="Images\equalizer.png" />
     <None Remove="Images\equalizer_black.png" />
     <None Remove="Images\exit.png" />
+    <None Remove="Images\fullscreen.png" />
+    <None Remove="Images\fullscreen_black.png" />
     <None Remove="Images\history.png" />
     <None Remove="Images\home.png" />
     <None Remove="Images\img.png" />
@@ -100,6 +102,8 @@
     <Resource Include="Images\details_black.png" />
     <Resource Include="Images\equalizer.png" />
     <Resource Include="Images\equalizer_black.png" />
+    <Resource Include="Images\fullscreen.png" />
+    <Resource Include="Images\fullscreen_black.png" />
     <Resource Include="Images\microphone.png" />
     <Resource Include="Images\microphone_black.png" />
     <Resource Include="Images\more.png" />

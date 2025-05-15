@@ -18,6 +18,7 @@ using TagLib.Mpeg;
 using System.Windows.Threading;
 using Microsoft.EntityFrameworkCore.Metadata;
 using System.DirectoryServices.ActiveDirectory;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MediaPlayer.Controls
 {
@@ -66,11 +67,29 @@ namespace MediaPlayer.Controls
             }
         }
 
+        public Track? NextTrackWithRepeatingAll
+        {
+            get
+            {
+                if (AudioLists.queue != null && AudioLists.queue.Count != 0)
+                    if (AudioLists.queue.IndexOf(currentPlayingTrack) == AudioLists.queue.Count - 1)
+                    {
+                        return AudioLists.queue[0];
+                    }
+                    else
+                        return null;
+                else
+                    return null;
+            }
+        }
+
         private bool useEqualizer = false;
         private double currentPosition;
         private double totalDuration;
         private bool doNextTrack = true;
         private readonly object audioLock = new object();
+        private volatile bool isDisposing;
+        private bool isFullscreenModeOn = false;
 
         public bool UseEqualizer 
         { 
@@ -82,6 +101,19 @@ namespace MediaPlayer.Controls
             {
                 useEqualizer = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(UseEqualizer)));
+            }
+        }
+
+        public bool IsFullscreenModeOn
+        {
+            get
+            {
+                return isFullscreenModeOn;
+            }
+            set
+            {
+                isFullscreenModeOn = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsFullscreenModeOn)));
             }
         }
 
@@ -183,6 +215,7 @@ namespace MediaPlayer.Controls
 
             Application.Current.Dispatcher.Invoke(new Action(() =>
             {
+                ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Maximum = TotalDuration;
                 ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Text = String.Format("{0}", TimeSpan.FromSeconds(TotalDuration).ToString(@"hh\:mm\:ss"));
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = TotalDuration;
             }));
@@ -203,22 +236,66 @@ namespace MediaPlayer.Controls
             try
             {
                 //if (outputDevice?.PlaybackState != PlaybackState.Playing) return;
+                bool isValid = false;
+                double newPos = 0;
 
-                var newPos = useEqualizer
-                    ? audioFile?.CurrentTime.TotalSeconds ?? 0
-                    : mediaPlayer?.Position.TotalSeconds ?? 0;
-
-                if (Math.Abs(currentPosition - newPos) > 0.1)
+                if (useEqualizer)
                 {
-                    Application.Current.Dispatcher.InvokeAsync(() =>
+                    lock (audioLock)
                     {
-                        currentPosition = newPos;
-                        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentPosition)));
+                        if (audioFile != null && !isDisposing && outputDevice?.PlaybackState == PlaybackState.Playing)
+                        {
+                            newPos = audioFile.CurrentTime.TotalSeconds;
+                            isValid = true;
+                        }
+                    }
+                    //var newPos = audioFile?.CurrentTime.TotalSeconds ?? 0;
 
-                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", TimeSpan.FromSeconds(CurrentPosition).ToString(@"hh\:mm\:ss"), TimeSpan.FromSeconds(TotalDuration).ToString(@"hh\:mm\:ss"));
-                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = CurrentPosition;
-                    });
+                    if (isValid && Math.Abs(currentPosition - newPos) > 0.1)
+                    {
+                        Application.Current.Dispatcher.InvokeAsync(() =>
+                        {
+                            currentPosition = newPos;
+                            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentPosition)));
+
+                            ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = CurrentPosition;
+                            ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", TimeSpan.FromSeconds(CurrentPosition).ToString(@"hh\:mm\:ss"), TimeSpan.FromSeconds(TotalDuration).ToString(@"hh\:mm\:ss"));
+                            ((MainWindow)Application.Current.MainWindow).playerSlider.Value = CurrentPosition;
+                        });
+                    }
                 }
+                else
+                {
+                    lock (audioLock)
+                    {
+                        if (mediaPlayer != null)
+                        {
+                            newPos = mediaPlayer.Position.TotalSeconds;
+                            isValid = true;
+                        }
+                    }
+
+                    if (isValid && Math.Abs(currentPosition - newPos) > 0.1)
+                    {
+                        Application.Current.Dispatcher.InvokeAsync(() =>
+                        {
+                            currentPosition = newPos;
+                            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentPosition)));
+
+                            ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = CurrentPosition;
+                            ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = String.Format("{0}", TimeSpan.FromSeconds(CurrentPosition).ToString(@"hh\:mm\:ss"), TimeSpan.FromSeconds(TotalDuration).ToString(@"hh\:mm\:ss"));
+                            ((MainWindow)Application.Current.MainWindow).playerSlider.Value = CurrentPosition;
+                        });
+                    }
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+                // Файл был удалён, игнорируем
+            }
+            catch (NullReferenceException)
+            {
+                // Объект ещё не готов
             }
             catch { /* Игнорируем ошибки */ }
         }
@@ -238,7 +315,9 @@ namespace MediaPlayer.Controls
                 mediaPlayer.Stop();
 
                 outputDevice.Init(equalizer);
-                outputDevice.Play();
+                
+                if (isPlaying)
+                    outputDevice.Play();
             }
             else if (!useEqualizer && audioFile != null)
             {
@@ -259,7 +338,8 @@ namespace MediaPlayer.Controls
 
                 doNextTrack = true;
 
-                mediaPlayer.Play();
+                if(isPlaying)
+                    mediaPlayer.Play();
             }
 
             this.useEqualizer = useEqualizer;
@@ -274,6 +354,8 @@ namespace MediaPlayer.Controls
 
         private void OnPlaybackStopped(object sender, StoppedEventArgs e)
         {
+            if (isDisposing) return;
+
             if (doNextTrack && e.Exception == null)
             {
                 PlayNext();
@@ -282,7 +364,7 @@ namespace MediaPlayer.Controls
 
         private void PlayNext()
         {
-            if (NextTrack is not null)
+            if (NextTrack is not null || CurrentRepeatStatus != RepeatType.RepeatOff || (CurrentRepeatStatus == RepeatType.RepeatAll && NextTrackWithRepeatingAll != null))
             {
                 BitmapImage img = new BitmapImage();
                 img.BeginInit();
@@ -321,6 +403,7 @@ namespace MediaPlayer.Controls
 
                 UpdateTotalDuration();
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = TotalDuration;
+                ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Maximum = TotalDuration;
 
                 UpdateUI(track);
 
@@ -330,37 +413,58 @@ namespace MediaPlayer.Controls
             }
             else
             {
-                if (currentPlayingTrack != track)
+                if (currentPlayingTrack != track || CurrentRepeatStatus == RepeatType.RepeatOne)
                 {
-                    //StopUpdating();
-                    outputDevice?.Stop();
-                    outputDevice?.Dispose();
-
-                    outputDevice = new WaveOutEvent
-                    {
-                        DesiredLatency = 250,
-                        NumberOfBuffers = 4
-                    };
-
-                    var oldFile = audioFile;
-                    Task.Run(() => oldFile?.Dispose());
-
                     try
                     {
                         AudioLists.queue[AudioLists.queue.IndexOf(currentPlayingTrack)].IsPlaying = false;
                     }
                     catch { }
 
-                    outputDevice.PlaybackStopped += OnPlaybackStopped;
+                    outputDevice?.Pause();
 
-                    this.audioFile = new AudioFileReader(track.TrackPath);
-                    this.audioFile.Volume = (float)((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
-                    equalizer = new EqualizerControl(this.audioFile, this.bands);
-                    outputDevice.Init(equalizer);
+                    lock (audioLock)
+                    {
+                        isDisposing = true;
+                        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(isDisposing)));
+
+                        if (outputDevice != null)
+                        {
+                            outputDevice.PlaybackStopped -= OnPlaybackStopped;
+                            outputDevice.Stop();
+                            outputDevice.Dispose();
+                            outputDevice = null;
+                        }
+
+                        if (audioFile != null)
+                        {
+                            audioFile.Dispose();
+                            audioFile = null;
+                        }
+
+                        outputDevice = new WaveOutEvent
+                        {
+                            DesiredLatency = 250,
+                            NumberOfBuffers = 4
+                        };
+
+                        outputDevice.PlaybackStopped += OnPlaybackStopped;
+
+                        audioFile = new AudioFileReader(track.TrackPath);
+                        audioFile.Volume = (float)((MainWindow)Application.Current.MainWindow).volumeSlider.Value;
+                        equalizer = new EqualizerControl(this.audioFile, this.bands);
+                        outputDevice.Init(equalizer);
+
+                        isDisposing = false;
+                        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(isDisposing)));
+                    }
+                    //StopUpdating();
 
                     UpdateTotalDuration();
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = TotalDuration;
+                    ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                    ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Maximum = TotalDuration;
                     audioFile.Dispose();
 
                     UpdateUI(track);
@@ -383,6 +487,7 @@ namespace MediaPlayer.Controls
                 UpdateTotalDuration();
                 var audioFile = TagLib.File.Create(track.TrackPath);
                 ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
+                ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                 audioFile.Dispose();
 
                 UpdateUI(track);
@@ -391,7 +496,7 @@ namespace MediaPlayer.Controls
             }
             else
             {
-                if (currentPlayingTrack != track)
+                if (currentPlayingTrack != track || CurrentRepeatStatus == RepeatType.RepeatOne)
                 {
                     //StopUpdating();
                     mediaPlayer.Stop();
@@ -409,6 +514,8 @@ namespace MediaPlayer.Controls
                     var audioFile = TagLib.File.Create(track.TrackPath);
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
                     ((MainWindow)Application.Current.MainWindow).playerSlider.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
+                    ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                    ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Maximum = audioFile.Properties.Duration.TotalMilliseconds;
                     audioFile.Dispose();
 
                     UpdateUI(track);
@@ -432,13 +539,24 @@ namespace MediaPlayer.Controls
             ((MainWindow)Application.Current.MainWindow).tbArtistAlbum.Visibility = Visibility.Visible;
             ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Visibility = Visibility.Visible;
 
+            ((MainWindow)Application.Current.MainWindow).tbMediaNameFullscreen.Text = currentPlayingTrack.TrackName;
+            ((MainWindow)Application.Current.MainWindow).tbMediaNameFullscreen.Visibility = Visibility.Visible;
+            ((MainWindow)Application.Current.MainWindow).tbArtistAlbumFullscreen.Text = currentPlayingTrack.Artist + " | " + currentPlayingTrack.Album;
+            ((MainWindow)Application.Current.MainWindow).tbArtistAlbumFullscreen.Visibility = Visibility.Visible;
+
             ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Visibility = Visibility.Visible;
             ((MainWindow)Application.Current.MainWindow).tbMediaDuration.Visibility = Visibility.Visible;
 
             if (AudioLists.albums.FirstOrDefault(a => a.Name == currentPlayingTrack.Album).AlbumImage != null)
+            {
                 ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = AudioLists.albums.FirstOrDefault(a => a.Name == currentPlayingTrack.Album).AlbumImage;
+                ((MainWindow)Application.Current.MainWindow).imgCurrentMediaFullscrenn.Source = AudioLists.albums.FirstOrDefault(a => a.Name == currentPlayingTrack.Album).AlbumImage;
+            }
             else
+            {
                 ((MainWindow)Application.Current.MainWindow).imgCurrentMedia.Source = new BitmapImage(new Uri("pack://application:,,,/Images/blank_cover.png"));
+                ((MainWindow)Application.Current.MainWindow).imgCurrentMediaFullscrenn.Source = new BitmapImage(new Uri("pack://application:,,,/Images/blank_cover.png"));
+            }
         }
 
         public void EnableEqualizer(Track track)
@@ -484,19 +602,119 @@ namespace MediaPlayer.Controls
         {
             if (PreviousTrack != null)
             {
-                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
-                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
-                PlayTrack(PreviousTrack);
+                if (UseEqualizer)
+                {
+                    ToggleEqualizer(false);
+
+                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                    ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                    PlayTrack(PreviousTrack);
+
+                    ToggleEqualizer(true);
+                }
+                else
+                {
+                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                    ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                    PlayTrack(PreviousTrack);
+                }
             }
         }
 
         public void PlayNextTrack()
         {
-            if (NextTrack != null)
+            if (CurrentRepeatStatus == RepeatType.RepeatOne)
             {
-                ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
-                ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
-                PlayTrack(NextTrack);
+                if (UseEqualizer)
+                {
+                    ToggleEqualizer(false);
+
+                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                    ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                    PlayTrack(CurrentPlayingTrack);
+
+                    ToggleEqualizer(true);
+                }
+                else
+                {
+                    ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                    ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                    ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                    PlayTrack(CurrentPlayingTrack);
+                    UpdateTotalDuration();
+                }
+            }
+            else if (CurrentRepeatStatus == RepeatType.RepeatAll)
+            {
+                if (NextTrackWithRepeatingAll != null)
+                {
+                    if (UseEqualizer)
+                    {
+                        ToggleEqualizer(false);
+
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                        ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                        PlayTrack(NextTrackWithRepeatingAll);
+
+                        ToggleEqualizer(true);
+                    }
+                    else
+                    {
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                        ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                        PlayTrack(NextTrackWithRepeatingAll);
+                    }
+                }
+                else
+                {
+                    if (UseEqualizer)
+                    {
+                        ToggleEqualizer(false);
+
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                        ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                        PlayTrack(NextTrack);
+
+                        ToggleEqualizer(true);
+                    }
+                    else
+                    {
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                        ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                        PlayTrack(NextTrack);
+                    }
+                }
+            }
+            else
+            {
+                if (NextTrack != null)
+                {
+                    if (UseEqualizer)
+                    {
+                        ToggleEqualizer(false);
+
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                        ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                        PlayTrack(NextTrack);
+
+                        ToggleEqualizer(true);
+                    }
+                    else
+                    {
+                        ((MainWindow)Application.Current.MainWindow).tbCurrentMediaPosition.Text = "00:00:00";
+                        ((MainWindow)Application.Current.MainWindow).playerSlider.Value = 0;
+                        ((MainWindow)Application.Current.MainWindow).playerSliderFullscreen.Value = 0;
+                        PlayTrack(NextTrack);
+                    }
+                }
             }
         }
 

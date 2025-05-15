@@ -21,6 +21,7 @@
             <DropShadowEffect BlurRadius="5" Direction="-45"
                               RenderingBias="Quality" ShadowDepth="2"/>
         </Border.Effect>-->
+        
         <Grid x:Name="gridMain">
 
             <!--#region MainZone-->
@@ -29,6 +30,172 @@
                 <RowDefinition Height="*"/>
                 <RowDefinition x:Name="gridPlayerRowDef" Height="120"/>
             </Grid.RowDefinitions>
+
+            <!--#region Fullscreen Player-->
+
+            <Border x:Name="brdFullScreenPlayer" Grid.Row="0" Background="#282828" CornerRadius="6" Visibility="Visible" Grid.RowSpan="2" Panel.ZIndex="3">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="40"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="Transparent" BorderThickness="0" Margin="0 0 0 0" MouseDown="Border_MouseDown" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+                        <Grid>
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="162"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+
+                                <Button Style="{DynamicResource ButtonStyleLeft}" Resources="{StaticResource btnTest}" Width="54" Height="34"
+                        Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                        FontSize="25" FontWeight="Bold" Click="btnMinimize_Click">
+                                    <Border Width="50" Height="30" CornerRadius="4" BorderThickness="0">
+                                        <Image Source="\Images\minimize.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Border>
+                                </Button>
+
+                                <Button Style="{DynamicResource ButtonStyleLeft}" Resources="{StaticResource btnTest}" Width="54" Height="34"
+                        Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                        FontSize="25" FontWeight="Bold" Click="btnMaximize_Click">
+                                    <Border Width="50" Height="30" CornerRadius="4" BorderThickness="0">
+                                        <Image Source="\Images\maximize.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Border>
+                                </Button>
+
+                                <Button Style="{DynamicResource ButtonStyleLeft}" Resources="{StaticResource btnTest}" Width="54" Height="34"
+                        Background="Transparent" Foreground="White" BorderBrush="Transparent"
+                        FontSize="25" FontWeight="Bold" Click="btnExit_Click">
+                                    <Border Width="50" Height="30" CornerRadius="4" BorderThickness="0">
+                                        <Image Source="\Images\exit.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Border>
+                                </Button>
+
+                            </StackPanel>
+
+                            <!--<StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Image Source="\Images\vynil_logo.png" Margin="10 5" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <TextBlock Text="Медиаплеер" VerticalAlignment="Center" Foreground="White" FontSize="20"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="180 0">
+                                <Button x:Name="btnBack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="5 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnBack_Click" >
+                                    <Border Style="{DynamicResource playerControlStyle}" Width="28" Height="28" CornerRadius="6">
+                                        <Image Source="pack://application:,,,/Images/back.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Border>
+                                </Button>
+                            </StackPanel>-->
+
+                        </Grid>
+                    </Border>
+
+                    <Button x:Name="btnHideFullScreen" Grid.Row="1" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0 20 20 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnHideFullScreen_Click">
+                        <Border Width="38" Height="38" BorderThickness="0" CornerRadius="50">
+                            <Image Source="pack://application:,,,/Images/show_list.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                    </Button>
+
+                    <StackPanel Orientation="Horizontal" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                        <Grid MaxHeight="460" MaxWidth="340">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="auto"/>
+                                <RowDefinition Height="auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Background="Transparent" Grid.Row="0">
+                                <Grid>
+                                    <Image x:Name="imgCurrentMediaFullscrenn" Source="pack://application:,,,/Images/blank_cover.png" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True" SizeChanged="imgCurrentMediaFullscrenn_SizeChanged">
+                                        <Image.Clip>
+                                            <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 340, 340"/>
+                                        </Image.Clip>
+
+                                        <!--<Image.Effect>
+                                        <DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.7"/>
+                                    </Image.Effect>-->
+                                    </Image>
+
+                                    <Border CornerRadius="10">
+                                        <Border.Background>
+                                            <SolidColorBrush Color="#282828" Opacity="0.5"/>
+                                        </Border.Background>
+
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Opacity" Value="0" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Opacity" Value="1" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                                            <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnRandomOrder_Click" >
+                                                <Border Style="{DynamicResource playerControlStyle}" Width="38" Height="38" CornerRadius="6">
+                                                    <Image Source="pack://application:,,,/Images/random.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
+                                            </Button>
+
+                                            <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="0 0 15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPreviousTrack_Click" >
+                                                <Border Width="38" Height="38" BorderThickness="4" BorderBrush="#404040" CornerRadius="50">
+                                                    <Image Source="\Images\skip_left.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
+                                            </Button>
+
+                                            <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Width="50" Height="50" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPlayPause_Click" >
+                                                <Border Width="48" Height="48" BorderThickness="4" BorderBrush="#404040" CornerRadius="50">
+                                                    <Image Source="{Binding ElementName=imgPlay, Path=Source}" Width="35" Height="35" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
+                                            </Button>
+
+                                            <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0 0 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnNextTrack_Click" >
+                                                <Border Width="38" Height="38" BorderThickness="4" BorderBrush="#404040" CornerRadius="50">
+                                                    <Image Source="\Images\skip_right.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
+                                            </Button>
+
+                                            <Button Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="15 0" Width="40" Height="40" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnRepeat_Click" >
+                                                <Border Style="{DynamicResource playerControlStyle}" Width="38" Height="38" CornerRadius="6">
+                                                    <Image Source="{Binding ElementName=imgRepeatButton, Path=Source}" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                </Border>
+                                            </Button>
+
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.7"/>
+                                </Border.Effect>
+                            </Border>
+
+                            <StackPanel Orientation="Vertical" Grid.Row="1" Margin="0 10" VerticalAlignment="Center">
+                                <TextBlock x:Name="tbMediaNameFullscreen" Text="Track" FontSize="16" Foreground="White" FontFamily="Martian Mono Regular" TextTrimming="CharacterEllipsis" SnapsToDevicePixels="True" Margin="0 0 0 5"/>
+                                <TextBlock x:Name="tbArtistAlbumFullscreen" Text="Album - Artist" FontSize="13" Foreground="LightGray" FontFamily="Martian Mono Light" TextTrimming="CharacterEllipsis" SnapsToDevicePixels="True" Margin="0 5 0 0"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Vertical" Grid.Row="2" Margin="0 10" VerticalAlignment="Center">
+                                <Slider x:Name="playerSliderFullscreen" Grid.Column="1" SnapsToDevicePixels="True" VerticalAlignment="Center" Maximum="1" IsMoveToPointEnabled="True" Style="{DynamicResource FullscreenSliderStyle}" MouseDown="playerSliderFullscreen_MouseDown" MouseUp="playerSlider_MouseUp"
+                                    Thumb.DragStarted="playerSlider_DragStarted" Thumb.DragCompleted="playerSliderFullscreen_DragCompleted" ValueChanged="playerSliderFullscreen_ValueChanged" />
+                            </StackPanel>
+                            
+                        </Grid>
+                        
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
+            <!--#endregion-->
 
             <Grid Grid.Row="0" x:Name="gridLeftZone">
 
@@ -193,17 +360,17 @@
 
                     <!--#region MainTable-->
 
-                    <Grid Grid.Row="0">
+                    <!--<Grid Grid.Row="0">
 
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
                             <Button Visibility="Hidden" x:Name="btnControlPlayer" Content="Скрыть/Показать" Width="100" Height="30" Click="btnControlPlayer_Click"/>
                         </StackPanel>
 
-                    </Grid>
+                    </Grid>-->
 
                     <Frame Grid.Row="1" x:Name="mainFrame" NavigationUIVisibility="Hidden" Navigated="mainFrame_Navigated"/>
 
-                    <user:MessagePopup x:Name="MessagePopup" Grid.Row="1" Panel.ZIndex="2" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0 60 0 0"/>
+                    <user:MessagePopup x:Name="MessagePopup" Grid.Row="1" Panel.ZIndex="4" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0 60 0 0"/>
 
                     <user:Equalizer x:Name="Equalizer" Grid.Row="1" Panel.ZIndex="2" Visibility="Visible" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0 0 20 20"/>
 
@@ -314,11 +481,36 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Image x:Name="imgCurrentMedia" Grid.Column="0" Source="pack://application:,,,/Images/blank_cover.png" Margin="10" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image x:Name="imgCurrentMedia" Grid.Column="0" Source="pack://application:,,,/Images/blank_cover.png" Margin="10" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="imgCurrentMedia_MouseLeftButtonDown">
                             <Image.Clip>
                                 <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 80, 80"/>
                             </Image.Clip>
                         </Image>
+                        <Border Grid.Column="0" Margin="20" CornerRadius="10" BorderThickness="0">
+                            <Border.Background>
+                                <SolidColorBrush Color="#282828" Opacity="0.7"/>
+                            </Border.Background>
+                            <Image Source="pack://application:,,,/Images/fullscreen.png" Margin="15" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="imgCurrentMedia_MouseLeftButtonDown">
+                                <Image.Clip>
+                                    <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 80, 80"/>
+                                </Image.Clip>
+                            </Image>
+
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Opacity" Value="0"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+                                                <Condition Binding="{Binding Visibility, ElementName=imgCurrentMedia}" Value="Visible"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Opacity" Value="1"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
 
                         <Grid Grid.Column="1">
 
@@ -354,9 +546,9 @@
 
                                 <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
 
-                                    <TextBlock x:Name="tbMediaName" Margin="13 0 0 5" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="MediaName" TextWrapping="NoWrap" FontFamily="Martian Mono SemiBold" FontSize="14" Foreground="White"/>
+                                    <TextBlock x:Name="tbMediaName" Margin="13 0 0 5" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="MediaName" TextWrapping="NoWrap" FontFamily="Martian Mono Regular" FontSize="14" Foreground="White" SnapsToDevicePixels="True"/>
 
-                                    <TextBlock x:Name="tbArtistAlbum" Margin="13 5 0 0" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="ArtistAlbum" TextWrapping="NoWrap" FontFamily="Martian Mono Light" FontSize="10" Foreground="LightGray"/>
+                                    <TextBlock x:Name="tbArtistAlbum" Margin="13 5 0 0" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="ArtistAlbum" TextWrapping="NoWrap" FontFamily="Martian Mono Light" FontSize="10" Foreground="LightGray" SnapsToDevicePixels="True"/>
 
                                 </StackPanel>
 

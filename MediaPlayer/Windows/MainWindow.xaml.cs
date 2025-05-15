@@ -46,7 +46,6 @@ namespace MediaPlayer
         private double currentVolume;
         private bool isVolumeOn = true;
 
-
         #region ChangeWindowSize Block
 
         private enum ResizeDirection
@@ -661,7 +660,7 @@ namespace MediaPlayer
 
         private void btnNextTrack_Click(object sender, RoutedEventArgs e)
         {
-            if (playerControl.CanPlayNextTrack)
+            if (playerControl.CanPlayNextTrack || playerControl.audioControl.CurrentRepeatStatus == AudioControl.RepeatType.RepeatAll)
             {
                 BitmapImage img = new BitmapImage();
                 img.BeginInit();
@@ -736,6 +735,13 @@ namespace MediaPlayer
             playerControl.audioControl.CurrentPosition = playerSlider.Value;
         }
 
+        private void playerSliderFullscreen_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            //playerControl.audioControl.StopUpdating();
+
+            playerControl.audioControl.CurrentPosition = playerSliderFullscreen.Value;
+        }
+
         private void playerSlider_MouseUp(object sender, MouseButtonEventArgs e)
         {
             //if (Equalizer.IsEqualizerEnabled)
@@ -799,9 +805,29 @@ namespace MediaPlayer
             playerControl.audioControl.CurrentPosition = playerSlider.Value;
         }
 
+        private void playerSliderFullscreen_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+        {
+            playerControl.audioControl.CurrentPosition = playerSliderFullscreen.Value;
+        }
+
         private void playerSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (playerSlider.Value == playerSlider.Maximum - 1)
+                if (playerControl.CanPlayNextTrack != null)
+                {
+                    BitmapImage img = new BitmapImage();
+                    img.BeginInit();
+                    img.UriSource = new Uri("\\Images\\play.png", UriKind.RelativeOrAbsolute);
+                    img.EndInit();
+                    imgPlay.Source = img;
+
+                    playerControl.PlayNextTrack();
+                }
+        }
+
+        private void playerSliderFullscreen_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (playerSliderFullscreen.Value == playerSliderFullscreen.Maximum - 1)
                 if (playerControl.CanPlayNextTrack != null)
                 {
                     BitmapImage img = new BitmapImage();
@@ -909,7 +935,7 @@ namespace MediaPlayer
 
             if (isVolumeOn)
             {
-                if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+                if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track || playerControl.CurrentPlayingMedia == PlayerControl.MediaType.None)
                 {
                     if (playerControl.audioControl.UseEqualizer)
                         playerControl.audioControl.audioFile.Volume = 0;
@@ -941,7 +967,7 @@ namespace MediaPlayer
             }
             else
             {
-                if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track)
+                if (playerControl.CurrentPlayingMedia == PlayerControl.MediaType.Track || playerControl.CurrentPlayingMedia == PlayerControl.MediaType.None)
                 {
                     if (playerControl.audioControl.UseEqualizer)
                         playerControl.audioControl.audioFile.Volume = (float)currentVolume;
@@ -1120,6 +1146,26 @@ namespace MediaPlayer
             if (e.Key == Key.Escape && Equalizer.Visibility == Visibility.Visible)
             {
                 Equalizer.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void imgCurrentMedia_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            brdFullScreenPlayer.Visibility = Visibility.Visible;
+            playerControl.audioControl.IsFullscreenModeOn = true;
+        }
+
+        private void btnHideFullScreen_Click(object sender, RoutedEventArgs e)
+        {
+            brdFullScreenPlayer.Visibility = Visibility.Collapsed;
+            playerControl.audioControl.IsFullscreenModeOn = false;
+        }
+
+        private void imgCurrentMediaFullscrenn_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (sender is Image image && image.Clip is RectangleGeometry geometry)
+            {
+                geometry.Rect = new Rect(0, 0, image.ActualWidth, image.ActualHeight);
             }
         }
     }
