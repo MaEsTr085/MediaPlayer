@@ -62,6 +62,7 @@
     <None Remove="Images\setting.png" />
     <None Remove="Images\show_list.png" />
     <None Remove="Images\show_list_right.png" />
+    <None Remove="Images\show_list_up.png" />
     <None Remove="Images\shuffle.png" />
     <None Remove="Images\shuffle_white.png" />
     <None Remove="Images\skip_left.png" />
@@ -146,6 +147,7 @@
     <Resource Include="Images\music.png" />
     <Resource Include="Images\show_list.png" />
     <Resource Include="Images\show_list_right.png" />
+    <Resource Include="Images\show_list_up.png" />
     <Resource Include="Images\shuffle.png" />
     <Resource Include="Images\shuffle_white.png" />
     <Resource Include="Images\skip_left.png" />

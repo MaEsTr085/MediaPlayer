@@ -1244,6 +1244,28 @@
             </Style>
         </ResourceDictionary>
 
+        <ResourceDictionary x:Key="btnParticularAlbumPlaylist">
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="#454545"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="true">
+                        <Setter Property="Background" Value="#383838" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="btnParticularAlbumPlaylistPlayAll">
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="Orange"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="true">
+                        <Setter Property="Background" Value="#d78b00" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+
         <!--#region ButtonLeft-->
         
         <SolidColorBrush x:Key="ButtonLeft.MouseOver.Background" Color="Transparent"/>

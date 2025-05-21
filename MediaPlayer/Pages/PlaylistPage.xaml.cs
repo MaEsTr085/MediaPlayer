@@ -20,6 +20,7 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
@@ -446,6 +447,57 @@ namespace MediaPlayer
             }
         }
 
+        private void ToggleVisibilityBorderSelection(bool isEnabled)
+        {
+            if (isEnabled)
+            {
+                brdControlSelected.Visibility = Visibility.Visible;
+
+                var opacityAnim = new DoubleAnimation
+                {
+                    To = 1,
+                    Duration = TimeSpan.FromMilliseconds(300),
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+
+                var scaleAnim = new DoubleAnimation
+                {
+                    To = 1,
+                    Duration = TimeSpan.FromMilliseconds(300),
+                    EasingFunction = new ElasticEase { EasingMode = EasingMode.EaseOut, Oscillations = 1 }
+                };
+
+                brdSelection.BeginAnimation(OpacityProperty, opacityAnim);
+                brdSelection.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+                brdSelection.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+            }
+            else
+            {
+                var opacityAnim = new DoubleAnimation
+                {
+                    To = 0,
+                    Duration = TimeSpan.FromMilliseconds(300),
+                    EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+                };
+
+                var scaleAnim = new DoubleAnimation
+                {
+                    To = 0.8,
+                    Duration = TimeSpan.FromMilliseconds(300),
+                    EasingFunction = new ElasticEase { EasingMode = EasingMode.EaseOut, Oscillations = 1 }
+                };
+
+                opacityAnim.Completed += (s, e) =>
+                {
+                    brdControlSelected.Visibility = Visibility.Collapsed;
+                };
+
+                brdSelection.BeginAnimation(OpacityProperty, opacityAnim);
+                brdSelection.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+                brdSelection.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+            }
+        }
+
         private void CheckBox_Checked(object sender, RoutedEventArgs e)
         {
             if (AudioLists.playlists.Count(p => p.IsSelected) > 0)
@@ -456,7 +508,7 @@ namespace MediaPlayer
                     playlist.OnPropertyChanged(nameof(playlist.IsAnySelected));
                 }
 
-                brdControlSelected.Visibility = Visibility.Visible;
+                ToggleVisibilityBorderSelection(true);
 
                 if (AudioLists.playlists.Count(p => p.IsSelected) > 1)
                 {
@@ -490,7 +542,12 @@ namespace MediaPlayer
         {
             if (AudioLists.playlists.Count(p => p.IsSelected == true) == 0)
             {
-                brdControlSelected.Visibility = Visibility.Collapsed;
+                ToggleVisibilityBorderSelection(false);
+
+                foreach (var playlist in AudioLists.playlists)
+                {
+                    playlist.OnPropertyChanged(nameof(playlist.IsAnySelected));
+                }
 
                 checkBoxSelection.IsChecked = false;
             }
@@ -548,14 +605,7 @@ namespace MediaPlayer
 
         private void checkBoxSelection_Unchecked(object sender, RoutedEventArgs e)
         {
-            foreach (var playlist in AudioLists.playlists)
-            {
-                playlist.IsSelected = false;
-            }
-
-            brdControlSelected.Visibility = Visibility.Collapsed;
-
-            lvPlaylists.Items.Refresh();
+            HideSelection();
         }
 
         private void btnClear_Click(object sender, RoutedEventArgs e)
@@ -570,7 +620,7 @@ namespace MediaPlayer
                 playlist.IsSelected = false;
             }
 
-            brdControlSelected.Visibility = Visibility.Collapsed;
+            ToggleVisibilityBorderSelection(false);
 
             checkBoxSelection.IsChecked = false;
 
@@ -588,7 +638,7 @@ namespace MediaPlayer
 
         private void btnPlay_Click(object sender, RoutedEventArgs e)
         {
-            brdControlSelected.Visibility = Visibility.Collapsed;
+            ToggleVisibilityBorderSelection(false);
 
             AudioLists.tracksInPlaylist.Clear();
 
@@ -687,7 +737,7 @@ namespace MediaPlayer
             subPopupContextMenuAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
             subPopupContextMenuAddTo.IsOpen = true;
 
-            lbPlaylists.ItemsSource = AudioLists.playlists;
+            lbPlaylists.ItemsSource = AudioLists.playlists.Where(p => !p.IsSelected);
         }
 
         private void btnAddTo_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -697,7 +747,7 @@ namespace MediaPlayer
             subPopupContextMenuAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
             subPopupContextMenuAddTo.IsOpen = true;
 
-            lbPlaylists.ItemsSource = AudioLists.playlists;
+            lbPlaylists.ItemsSource = AudioLists.playlists.Where(p => !p.IsSelected);
         }
 
         private void brdRename_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -790,6 +840,8 @@ namespace MediaPlayer
             var lbitem = (FrameworkElement)e.OriginalSource;
             Playlist destPlaylist = (Playlist)lbitem.DataContext;
 
+            bool hasSameTracks = false;
+
             if (isOneContextMenu)
             {
                 using (var context = new MediaPlayerContext())
@@ -799,10 +851,15 @@ namespace MediaPlayer
                         {
                             int lastPosition = 0;
 
-                            if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
-                                lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+                            if (!context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id && t.TrackId == track.TrackId))
+                            {
+                                if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
+                                    lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
 
-                            context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.TrackId, lastPosition == 0 ? 1 : lastPosition));
+                                context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.TrackId, lastPosition == 0 ? 1 : lastPosition));
+                            }
+                            else
+                                hasSameTracks = true;
                         }
 
                     context.SaveChanges();
@@ -821,10 +878,15 @@ namespace MediaPlayer
                             {
                                 int lastPosition = 0;
 
-                                if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
-                                    lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+                                if (!context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id && t.TrackId == track.TrackId))
+                                {
+                                    if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
+                                        lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
 
-                                context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.TrackId, lastPosition == 0 ? 1 : lastPosition));
+                                    context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.TrackId, lastPosition == 0 ? 1 : lastPosition));
+                                }
+                                else
+                                    hasSameTracks = true;
                             }
                     }
 
@@ -832,7 +894,10 @@ namespace MediaPlayer
                 }
             }
 
-            mainWindow.MessagePopup.Show($"Треки успешно добавлены в {destPlaylist.Name}");
+            if (!hasSameTracks)
+                mainWindow.MessagePopup.Show($"Треки успешно добавлены в {destPlaylist.Name}");
+            else
+                mainWindow.MessagePopup.Show($"Недостающие треки добавлены в {destPlaylist.Name}");
 
             lvPlaylists.Items.Refresh();
         }
@@ -874,7 +939,7 @@ namespace MediaPlayer
             subPopupContextMenuParticularPlaylistAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
             subPopupContextMenuParticularPlaylistAddTo.IsOpen = true;
 
-            lbPlaylistsParticular.ItemsSource = AudioLists.playlists;
+            lbPlaylistsParticular.ItemsSource = isOneContextMenu ? AudioLists.playlists.Where(p => p.Id != popupPlaylistOpened.Id) : AudioLists.playlists.Where(p => !p.IsSelected);
         }
 
         private void brdParticularAddTo_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -884,7 +949,7 @@ namespace MediaPlayer
             subPopupContextMenuParticularPlaylistAddTo.Placement = System.Windows.Controls.Primitives.PlacementMode.Right;
             subPopupContextMenuParticularPlaylistAddTo.IsOpen = true;
 
-            lbPlaylistsParticular.ItemsSource = AudioLists.playlists;
+            lbPlaylistsParticular.ItemsSource = isOneContextMenu ? AudioLists.playlists.Where(p => p.Id != popupPlaylistOpened.Id) : AudioLists.playlists.Where(p => !p.IsSelected);
         }
 
         private void brdAddToQueue_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

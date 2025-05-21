@@ -450,8 +450,10 @@ namespace MediaPlayer
         {
             brdControlSelected.Visibility = Visibility.Collapsed;
 
-            AudioLists.tracksFromAlbum.Clear();
-
+            if (AudioLists.tracksFromAlbum != null)
+                AudioLists.tracksFromAlbum.Clear();
+            else
+                AudioLists.tracksFromAlbum = new ObservableCollection<Track>();
 
             if (currentTab == Tabs.AlbumTab)
             {
@@ -607,6 +609,9 @@ namespace MediaPlayer
             var lbitem = (FrameworkElement)e.OriginalSource;
             Playlist destPlaylist = (Playlist)lbitem.DataContext;
 
+            bool hasSameTracks = false;
+            bool hasSameTrackInPlaylist = false;
+
             if (currentTab == Tabs.AlbumTab)
             {
                 if (isOneContextMenu)
@@ -618,10 +623,15 @@ namespace MediaPlayer
                             {
                                 int lastPosition = 0;
 
-                                if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
-                                    lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+                                if (!context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id && t.TrackId == track.Id))
+                                {
+                                    if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
+                                        lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
 
-                                context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.Id, lastPosition == 0 ? 1 : lastPosition));
+                                    context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.Id, lastPosition == 0 ? 1 : lastPosition));
+                                }
+                                else
+                                    hasSameTracks = true;
                             }
 
                         context.SaveChanges();
@@ -640,10 +650,15 @@ namespace MediaPlayer
                                 {
                                     int lastPosition = 0;
 
-                                    if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
-                                        lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+                                    if (!context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id && t.TrackId == track.Id))
+                                    {
+                                        if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
+                                            lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
 
-                                    context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.Id, lastPosition == 0 ? 1 : lastPosition));
+                                        context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.Id, lastPosition == 0 ? 1 : lastPosition));
+                                    }
+                                    else
+                                        hasSameTracks = true;
                                 }
                         }
 
@@ -659,12 +674,17 @@ namespace MediaPlayer
                     {
                         int lastPosition = 0;
 
-                        if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
-                            lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+                        if (!context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id && t.TrackId == popupTrackOpened.Id))
+                        {
+                            if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
+                                lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
 
-                        context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, popupTrackOpened.Id, lastPosition == 0 ? 1 : lastPosition));
+                            context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, popupTrackOpened.Id, lastPosition == 0 ? 1 : lastPosition));
 
-                        context.SaveChanges();
+                            context.SaveChanges();
+                        }
+                        else
+                            hasSameTrackInPlaylist = true;
                     }
 
                     isOneContextMenu = false;
@@ -677,10 +697,15 @@ namespace MediaPlayer
                         {
                             int lastPosition = 0;
 
-                            if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
-                                lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
+                            if (!context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id && t.TrackId == track.Id))
+                            {
+                                if (context.TracksInPlaylists.Any(t => t.PlaylistId == destPlaylist.Id))
+                                    lastPosition = context.TracksInPlaylists.Where(t => t.PlaylistId == destPlaylist.Id).OrderBy(t => t.TrackPositionInPlaylist).Last().TrackPositionInPlaylist + 1;
 
-                            context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.Id, lastPosition == 0 ? 1 : lastPosition));
+                                context.TracksInPlaylists.Add(new TracksInPlaylist(destPlaylist.Id, track.Id, lastPosition == 0 ? 1 : lastPosition));
+                            }
+                            else
+                                hasSameTracks = true;
                         }
 
                         context.SaveChanges();
@@ -688,7 +713,12 @@ namespace MediaPlayer
                 }
             }
 
-            mainWindow.MessagePopup.Show($"Треки успешно добавлены в {destPlaylist.Name}");
+            if (!hasSameTracks)
+                mainWindow.MessagePopup.Show($"Треки успешно добавлены в {destPlaylist.Name}");
+            else if (!hasSameTrackInPlaylist)
+                mainWindow.MessagePopup.Show($"Данный трек уже находится в {destPlaylist.Name}");
+            else
+                mainWindow.MessagePopup.Show($"Недостающие треки добавлены в {destPlaylist.Name}");
         }
 
         private void brdAddToQueue_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
