@@ -1,0 +1,20 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--#region Preview-->
+    <!--
+    #007B63
+    #005E4C
+    #00997B
+    -->
+    <!--#endregion-->
+    
+    <Color x:Key="MainWindowBackgroundColor">#007B63</Color>
+    <Color x:Key="LeftZoneBackgroundColor">#005E4C</Color>
+    <Color x:Key="PlayerZoneBackgroundColor">#00997B</Color>
+
+    <SolidColorBrush x:Key="MainWindowBackgroundBrush" Color="{StaticResource MainWindowBackgroundColor}"/>
+    <SolidColorBrush x:Key="LeftZoneBackgroundBrush" Color="{StaticResource LeftZoneBackgroundColor}"/>
+    <SolidColorBrush x:Key="PlayerZoneBackgroundBrush" Color="{StaticResource PlayerZoneBackgroundColor}"/>
+
+</ResourceDictionary>

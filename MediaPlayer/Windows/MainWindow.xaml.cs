@@ -1,4 +1,12 @@
-﻿using System.ComponentModel;
+﻿using MediaPlayer.Classes;
+using MediaPlayer.Containers;
+using MediaPlayer.Controls;
+using MediaPlayer.Model;
+using MediaPlayer.Pages;
+using MediaPlayer.UserControls;
+using Microsoft.Win32;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Numerics;
@@ -16,13 +24,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using MediaPlayer.Classes;
-using MediaPlayer.Containers;
-using MediaPlayer.Controls;
-using MediaPlayer.Model;
-using MediaPlayer.Pages;
-using MediaPlayer.UserControls;
-using Microsoft.Win32;
 using WpfScreenHelper;
 
 namespace MediaPlayer
@@ -871,7 +872,34 @@ namespace MediaPlayer
 
         private void btnRandomOrder_Click(object sender, RoutedEventArgs e)
         {
+            if (AudioLists.queue?.Count != 0 && AudioLists.queue != null)
+            {
+                ObservableCollection<Track> randomTracksFromAlbum = new ObservableCollection<Track>(AudioLists.queue);
 
+                AudioLists.queue = new ObservableCollection<Track>(ShuffleTracks(randomTracksFromAlbum));
+
+                MainWindow.playerControl.PlayTrack(AudioLists.queue.First());
+            }
+        }
+
+        private ObservableCollection<Track> ShuffleTracks(ObservableCollection<Track> tracks)
+        {
+            Random random = new Random();
+
+            if (tracks != null)
+            {
+                for (int i = tracks.Count - 1; i >= 1; i--)
+                {
+                    int j = random.Next(i + 1);
+                    var temp = tracks[j];
+                    tracks[j] = tracks[i];
+                    tracks[i] = temp;
+                }
+
+                return tracks;
+            }
+            else
+                return null;
         }
 
         private void volumeSlider_MouseDown(object sender, MouseButtonEventArgs e)

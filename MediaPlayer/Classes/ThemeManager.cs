@@ -25,25 +25,52 @@ namespace MediaPlayer.Classes
 
         public static AppSettings Settings => _settings;
 
-        public static void LoadSettings()
+        public static void LoadSettings(bool Recover = false)
         {
-            try
-            {
-                if (File.Exists(SettingsPath))
-                {
-                    var json = File.ReadAllText(SettingsPath);
-                    _settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
-                }
-                else
-                {
-                    _settings = new AppSettings();
-                    SaveSettings();
-                }
-            }
-            catch
+            if (Recover)
             {
                 _settings = new AppSettings();
+                SaveSettings();
             }
+            else
+            {
+                try
+                {
+                    if (File.Exists(SettingsPath))
+                    {
+                        var json = File.ReadAllText(SettingsPath);
+                        _settings = JsonSerializer.Deserialize<AppSettings>(json) ?? new AppSettings();
+                    }
+                    else
+                    {
+                        _settings = new AppSettings();
+                        SaveSettings();
+                    }
+                }
+                catch
+                {
+                    _settings = new AppSettings();
+                }
+            }
+        }
+
+        public static List<Theme> GetThemes()
+        {
+            List<Theme> themes = new();
+
+            if (_settings.DefaultThemes != null && _settings.DefaultThemes.Count != 0)
+                foreach (var theme in _settings.DefaultThemes)
+                {
+                    themes.Add(new Theme(theme.Key, theme.Value[0], theme.Value[1], theme.Value[2]));
+                }
+
+            if (_settings.CustomThemes != null && _settings.CustomThemes.Count != 0)
+                foreach(var theme in _settings.CustomThemes)
+                {
+                    themes.Add(new Theme(theme.Key, theme.Value[0], theme.Value[1], theme.Value[2]));
+                }
+
+            return themes;
         }
 
         public static void SaveSettings()

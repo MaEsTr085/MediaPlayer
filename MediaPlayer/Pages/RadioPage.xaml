@@ -6,7 +6,7 @@
       xmlns:local="clr-namespace:MediaPlayer.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="RadioPage" Background="#2B2B2B" Loaded="Page_Loaded">
+      Title="RadioPage" Background="{DynamicResource MainWindowBackgroundBrush}" Loaded="Page_Loaded">
 
     <Grid>
 

@@ -9,7 +9,7 @@ namespace MediaPlayer.Classes
     public class AppSettings
     {
         public string Theme { get; set; } = "MainTheme";
-        public Dictionary<string, string[]> DefaultThemes { get; set; } = new() { { "MainTheme", [] } };
+        public Dictionary<string, string[]> DefaultThemes { get; set; } = new() { { "MainTheme", ["#2b2b2b", "#222222", "#383838"] } };
         public Dictionary<string, string[]> CustomThemes { get; set; } = new();
     }
 }

@@ -1,6 +1,14 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!--#region Preview-->
+    <!--
+    #2b2b2b
+    #222222
+    #383838
+    -->
+    <!--#endregion-->
+
     <Color x:Key="MainWindowBackgroundColor">#2b2b2b</Color>
     <Color x:Key="LeftZoneBackgroundColor">#222222</Color>
     <Color x:Key="PlayerZoneBackgroundColor">#383838</Color>

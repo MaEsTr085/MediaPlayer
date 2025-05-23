@@ -18,7 +18,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace MediaPlayer
 {
@@ -26,7 +25,8 @@ namespace MediaPlayer
     {
         MainWindow mainWindow = System.Windows.Application.Current.MainWindow as MainWindow;
 
-        ObservableCollection<MainFolder> folders = new ObservableCollection<MainFolder>();
+        ObservableCollection<MainFolder> folders = new();
+        ObservableCollection<Theme> themes = new();
         bool isListHide = true;
 
         public SettingsPage()
@@ -45,33 +45,22 @@ namespace MediaPlayer
 
             lvLibraryFolders.Visibility = Visibility.Collapsed;
 
-            List<Theme> themes = new List<Theme>();
+            themes = new(ThemeManager.GetThemes());
 
-            themes.Add(new Theme("Main", "#2b2b2b", "#222222", "#383838"));
-            themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
-            themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
-            themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
-            themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
-            themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
+            //themes.Add(new Theme("Main", "#2b2b2b", "#222222", "#383838"));
+            //themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
+            //themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
+            //themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
+            //themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
+            //themes.Add(new Theme("Blue", "#3D3C44", "#28272D", "#484652"));
 
             lvThemes.ItemsSource = themes;
+            lvThemes.SelectedItem = themes.First(t => t.ThemeName == ThemeManager.Settings.Theme);
         }
 
         private void btnUpdate_Click(object sender, RoutedEventArgs e)
         {
-            var themePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Themes");
-
-            if (Directory.Exists(themePath))
-            {
-                foreach(var theme in Directory.GetFiles(themePath, "*.xaml", SearchOption.TopDirectoryOnly))
-                {
-                    ThemeManager.Settings.CustomThemes[theme.Replace(".xaml", "")] = [];
-                }
-                ThemeManager.SaveSettings();
-                ThemeManager.ApplyTheme("DarkBlue");
-            }
-            else
-                return;
+            
         }
 
         private void btnShowList_Click(object sender, RoutedEventArgs e)
@@ -214,12 +203,137 @@ namespace MediaPlayer
 
         private void btnAddTheme_Click(object sender, RoutedEventArgs e)
         {
+            var themePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Themes");
 
+            Microsoft.Win32.OpenFileDialog openFileDialog = new Microsoft.Win32.OpenFileDialog();
+            openFileDialog.Title = "Добавление темы";
+            openFileDialog.Filter = "Тема (*.xaml)|*.xaml";
+            openFileDialog.Multiselect = true;
+
+            if (openFileDialog.ShowDialog() == true)
+            {
+                try
+                {
+                    if (Directory.Exists(themePath))
+                    {
+                        foreach (var file in openFileDialog.FileNames)
+                        {
+                            File.Move(file, Path.Combine(themePath, Path.GetFileName(file)));
+
+                            foreach (var theme in Directory.GetFiles(themePath, "*.xaml", SearchOption.TopDirectoryOnly))
+                            {
+                                string[] lines = File.ReadAllLines(theme);
+                                int counter = 0;
+                                string[] previewColors = new string[3];
+
+                                for (int i = 0; i < lines.Length; i++)
+                                {
+                                    if (counter == 0)
+                                        if (lines[i].Replace(" ", "") == "<!--#regionPreview-->")
+                                        {
+                                            counter = i;
+                                        }
+                                }
+
+                                previewColors[0] = lines[counter + 2].Replace(" ", "");
+                                previewColors[1] = lines[counter + 3].Replace(" ", "");
+                                previewColors[2] = lines[counter + 4].Replace(" ", "");
+
+                                ThemeManager.Settings.CustomThemes[theme.Replace(".xaml", "")] = previewColors;
+                            }
+
+                            ThemeManager.SaveSettings();
+
+                            themes = new(ThemeManager.GetThemes());
+
+                            lvThemes.ItemsSource = themes;
+
+                            lvThemes.Items.Refresh();
+                        }
+                    }
+                }
+                catch { }
+            }
         }
 
         private void btnUpdateThemes_Click(object sender, RoutedEventArgs e)
         {
+            var themePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Themes");
 
+            if (Directory.Exists(themePath))
+            {
+                var currentTheme = ThemeManager.Settings.Theme;
+
+                ThemeManager.LoadSettings(true);
+
+                foreach (var theme in Directory.GetFiles(themePath, "*.xaml", SearchOption.TopDirectoryOnly))
+                {
+                    string[] lines = File.ReadAllLines(theme);
+                    int counter = 0;
+                    string[] previewColors = new string[3];
+
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        if (counter == 0)
+                            if (lines[i].Replace(" ", "") == "<!--#regionPreview-->")
+                            {
+                                counter = i;
+                            }
+                    }
+
+                    previewColors[0] = lines[counter + 2].Replace(" ", "");
+                    previewColors[1] = lines[counter + 3].Replace(" ", "");
+                    previewColors[2] = lines[counter + 4].Replace(" ", "");
+
+                    ThemeManager.Settings.CustomThemes[theme.Replace(".xaml", "")] = previewColors;
+                }
+
+                ThemeManager.SaveSettings();
+
+                if (ThemeManager.Settings.CustomThemes.Any(t => t.Key == currentTheme))
+                {
+                    ThemeManager.ApplyTheme(currentTheme);
+                }
+                else
+                {
+                    ThemeManager.ApplyTheme(ThemeManager.Settings.Theme);
+                }
+
+                    themes = new(ThemeManager.GetThemes());
+
+                lvThemes.ItemsSource = themes;
+
+                lvThemes.Items.Refresh();
+            }
+            else
+            {
+                ThemeManager.LoadSettings(true);
+                ThemeManager.ApplyTheme(ThemeManager.Settings.Theme);
+
+                themes = new(ThemeManager.GetThemes());
+                lvThemes.ItemsSource = themes;
+                lvThemes.Items.Refresh();
+            }
+        }
+
+        private void listViewItemTheme_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            var lbitem = (FrameworkElement)e.OriginalSource;
+            Theme theme = (Theme)lbitem.DataContext;
+
+            if (theme != null)
+            {
+                ThemeManager.ApplyTheme(theme.ThemeName);
+            }
+
+            lvThemes.SelectedItem = theme;
+
+            lvThemes.Items.Refresh();
+        }
+
+        private void lvThemes_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            e.Handled = true;
         }
     }
 }

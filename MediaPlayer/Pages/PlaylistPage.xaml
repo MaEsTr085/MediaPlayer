@@ -7,7 +7,7 @@
       xmlns:conv="clr-namespace:MediaPlayer.Classes"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="PlaylistPage" Background="#2B2B2B" Loaded="Page_Loaded" KeyDown="Page_KeyDown">
+      Title="PlaylistPage" Background="{DynamicResource MainWindowBackgroundBrush}" Loaded="Page_Loaded" KeyDown="Page_KeyDown">
 
     <Page.Resources>
         <conv:SelectionToStyleConverter x:Key="StyleConverter"/>
