@@ -12,6 +12,7 @@ using System.Linq;
 using System.Numerics;
 using System.Reflection;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -392,16 +393,18 @@ namespace MediaPlayer
             }
         }
 
-        private void AnimateToMaximizedState()
+        private async Task AnimateToMaximizedState()
         {
+            //this.RenderTransformOrigin = new Point(0.5, 0.5);
+
             //this.Top = SystemParameters.WorkArea.Top;
             //this.Left = SystemParameters.WorkArea.Left;
 
             WindowInteropHelper windowInteropHelper = new WindowInteropHelper(this);
             Screen currentScreen = Screen.FromHandle(windowInteropHelper.Handle);
 
-            this.Top = currentScreen.WpfWorkingArea.Top;
-            this.Left = currentScreen.WpfWorkingArea.Left;
+            //this.Top = currentScreen.WpfWorkingArea.Top;
+            //this.Left = currentScreen.WpfWorkingArea.Left;
 
             // Сохраняем текущие размеры окна
             double startWidth = this.Width;
@@ -415,29 +418,84 @@ namespace MediaPlayer
             double maxWidth = currentScreen.WpfWorkingArea.Width;
             double maxHeight = currentScreen.WpfWorkingArea.Height;
 
+            double deltaTop = currentScreen.WpfWorkingArea.Top;
+            double deltaLeft = currentScreen.WpfWorkingArea.Left;
+
+            double screenWidth = currentScreen.WpfWorkingArea.Width;
+            double screenHeight = currentScreen.WpfWorkingArea.Height;
+
+            double targetLeft = (screenWidth - this.ActualWidth) / 2;
+            double targetTop = (screenHeight - this.ActualHeight) / 2;
+
+            targetLeft -= deltaLeft;
+            targetTop -= deltaTop;
+
+            DoubleAnimation xPosAnimation = new DoubleAnimation()
+            {
+                To = targetLeft,
+                Duration = new Duration(TimeSpan.FromMilliseconds(300)),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+
+            DoubleAnimation yPosAnimation = new DoubleAnimation()
+            {
+                To = targetTop,
+                Duration = xPosAnimation.Duration,
+                EasingFunction = xPosAnimation.EasingFunction,
+            };
+
+            this.BeginAnimation(Window.LeftProperty, xPosAnimation);
+            this.BeginAnimation(Window.TopProperty, yPosAnimation);
+
+            await Task.Delay(300);
+
+            double centerX = this.Left + (this.Width / 2);
+            double centerY = this.Top + (this.Height / 2);
+
             // Создаем анимацию для ширины
             DoubleAnimation widthAnimation = new DoubleAnimation()
             {
                 From = startWidth,
                 To = maxWidth,
                 Duration = new Duration(TimeSpan.FromMilliseconds(100)),
-                EasingFunction = new CircleEase { EasingMode = EasingMode.EaseIn }
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
             };
+
+            DoubleAnimation leftAnimation = new DoubleAnimation
+            {
+                From = this.Left,
+                To = centerX - (maxWidth / 2),
+                Duration = widthAnimation.Duration,
+                EasingFunction = widthAnimation.EasingFunction
+            };
+
 
             DoubleAnimation heightAnimation = new DoubleAnimation()
             {
                 From = startHeight,
                 To = maxHeight,
                 Duration = new Duration(TimeSpan.FromMilliseconds(100)),
-                EasingFunction = new CircleEase { EasingMode = EasingMode.EaseIn }
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+            };
+
+            DoubleAnimation upAnimation = new DoubleAnimation
+            {
+                To = deltaTop,
+                Duration = heightAnimation.Duration,
+                EasingFunction = heightAnimation.EasingFunction
             };
 
             // Опционально: Устанавливаем состояние окна в Maximized после анимации
-            widthAnimation.Completed += (s, a) => this.BeginAnimation(Window.HeightProperty, heightAnimation);
+            widthAnimation.Completed += (s, a) =>
+            {
+                this.BeginAnimation(Window.HeightProperty, heightAnimation);
+                this.BeginAnimation(Window.TopProperty, upAnimation);
+            };
 
             heightAnimation.Completed += (s, a) => this.WindowState = WindowState.Normal;
 
             this.BeginAnimation(Window.WidthProperty, widthAnimation);
+            this.BeginAnimation(Window.LeftProperty, leftAnimation);
         }
 
         private void AnimateToNormalState()
@@ -874,9 +932,9 @@ namespace MediaPlayer
         {
             if (AudioLists.queue?.Count != 0 && AudioLists.queue != null)
             {
-                ObservableCollection<Track> randomTracksFromAlbum = new ObservableCollection<Track>(AudioLists.queue);
+                ObservableCollection<Track> randomTracks = new ObservableCollection<Track>(AudioLists.queue);
 
-                AudioLists.queue = new ObservableCollection<Track>(ShuffleTracks(randomTracksFromAlbum));
+                AudioLists.queue = new ObservableCollection<Track>(ShuffleTracks(randomTracks));
 
                 MainWindow.playerControl.PlayTrack(AudioLists.queue.First());
             }
@@ -1181,11 +1239,46 @@ namespace MediaPlayer
         {
             brdFullScreenPlayer.Visibility = Visibility.Visible;
             playerControl.audioControl.IsFullscreenModeOn = true;
+
+            var opacityAnim = new DoubleAnimation
+            {
+                To = 1,
+                Duration = TimeSpan.FromMilliseconds(300),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+
+            var scaleAnim = new DoubleAnimation
+            {
+                To = 1,
+                Duration = TimeSpan.FromMilliseconds(300),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+
+            brdFullScreenPlayer.BeginAnimation(OpacityProperty, opacityAnim);
+            brdFullScreenPlayer.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
         }
 
         private void btnHideFullScreen_Click(object sender, RoutedEventArgs e)
         {
-            brdFullScreenPlayer.Visibility = Visibility.Collapsed;
+            var opacityAnim = new DoubleAnimation
+            {
+                To = 0,
+                Duration = TimeSpan.FromMilliseconds(300),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+
+            var scaleAnim = new DoubleAnimation
+            {
+                To = 0,
+                Duration = TimeSpan.FromMilliseconds(300),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+
+            brdFullScreenPlayer.BeginAnimation(OpacityProperty, opacityAnim);
+            brdFullScreenPlayer.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+
+            opacityAnim.Completed += (s, e) => brdFullScreenPlayer.Visibility = Visibility.Collapsed;
+
             playerControl.audioControl.IsFullscreenModeOn = false;
         }
 

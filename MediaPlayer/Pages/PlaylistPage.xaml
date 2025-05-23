@@ -25,7 +25,7 @@
 
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
 
-                <TextBlock Text="Плейлисты" FontFamily="Arial" Foreground="White" FontSize="25"/>
+                <TextBlock Text="Плейлисты" FontFamily="Rubik" Foreground="White" FontSize="25" SnapsToDevicePixels="True"/>
 
             </StackPanel>
             
@@ -38,14 +38,15 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
-                <Border Margin="20 0" Background="Orange" BorderThickness="0" CornerRadius="6">
-                    <Button x:Name="btnCreatePlaylist" Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="230" Height="40" Click="btnCreatePlaylist_Click">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <Image Source="\Images\plus_black.png" Width="16" Height="16" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                            <TextBlock Text="Создать новый плейлист" Margin="5 0 0 0" TextAlignment="Center" Foreground="#222222" FontSize="14" FontFamily="Arial" />
+
+                <Button x:Name="btnCreatePlaylist" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="20 0" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnParticularAlbumPlaylistPlayAll}" Background="Transparent" BorderThickness="0" Cursor="Hand" SnapsToDevicePixels="True" Click="btnCreatePlaylist_Click">
+                    <Border BorderThickness="0" CornerRadius="6" Padding="7" SnapsToDevicePixels="True">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Image Source="pack://application:,,,/Images/plus_black.png" Width="16" Height="16" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
+                            <TextBlock Text="Создать новый плейлист" TextAlignment="Center" FontSize="16" FontFamily="Rubik" VerticalAlignment="Center" HorizontalAlignment="Center" SnapsToDevicePixels="True"/>
                         </StackPanel>
-                    </Button>
-                </Border>
+                    </Border>
+                </Button>
             </StackPanel>
 
             <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">

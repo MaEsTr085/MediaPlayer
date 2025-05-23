@@ -45,6 +45,15 @@ namespace MediaPlayer
 
         Tabs currentTab;
 
+        enum AlbumSorting
+        {
+            Alphabet,
+            YearOfRelease,
+            Artist
+        }
+
+        AlbumSorting currentSorting;
+
         public AlbumPage()
         {
             InitializeComponent();
@@ -996,6 +1005,185 @@ namespace MediaPlayer
 
                 isOneContextMenu = true;
             }
+        }
+
+        private void btnPlayRandomly_Click(object sender, RoutedEventArgs e)
+        {
+            if (AudioLists.tracks?.Count != 0 && AudioLists.tracks != null)
+            {
+                ObservableCollection<Track> randomTracks = new ObservableCollection<Track>(AudioLists.tracks);
+
+                AudioLists.queue = new ObservableCollection<Track>(ShuffleTracks(randomTracks));
+
+                MainWindow.playerControl.PlayTrack(AudioLists.queue.First());
+            }
+        }
+
+        private ObservableCollection<Track> ShuffleTracks(ObservableCollection<Track> tracks)
+        {
+            Random random = new Random();
+
+            if (tracks != null)
+            {
+                for (int i = tracks.Count - 1; i >= 1; i--)
+                {
+                    int j = random.Next(i + 1);
+                    var temp = tracks[j];
+                    tracks[j] = tracks[i];
+                    tracks[i] = temp;
+                }
+
+                return tracks;
+            }
+            else
+                return null;
+        }
+
+        private void btnShowAlbumSortingList_Click(object sender, RoutedEventArgs e)
+        {
+            BitmapImage img = new BitmapImage();
+
+            Button button = sender as Button;
+            popupAlbumSorting.PlacementTarget = button;
+            popupAlbumSorting.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            popupAlbumSorting.HorizontalOffset = button.ActualWidth / 4;
+            popupAlbumSorting.IsOpen = true;
+
+            //img.BeginInit();
+            //img.UriSource = new Uri("pack://application:,,,/Images/show_list_up.png");
+            //img.EndInit();
+            //imgAlbumSortingList.Source = img;
+        }
+
+        private void Page_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (popupAlbumSorting.IsOpen && e.Key == Key.Escape)
+                popupAlbumSorting.IsOpen = false;
+        }
+
+        private void brdAlphabetSorting_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            BitmapImage img = new BitmapImage();
+
+            popupAlbumSorting.IsOpen = false;
+
+            //img.BeginInit();
+            //img.UriSource = new Uri("pack://application:,,,/Images/show_list.png");
+            //img.EndInit();
+            //imgAlbumSortingList.Source = img;
+
+            tblAlbumSortingList.Text = tblAlphabetSorting.Text;
+            rectAlphabetSorting.Visibility = Visibility.Visible;
+            rectYearOfReleaseSorting.Visibility = Visibility.Hidden;
+            rectArtistSorting.Visibility = Visibility.Hidden;
+
+            //using (var context = new MediaPlayerContext())
+            //{
+            //    AudioLists.albums = new(context.Albums.OrderBy(a => a.Name));
+            //}
+
+            List<Album> temp_albums = new();
+
+            foreach(var album in AudioLists.albums.OrderBy(a => a.Name))
+            {
+                temp_albums.Add(album);
+            }
+
+            AudioLists.albums = new(temp_albums);
+
+            temp_albums.Clear();
+
+            lvAlbumMainTable.ItemsSource = AudioLists.albums;
+
+            lvAlbumMainTable.Items.Refresh();
+
+            currentSorting = AlbumSorting.Alphabet;
+        }
+
+        private void brdYearOfReleaseSorting_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            BitmapImage img = new BitmapImage();
+
+            popupAlbumSorting.IsOpen = false;
+
+            //img.BeginInit();
+            //img.UriSource = new Uri("pack://application:,,,/Images/show_list.png");
+            //img.EndInit();
+            //imgAlbumSortingList.Source = img;
+
+            tblAlbumSortingList.Text = tblYearOfReleaseSorting.Text;
+            rectAlphabetSorting.Visibility = Visibility.Hidden;
+            rectYearOfReleaseSorting.Visibility = Visibility.Visible;
+            rectArtistSorting.Visibility = Visibility.Hidden;
+
+            //using (var context = new MediaPlayerContext())
+            //{
+            //    List<Track> tracks = context.Tracks.OrderBy(t => t.ReleaseYear).ToList();
+            //    AudioLists.albums = new ObservableCollection<Album>();
+            //    foreach (var track in tracks)
+            //    {
+            //        AudioLists.albums.Add(context.Albums.Where(a => a.Name == track.Album).First());
+            //    }
+            //}
+
+            List<Album> temp_albums = new();
+            List<Track> temp_tracks = new();
+
+            foreach (var track in AudioLists.tracks.OrderBy(t => t.ReleaseYear))
+            {
+                if (!temp_tracks.Any(t => t.Album == track.Album))
+                    temp_tracks.Add(track);
+            }
+
+            foreach(var track in temp_tracks)
+            {
+                temp_albums.Add(AudioLists.albums.First(a => a.Name == track.Album));
+            }
+
+            AudioLists.albums = new(temp_albums);
+
+            temp_tracks.Clear();
+            temp_albums.Clear();
+
+            lvAlbumMainTable.ItemsSource = AudioLists.albums;
+
+            lvAlbumMainTable.Items.Refresh();
+
+            currentSorting = AlbumSorting.YearOfRelease;
+        }
+
+        private void brdArtistSorting_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            BitmapImage img = new BitmapImage();
+
+            popupAlbumSorting.IsOpen = false;
+
+            //img.BeginInit();
+            //img.UriSource = new Uri("pack://application:,,,/Images/show_list.png");
+            //img.EndInit();
+            //imgAlbumSortingList.Source = img;
+
+            tblAlbumSortingList.Text = tblArtistSorting.Text;
+            rectAlphabetSorting.Visibility = Visibility.Hidden;
+            rectYearOfReleaseSorting.Visibility = Visibility.Hidden;
+            rectArtistSorting.Visibility = Visibility.Visible;
+
+            List<Album> temp_albums = new();
+
+            foreach (var album in AudioLists.albums.OrderBy(a => a.Artist))
+            {
+                temp_albums.Add(album);
+            }
+
+            AudioLists.albums = new(temp_albums);
+
+            temp_albums.Clear();
+
+            lvAlbumMainTable.ItemsSource = AudioLists.albums;
+
+            lvAlbumMainTable.Items.Refresh();
+
+            currentSorting = AlbumSorting.Artist;
         }
     }
 }

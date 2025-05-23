@@ -9,7 +9,7 @@
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
         AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated" Closing="Window_Closing" KeyDown="Window_KeyDown">
     <Window.Resources>
-        <!--<ResourceDictionary Source="/MediaPlayer;component/Themes/MainTheme.xaml"/>-->
+        <ResourceDictionary Source="/MediaPlayer;component/Themes/MainTheme.xaml"/>
     </Window.Resources>
 
     <!--<WindowChrome.WindowChrome>
@@ -34,7 +34,10 @@
 
             <!--#region Fullscreen Player-->
 
-            <Border x:Name="brdFullScreenPlayer" Grid.Row="0" Background="{DynamicResource MainWindowBackgroundBrush}" CornerRadius="6" Visibility="Collapsed" Grid.RowSpan="2" Panel.ZIndex="3">
+            <Border x:Name="brdFullScreenPlayer" Grid.Row="0" Background="{DynamicResource MainWindowBackgroundBrush}" CornerRadius="6" Visibility="Collapsed" Grid.RowSpan="2" Panel.ZIndex="3" RenderTransformOrigin="0.5,1" Opacity="0">
+                <Border.RenderTransform>
+                    <ScaleTransform ScaleX="1" ScaleY="0"/>
+                </Border.RenderTransform>
 
                 <Grid>
                     <Grid.RowDefinitions>

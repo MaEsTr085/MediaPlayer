@@ -7,7 +7,7 @@
       xmlns:conv="clr-namespace:MediaPlayer.Classes"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="AlbumPage" Background="{DynamicResource MainWindowBackgroundBrush}" Loaded="Page_Loaded">
+      Title="AlbumPage" Background="{DynamicResource MainWindowBackgroundBrush}" Loaded="Page_Loaded" KeyDown="Page_KeyDown">
 
     <Page.Resources>
         <conv:SelectionToStyleConverter x:Key="StyleConverter"/>
@@ -15,7 +15,7 @@
 
     <Grid Loaded="Grid_Loaded">
 
-        <Grid x:Name="brdControlSelected" Panel.ZIndex="1" Height="60" VerticalAlignment="Top" Margin="0 50 0 0">
+        <Grid x:Name="brdControlSelected" Panel.ZIndex="1" Height="60" VerticalAlignment="Top" Margin="0 50 0 0" Visibility="Collapsed"> <!-- 111 -->
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
@@ -414,27 +414,75 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <Border Margin="20 0" Background="Orange" BorderThickness="0" CornerRadius="6">
-                                    <Button x:Name="btnRandomOrder" Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40" Click="btnRandomOrder_Click">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Image Source="\Images\shuffle.png" Width="16" Height="16" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                            <TextBlock Text="Воспроизвести в случайном порядке" Margin="5 0 0 0" TextAlignment="Center" Foreground="#222222" FontSize="14" FontFamily="Arial" />
+                                <Button x:Name="btnPlayRandomly" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="20 0" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnParticularAlbumPlaylistPlayAll}" Background="Transparent" BorderThickness="0" Cursor="Hand" SnapsToDevicePixels="True" Click="btnPlayRandomly_Click">
+                                    <Border BorderThickness="0" CornerRadius="4" Padding="7" SnapsToDevicePixels="True">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <Image Source="pack://application:,,,/Images/shuffle.png" Width="16" Height="16" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
+                                            <TextBlock Text="Воспроизвести в случайном порядке" TextAlignment="Center" FontSize="16" FontFamily="Rubik" VerticalAlignment="Center" HorizontalAlignment="Center" SnapsToDevicePixels="True"/>
                                         </StackPanel>
-                                    </Button>
-                                </Border>
+                                    </Border>
+                                </Button>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Border Margin="0 0 20 0" Background="Transparent" BorderThickness="0" CornerRadius="6">
-                                    <Button Style="{DynamicResource ButtonStyle1}" Cursor="Hand" Background="Transparent" BorderThickness="0" Width="300" Height="40">
+                                <Button x:Name="btnShowAlbumSortingList" Style="{DynamicResource ButtonStyle1}" Background="Transparent" BorderThickness="0" Margin="0 0 20 0" SnapsToDevicePixels="True" Cursor="Hand" Click="btnShowAlbumSortingList_Click">
+                                    <Border Background="Transparent" BorderThickness="0" CornerRadius="6" Padding="7" SnapsToDevicePixels="True">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock Text="Сортировать по:" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Arial" />
-                                            <TextBlock Text="Исполнитель" Margin="5 0" TextAlignment="Center" Foreground="Orange" FontSize="14" FontFamily="Arial" />
-                                            <Image Source="\Images\show_list.png" Width="16" Height="16"/>
+                                            <TextBlock Text="Сортировать по:" TextAlignment="Center" Foreground="White" FontSize="15" FontFamily="Rubik" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="tblAlbumSortingList" Text="Исполнитель" Margin="5 0" TextAlignment="Center" Foreground="Orange" FontSize="15" FontFamily="Rubik" VerticalAlignment="Center" />
+                                            <Image x:Name="imgAlbumSortingList" Source="pack://application:,,,/Images/show_list.png" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
                                         </StackPanel>
-                                    </Button>
-                                </Border>
+                                    </Border>
+                                </Button>
                             </StackPanel>
+
+                            <Popup x:Name="popupAlbumSorting" AllowsTransparency="True" StaysOpen="False" PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}">
+                                <Border CornerRadius="6" Margin="5" RenderTransformOrigin="0.5,0.5">
+
+                                    <Border.Background>
+                                        <SolidColorBrush Color="#323232" Opacity="0.9"/>
+                                    </Border.Background>
+
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Opacity="0.5"/>
+                                    </Border.Effect>
+
+                                    <Grid Margin="5">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border x:Name="brdAlphabetSorting" Padding="5" Margin="0 5" Style="{DynamicResource playerControlStyle}" Grid.Row="0" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdAlphabetSorting_MouseLeftButtonDown">
+                                            <StackPanel Orientation="Horizontal">
+                                                <!--<Image Source="pack://application:,,,/Images/music-album.png" Height="25" Width="25" Margin="5" 
+                                                    HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>-->
+                                                <Rectangle x:Name="rectAlphabetSorting" Visibility="Hidden" Fill="Orange" Width="4" Margin="0 1 5 1" RadiusX="4" RadiusY="4"/>
+                                                <TextBlock x:Name="tblAlphabetSorting" Text="А - Я" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Rubik" Foreground="White" FontSize="15"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border x:Name="brdYearOfReleaseSorting" Padding="5" Margin="0 5" Style="{DynamicResource playerControlStyle}" Grid.Row="1" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdYearOfReleaseSorting_MouseLeftButtonDown">
+                                            <StackPanel Orientation="Horizontal">
+                                                <!--<Image Source="pack://application:,,,/Images/music-album.png" Height="25" Width="25" Margin="5" 
+                                                    HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>-->
+                                                <Rectangle x:Name="rectYearOfReleaseSorting" Visibility="Hidden" Fill="Orange" Width="4" Margin="0 1 5 1" RadiusX="4" RadiusY="4"/>
+                                                <TextBlock x:Name="tblYearOfReleaseSorting" Text="Год выпуска" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Rubik" Foreground="White" FontSize="15"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border x:Name="brdArtistSorting" Padding="5" Margin="0 5" Style="{DynamicResource playerControlStyle}" Grid.Row="2" CornerRadius="6" Cursor="Hand" MouseLeftButtonDown="brdArtistSorting_MouseLeftButtonDown">
+                                            <StackPanel Orientation="Horizontal">
+                                                <!--<Image Source="pack://application:,,,/Images/music-album.png" Height="25" Width="25" Margin="5" 
+                                                    HorizontalAlignment="Left" VerticalAlignment="Center" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>-->
+                                                <Rectangle x:Name="rectArtistSorting" Visibility="Visible" Fill="Orange" Width="4" Margin="0 1 5 1" RadiusX="4" RadiusY="4"/>
+                                                <TextBlock x:Name="tblArtistSorting" Text="Исполнитель" VerticalAlignment="Center" Margin="5 0 5 0" FontFamily="Rubik" Foreground="White" FontSize="15"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Popup>
 
                         </Grid>
 

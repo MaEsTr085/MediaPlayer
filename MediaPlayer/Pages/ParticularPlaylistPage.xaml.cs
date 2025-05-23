@@ -808,7 +808,7 @@ namespace MediaPlayer.Pages
             else
             {
                 FrameClass.particularAlbumFrame = mainWindow.mainFrame;
-                FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(AudioLists.albums.First(a => a.Name == AudioLists.tracks.First(t => t.IsSelected).Album)));
+                FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(AudioLists.albums.First(a => a.Name == AudioLists.tracksInPlaylist.First(t => t.IsSelected).Album)));
             }
         }
 
