@@ -294,26 +294,50 @@ namespace MediaPlayer
                     {
                         if (isEdit)
                         {
-                            using (var context = new MediaPlayerContext())
+                            if (isOneContextMenu)
                             {
-                                imageData = BitmapToByteArray(imgPlaylistCover.Source as BitmapSource);
+                                using (var context = new MediaPlayerContext())
+                                {
+                                    imageData = BitmapToByteArray(imgPlaylistCover.Source as BitmapSource);
 
-                                int id = AudioLists.playlists.First(p => p.IsSelected).Id;
+                                    int id = popupPlaylistOpened.Id;
 
-                                AudioLists.playlists.First(p => p.IsSelected).Name = tbPlaylistName.Text;
-                                AudioLists.playlists.First(p => p.IsSelected).PlaylistImageData = imageData;
+                                    AudioLists.playlists.First(p => p.Id == popupPlaylistOpened.Id).Name = tbPlaylistName.Text;
+                                    AudioLists.playlists.First(p => p.Id == popupPlaylistOpened.Id).PlaylistImageData = imageData;
 
-                                context.Playlists.First(p => p.Id == id).Name = tbPlaylistName.Text;
-                                context.Playlists.First(p => p.Id == id).PlaylistImageData = imageData;
+                                    context.Playlists.First(p => p.Id == id).Name = tbPlaylistName.Text;
+                                    context.Playlists.First(p => p.Id == id).PlaylistImageData = imageData;
 
-                                context.SaveChanges();
+                                    context.SaveChanges();
+                                }
+
+                                isEdit = false;
+
+                                mainWindow.MessagePopup.Show("Плейлист успешно обновлен");
                             }
+                            else
+                            {
+                                using (var context = new MediaPlayerContext())
+                                {
+                                    imageData = BitmapToByteArray(imgPlaylistCover.Source as BitmapSource);
 
-                            isEdit = false;
+                                    int id = AudioLists.playlists.First(p => p.IsSelected).Id;
 
-                            AudioLists.playlists.First(p => p.IsSelected).IsSelected = false;
+                                    AudioLists.playlists.First(p => p.IsSelected).Name = tbPlaylistName.Text;
+                                    AudioLists.playlists.First(p => p.IsSelected).PlaylistImageData = imageData;
 
-                            mainWindow.MessagePopup.Show("Плейлист успешно обновлен");
+                                    context.Playlists.First(p => p.Id == id).Name = tbPlaylistName.Text;
+                                    context.Playlists.First(p => p.Id == id).PlaylistImageData = imageData;
+
+                                    context.SaveChanges();
+                                }
+
+                                isEdit = false;
+
+                                AudioLists.playlists.First(p => p.IsSelected).IsSelected = false;
+
+                                mainWindow.MessagePopup.Show("Плейлист успешно обновлен");
+                            }
                         }
                         else
                         {
@@ -500,6 +524,9 @@ namespace MediaPlayer
 
         private void CheckBox_Checked(object sender, RoutedEventArgs e)
         {
+            isOneContextMenu = false;
+            popupPlaylistOpened = null;
+
             if (AudioLists.playlists.Count(p => p.IsSelected) > 0)
             {
 
@@ -772,6 +799,11 @@ namespace MediaPlayer
             tbPlaylistName.SelectionLength = tbPlaylistName.Text.Length;
 
             isEdit = true;
+
+            if (isOneContextMenu)
+                popupContextMenuParticularPlaylist.IsOpen = false;
+            else
+                popupContextMenuMore.IsOpen = false;
         }
 
         private void brdDelete_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

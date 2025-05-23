@@ -9,13 +9,14 @@
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
         AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated" Closing="Window_Closing" KeyDown="Window_KeyDown">
     <Window.Resources>
+        <!--<ResourceDictionary Source="/MediaPlayer;component/Themes/MainTheme.xaml"/>-->
     </Window.Resources>
 
     <!--<WindowChrome.WindowChrome>
         <WindowChrome GlassFrameThickness="0" CornerRadius="0" CaptionHeight="0" UseAeroCaptionButtons="False" ResizeBorderThickness="7"/>
     </WindowChrome.WindowChrome>-->
 
-    <Border x:Name="mainBorder" Background="#2B2B2B" CornerRadius="6">
+    <Border x:Name="mainBorder" Background="{DynamicResource MainWindowBackgroundBrush}" CornerRadius="6">
         <!--<Border Background="#2B2B2B" CornerRadius="6" Margin="5 5">-->
         <!--<Border.Effect>
             <DropShadowEffect BlurRadius="5" Direction="-45"
@@ -206,7 +207,7 @@
 
                 <!--#region LeftZone-->
 
-                <Border x:Name="brdLeftZone" Grid.Column="0" BorderThickness="0" CornerRadius="6" Background="#222222" MouseEnter="brdLeftZone_MouseEnter" MouseLeave="brdLeftZone_MouseLeave">
+                <Border x:Name="brdLeftZone" Grid.Column="0" BorderThickness="0" CornerRadius="6" Background="{DynamicResource LeftZoneBackgroundBrush}" MouseEnter="brdLeftZone_MouseEnter" MouseLeave="brdLeftZone_MouseLeave">
 
                     <Grid>
 
@@ -472,7 +473,7 @@
 
             <Grid Grid.Row="1">
 
-                <Border Background="#383838" CornerRadius="6" Margin="10">
+                <Border Background="{DynamicResource PlayerZoneBackgroundBrush}" CornerRadius="6" Margin="10">
 
                     <Grid>
 

@@ -6,13 +6,253 @@
       xmlns:local="clr-namespace:MediaPlayer"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="SettingsPage" Background="#2B2B2B">
+      Title="SettingsPage" Background="#2B2B2B" Loaded="Page_Loaded">
 
     <Grid>
 
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <TextBlock Text="SettingsPage" Foreground="Orange" FontSize="40" />
-        </StackPanel>
-        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+
+                <TextBlock Text="Настройки" Foreground="White" FontSize="25" FontFamily="Martian Mono Regular"/>
+
+            </StackPanel>
+
+        </Grid>
+
+        <Grid Grid.Row="1">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" Padding="20 10">
+
+                <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <Border Background="#383838" Padding="10" CornerRadius="6">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                            <!--<StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Stretch">-->
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Библиотека" Foreground="White" FontSize="20" FontFamily="Martian Mono" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+                                    <Button x:Name="btnShowList" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnParticularAlbumPlaylist}" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="0" Cursor="Hand" Click="btnShowList_Click">
+                                        <Border CornerRadius="6">
+                                            <Image x:Name="imgShowList" Source="pack://application:,,,/Images/show_list.png" Width="24" Height="24" Margin="3" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+                                    </Button>
+                                </StackPanel>
+
+                                <Button x:Name="btnAddFolder" Style="{DynamicResource ButtonStyleLeft}" Resources="{StaticResource btnParticularAlbumPlaylist}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="btnAddFolder_Click">
+                                    <Border CornerRadius="6" BorderThickness="0" Padding="7" SnapsToDevicePixels="True">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Image Source="pack://application:,,,/Images/new-folder.png" Width="24" Height="24" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
+                                            <TextBlock Text="Добавить папку" FontFamily="Martian Mono Regular" Foreground="White" FontSize="14" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Button>
+                                <!--</StackPanel>-->
+                            </Grid>
+
+                            <ListView x:Name="lvLibraryFolders" Background="Transparent" BorderThickness="0" ItemsSource="{Binding folders}" Focusable="True" HorizontalAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Margin="0 10 0 40">
+
+                                <ListView.ItemContainerStyle>
+
+                                    <Style TargetType="{x:Type ListViewItem}">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type ListViewItem}">
+                                                    <Border x:Name="brd" Background="{TemplateBinding Background}" 
+                                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Margin="-5 0 0 0">
+                                                        <ContentPresenter Margin="{TemplateBinding Padding}">
+                                                            <ContentPresenter.ContentTemplate>
+                                                                <DataTemplate>
+                                                                    <Grid>
+
+                                                                        <Border x:Name="brdListViewItem" Height="50" BorderThickness="0" CornerRadius="6">
+
+                                                                            <Border.Style>
+                                                                                <Style TargetType="Border">
+                                                                                    <Setter Property="Background" Value="#2b2b2b"/>
+                                                                                    <Style.Triggers>
+                                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                                            <Setter Property="Background" Value="#424242"/>
+                                                                                        </Trigger>
+                                                                                        <!--<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
+                                                                                            <Setter Property="Background" Value="#606060"/>
+                                                                                        </DataTrigger>-->
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </Border.Style>
+
+                                                                            <Grid>
+                                                                                <Grid.ColumnDefinitions>
+                                                                                    <ColumnDefinition Width="*"/>
+                                                                                </Grid.ColumnDefinitions>
+
+                                                                                <TextBlock Text="{Binding Folder}" Grid.Column="0" TextAlignment="Center" Margin="10 0 0 0" VerticalAlignment="Center" HorizontalAlignment="Left" Foreground="White" FontSize="14" FontFamily="Martian Mono Light" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+
+                                                                                <Button x:Name="btnDeleteFolder" Grid.Column="0" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnLeft}" Margin="0 0 10 0" VerticalAlignment="Center" HorizontalAlignment="Right" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Cursor="Hand" Click="btnDeleteFolder_Click">
+                                                                                    <Image Source="pack://application:,,,/Images/exit.png" Width="26" Height="26" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                                                </Button>
+
+                                                                            </Grid>
+
+                                                                        </Border>
+
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ContentPresenter.ContentTemplate>
+                                                        </ContentPresenter>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <!--<Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                           <Setter Property="Background" Value="#383838"/>
+                                       </Trigger>
+                                       <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                           <Setter Property="Background" Value="Orange"/>
+                                       </Trigger>-->
+                                                        <!--<Trigger Property="IsSelected" Value="True">
+                                           <Setter TargetName="" Property="Background" Value="#606060"/>
+                                       </Trigger>-->
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+
+                            </ListView>
+
+                            <Button x:Name="btnUpdate" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnParticularAlbumPlaylist}" Background="Transparent" Margin="0 10 0 0" HorizontalAlignment="Left" VerticalAlignment="Top" BorderThickness="0" Cursor="Hand" Click="btnUpdate_Click" >
+                                <Border CornerRadius="6">
+                                    <TextBlock Text="Обновить" FontFamily="Martian Mono Regular" Foreground="White" FontSize="20" Margin="5"/>
+                                </Border>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#383838" Padding="10" CornerRadius="6" Margin="0 50 0 0">
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Темы" Foreground="White" FontSize="20" FontFamily="Martian Mono" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="btnAddTheme" Style="{DynamicResource ButtonStyleLeft}" Resources="{StaticResource btnParticularAlbumPlaylist}" Background="Transparent" BorderThickness="0" Margin="0 0 10 0" HorizontalAlignment="Right" VerticalAlignment="Center" Click="btnAddTheme_Click">
+                                        <Border CornerRadius="6" BorderThickness="0" Padding="7" SnapsToDevicePixels="True">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="pack://application:,,,/Images/theme.png" Width="24" Height="24" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
+                                                <TextBlock Text="Добавить тему" FontFamily="Martian Mono Regular" Foreground="White" FontSize="14" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+
+                                    <Button x:Name="btnUpdateThemes" Style="{DynamicResource ButtonStyleLeft}" Resources="{StaticResource btnParticularAlbumPlaylist}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Center" Click="btnUpdateThemes_Click">
+                                        <Border CornerRadius="6" BorderThickness="0" Padding="7" SnapsToDevicePixels="True">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Image Source="pack://application:,,,/Images/repeat.png" Width="24" Height="24" Margin="0 0 5 0" RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
+                                                <TextBlock Text="Проверить темы" FontFamily="Martian Mono Regular" Foreground="White" FontSize="14" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <ListView x:Name="lvThemes" Background="Transparent" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Disabled" ItemsSource="{Binding themes}" Margin="0 10 0 0">
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListViewItem">
+                                                    <Border Name="border" 
+                                                BorderBrush="Black" 
+                                                BorderThickness="5" 
+                                                    Margin="5"
+                                                Background="Transparent" CornerRadius="6">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="border" Property="BorderBrush" Value="#505050" />
+                                                            <!--<Setter TargetName="border" Property="BorderThickness" Value="5" />-->
+                                                        </Trigger>
+                                                        <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
+                                                            <Setter Property="Background" Value="Black" />
+                                                        </DataTrigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left" />
+                                    </ItemsPanelTemplate>
+                                </ListView.ItemsPanel>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+
+                                        <Grid>
+
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Background="{Binding MainWindowBackground}" CornerRadius="4" Width="200" Height="200" Padding="5">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="4*"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="3*"/>
+                                                            <RowDefinition Height="*"/>
+                                                        </Grid.RowDefinitions>
+
+                                                        <Border Grid.Column="0" Grid.Row="0" Background="{Binding LeftZoneBackground}" CornerRadius="6"/>
+                                                        <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Background="{Binding PlayerZoneBackground}" CornerRadius="6" Margin="5"/>
+                                                    </Grid>
+                                                </Border>
+                                            </StackPanel>
+
+                                        </Grid>
+
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </StackPanel>
+                    </Border>
+
+                    <!--<StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left">
+                        <Border Background="#2b2b2b" BorderBrush="DarkGray" BorderThickness="2" CornerRadius="6" Width="200" Height="200">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="4*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="3*"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Column="0" Grid.Row="0" Background="#222222" CornerRadius="6"/>
+                                <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1" Background="#383838" CornerRadius="6" Margin="5"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>-->
+                </StackPanel>
+
+            </ScrollViewer>
+            
+        </Grid>
+
     </Grid>
 </Page>
