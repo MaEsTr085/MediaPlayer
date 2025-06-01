@@ -10,7 +10,7 @@ namespace MediaPlayer.Classes
     internal class FrameClass
     {
         public static Frame albumFrame;
-        public static Frame homeFrame;
+        //public static Frame homeFrame;
         public static Frame recentFrame;
         public static Frame queueFrame;
         public static Frame playlistFrame;

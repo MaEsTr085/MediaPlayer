@@ -86,9 +86,9 @@
 
   <ItemGroup>
     <Content Include="Images\vynil_logo.ico" />
-    <Content Include="Themes\DarkBlue.xaml">
+    <Resource Include="Themes\DarkBlue.xaml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
+    </Resource>
   </ItemGroup>
 
   <ItemGroup>

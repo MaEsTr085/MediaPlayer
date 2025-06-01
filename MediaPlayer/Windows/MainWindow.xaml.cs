@@ -164,7 +164,7 @@ namespace MediaPlayer
 
             playerControl = new PlayerControl();
 
-            currentButton = btnHome;
+            currentButton = btnAlbum;
 
             //this.MaxWidth = SystemParameters.WorkArea.Width;
             //this.MaxHeight = SystemParameters.WorkArea.Height;
@@ -343,7 +343,7 @@ namespace MediaPlayer
             TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 
             CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
-            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 64, 256, animTime, ease);
+            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 64, 270, animTime, ease);
         }
 
         private async void brdLeftZone_MouseLeave(object sender, MouseEventArgs e)
@@ -351,7 +351,7 @@ namespace MediaPlayer
             TimeSpan animTime = TimeSpan.FromMilliseconds(120);
 
             CircleEase ease = new CircleEase { EasingMode = EasingMode.EaseIn };
-            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 256, 64, animTime, ease);
+            await AnimationControl.AnimateColumnWidth(gridLeftZoneColDef, 270, 64, animTime, ease);
         }
 
         private void Window_StateChanged(object sender, EventArgs e)
@@ -402,6 +402,7 @@ namespace MediaPlayer
 
             WindowInteropHelper windowInteropHelper = new WindowInteropHelper(this);
             Screen currentScreen = Screen.FromHandle(windowInteropHelper.Handle);
+            var primaryScreen = Screen.PrimaryScreen;
 
             //this.Top = currentScreen.WpfWorkingArea.Top;
             //this.Left = currentScreen.WpfWorkingArea.Left;
@@ -426,6 +427,15 @@ namespace MediaPlayer
 
             double targetLeft = (screenWidth - this.ActualWidth) / 2;
             double targetTop = (screenHeight - this.ActualHeight) / 2;
+
+            if (Screen.AllScreens.Count() > 0)
+            {
+                if (currentScreen.Bounds.Left < primaryScreen.Bounds.Left)
+                {
+                    // Монитор слева от основного
+                    targetLeft -= primaryScreen.Bounds.Left - currentScreen.Bounds.Left;
+                }
+            }
 
             targetLeft -= deltaLeft;
             targetTop -= deltaTop;
@@ -556,16 +566,21 @@ namespace MediaPlayer
 
         private void Grid_Loaded(object sender, RoutedEventArgs e)
         {
-            FrameClass.homeFrame = mainFrame;
-            FrameClass.homeFrame.Navigate(new HomePage());
+            //FrameClass.homeFrame = mainFrame;
+            //FrameClass.homeFrame.Navigate(new HomePage());
+
+            FrameClass.albumFrame = mainFrame;
+            FrameClass.albumFrame.Navigate(new AlbumPage());
+
+            CheckButtonState(btnAlbum);
         }
 
         private void btnHome_Click(object sender, RoutedEventArgs e)
         {
-            FrameClass.homeFrame = mainFrame;
-            FrameClass.homeFrame.Navigate(new HomePage());
+            //FrameClass.homeFrame = mainFrame;
+            //FrameClass.homeFrame.Navigate(new HomePage());
 
-            CheckButtonState(sender);
+            //CheckButtonState(sender);
         }
 
         private void btnAlbum_Click(object sender, RoutedEventArgs e)
@@ -782,8 +797,23 @@ namespace MediaPlayer
                 }
         }
 
-        private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        private async void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            await using (var context = new MediaPlayerContext())
+            {
+                context.EqualizerCustomPresets.First().GainDB1 = playerControl.audioControl.presets.Last().GainDB1;
+                context.EqualizerCustomPresets.First().GainDB2 = playerControl.audioControl.presets.Last().GainDB2;
+                context.EqualizerCustomPresets.First().GainDB3 = playerControl.audioControl.presets.Last().GainDB3;
+                context.EqualizerCustomPresets.First().GainDB4 = playerControl.audioControl.presets.Last().GainDB4;
+                context.EqualizerCustomPresets.First().GainDB5 = playerControl.audioControl.presets.Last().GainDB5;
+                context.EqualizerCustomPresets.First().GainDB6 = playerControl.audioControl.presets.Last().GainDB6;
+                context.EqualizerCustomPresets.First().GainDB7 = playerControl.audioControl.presets.Last().GainDB7;
+                context.EqualizerCustomPresets.First().GainDB8 = playerControl.audioControl.presets.Last().GainDB8;
+                context.EqualizerCustomPresets.First().GainDB9 = playerControl.audioControl.presets.Last().GainDB9;
+
+                context.SaveChanges();
+            }
+
             playerControl.Close();
         }
 

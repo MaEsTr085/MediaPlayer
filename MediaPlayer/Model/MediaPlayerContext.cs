@@ -15,7 +15,10 @@ namespace MediaPlayer.Model
 
         public DbSet<Playlist> Playlists { get; set; } = null!;
 
-        public DbSet<TracksInPlaylist> TracksInPlaylists { get; set; } = null!; 
+        public DbSet<TracksInPlaylist> TracksInPlaylists { get; set; } = null!;
+
+        public DbSet<EqualizerCustomPreset> EqualizerCustomPresets { get; set; } = null!;
+
 
         public MediaPlayerContext()
         {

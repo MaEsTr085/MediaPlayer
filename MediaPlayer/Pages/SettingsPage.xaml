@@ -24,7 +24,7 @@
 
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
 
-                <TextBlock Text="Настройки" Foreground="White" FontSize="25" FontFamily="Martian Mono Regular"/>
+                <TextBlock Text="Настройки" Foreground="White" FontSize="25" FontFamily="Rubik"/>
 
             </StackPanel>
 
@@ -39,7 +39,7 @@
             <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled" Padding="20 10">
 
                 <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" VerticalAlignment="Top">
-                    <Border Background="#383838" Padding="10" CornerRadius="6">
+                    <Border Background="{DynamicResource PlayerZoneBackgroundBrush}" Padding="10" CornerRadius="6">
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" VerticalAlignment="Top">
                             <!--<StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Stretch">-->
                             <Grid>
@@ -143,7 +143,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#383838" Padding="10" CornerRadius="6" Margin="0 50 0 0">
+                    <Border Background="{DynamicResource PlayerZoneBackgroundBrush}" Padding="10" CornerRadius="6" Margin="0 50 0 0">
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Stretch" VerticalAlignment="Top">
                             <Grid>
                                 <StackPanel Orientation="Horizontal">

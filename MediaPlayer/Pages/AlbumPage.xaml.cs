@@ -188,22 +188,28 @@ namespace MediaPlayer
             FrameClass.particularAlbumFrame.Navigate(new ParticularAlbumPage(album));
         }
 
-        private void Page_Loaded(object sender, RoutedEventArgs e)
+        private async void Page_Loaded(object sender, RoutedEventArgs e)
         {
-            lvTracks.ItemsSource = AudioLists.tracks;
-            lvAlbumMainTable.ItemsSource = AudioLists.albums;
-
-            if (AudioLists.albums.Any(a => a.IsSelected))
-                foreach(var album in AudioLists.albums.Where(a => a.IsSelected))
+            await Task.Run(() =>
+            {
+                Dispatcher.InvokeAsync(() =>
                 {
-                    album.IsSelected = false;
-                }
+                    lvTracks.ItemsSource = AudioLists.tracks;
+                    lvAlbumMainTable.ItemsSource = AudioLists.albums;
+                });
 
-            if (AudioLists.tracks.Any(t => t.IsSelected))
-                foreach (var track in AudioLists.tracks.Where(t => t.IsSelected))
-                {
-                    track.IsSelected = false;
-                }
+                if (AudioLists.albums.Any(a => a.IsSelected))
+                    foreach (var album in AudioLists.albums.Where(a => a.IsSelected))
+                    {
+                        album.IsSelected = false;
+                    }
+
+                if (AudioLists.tracks.Any(t => t.IsSelected))
+                    foreach (var track in AudioLists.tracks.Where(t => t.IsSelected))
+                    {
+                        track.IsSelected = false;
+                    }
+            });
 
             currentTab = Tabs.AlbumTab;
 

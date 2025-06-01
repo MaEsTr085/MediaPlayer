@@ -26,7 +26,7 @@
             </StackPanel>
         </Grid>-->
 
-        <TabControl x:Name="tcRadio" Style="{DynamicResource TabControlStyle1}" Background="Transparent" BorderThickness="0">
+        <TabControl x:Name="tcRadio" Style="{DynamicResource TabControlStyle1}" FontFamily="Rubik" Background="Transparent" BorderThickness="0">
 
             <TabControl.Resources>
                 <Style TargetType="TabItem">
@@ -165,10 +165,10 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="border" Property="Background" Value="#434343" />
+                                                        <Setter TargetName="border" Property="Background" Value="{DynamicResource TrackListItemIsMouseOverBrush}" />
                                                     </Trigger>
                                                     <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
-                                                        <Setter Property="Background" Value="#434343" />
+                                                        <Setter Property="Background" Value="{DynamicResource TrackListItemIsMouseOverBrush}" />
                                                     </DataTrigger>
                                                     <!--<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
                                                         <Setter Property="Background" Value="#606060"/>
@@ -193,16 +193,16 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
 
                                         <Border.Style>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#383838" />
+                                                <Setter Property="Background" Value="{DynamicResource PlayerZoneBackgroundBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsPlaying}" Value="True">
-                                                        <Setter Property="Background" Value="#763500"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TrackListItemIsPlayingBrush}"/>
                                                     </DataTrigger>
                                                     <!--<DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
                                                         <Setter Property="Background" Value="#606060"/>
                                                     </DataTrigger>-->
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter Property="Background" Value="#434343" />
+                                                        <Setter Property="Background" Value="{DynamicResource TrackListItemIsMouseOverBrush}" />
                                                     </Trigger>
                                                     <!--<DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
                                                         <Setter Property="Background" Value="#434343" />
@@ -219,7 +219,7 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0">
-                                                <Image Source="{Binding RadioStationFavicon}" Margin="10" RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image Source="{Binding RadioStationFavicon}" Margin="10" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality">
                                                     <Image.Clip>
                                                         <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 130, 130"/>
                                                     </Image.Clip>
@@ -237,13 +237,13 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                                                 </Grid.RowDefinitions>
 
                                                 <Grid Grid.Row="0">
-                                                    <TextBlock Text="{Binding RadioStationName}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontSize="16" FontFamily="Arial"/>
+                                                    <TextBlock Text="{Binding RadioStationName}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontSize="16" FontFamily="Rubik" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" SnapsToDevicePixels="True"/>
                                                 </Grid>
 
                                                 <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
                                                     <Button x:Name="btnPlayMyRadioStation" Background="Transparent" BorderThickness="0" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" VerticalAlignment="Center" Width="60" Height="60" Cursor="Hand" Click="btnPlayMyRadioStation_Click">
                                                         <Border BorderThickness="0" CornerRadius="6" Width="58" Height="58">
-                                                            <Image Source="\Images\play.png"/>
+                                                            <Image Source="\Images\play.png" SnapsToDevicePixels="True"/>
 
                                                             <Border.Style>
                                                                 <Style TargetType="Border">
@@ -261,7 +261,7 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
 
                                                 <Button x:Name="btnRemoveRadioStation" Grid.Row="1" Panel.ZIndex="1" Background="Transparent" BorderThickness="0" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0 0 5 5" Width="30" Height="30" Cursor="Hand" Click="btnRemoveRadioStation_Click">
                                                     <Border Background="Maroon" BorderThickness="0" CornerRadius="6" Width="28" Height="28">
-                                                        <Image Source="\Images\exit.png" Margin="3" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                        <Image Source="\Images\exit.png" Margin="3" VerticalAlignment="Center" HorizontalAlignment="Center" SnapsToDevicePixels="True"/>
                                                     </Border>
                                                 </Button>
 
@@ -290,8 +290,8 @@ AlternationCount="2" SelectionChanged="lbMyRadioStations_SelectionChanged">
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Grid.ColumnSpan="2">
-                            <TextBlock Text="Поиск радиостанций" VerticalAlignment="Center" Foreground="White" FontSize="18" FontFamily="Arial" Margin="20 0 10 0"/>
-                            <TextBox Style="{DynamicResource TextBoxStyle1}" x:Name="tbSearchRadioStations" Width="200" Height="40">
+                            <TextBlock Text="Поиск радиостанций" VerticalAlignment="Center" Foreground="White" FontSize="18" FontFamily="Rubik" SnapsToDevicePixels="True" Margin="20 0 10 0"/>
+                            <TextBox Style="{DynamicResource TextBoxStyle1}" x:Name="tbSearchRadioStations" FontFamily="Rubik" Width="200" Height="40">
                                 <!--<TextBox.Style>
                                     <Style TargetType="TextBox">
                                         <Setter Property="Template">

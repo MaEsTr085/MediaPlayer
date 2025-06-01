@@ -12,9 +12,21 @@
     <Color x:Key="MainWindowBackgroundColor">#2b2b2b</Color>
     <Color x:Key="LeftZoneBackgroundColor">#222222</Color>
     <Color x:Key="PlayerZoneBackgroundColor">#383838</Color>
+    
+    <Color x:Key="TrackListItemAlt0Color">#383838</Color>
+    <Color x:Key="TrackListItemAlt1Color">#2b2b2b</Color>
+    <Color x:Key="TrackListItemIsPlayingColor">#763500</Color>
+    <Color x:Key="TrackListItemIsSelectedColor">#606060</Color>
+    <Color x:Key="TrackListItemIsMouseOverColor">#424242</Color>
 
     <SolidColorBrush x:Key="MainWindowBackgroundBrush" Color="{StaticResource MainWindowBackgroundColor}"/>
     <SolidColorBrush x:Key="LeftZoneBackgroundBrush" Color="{StaticResource LeftZoneBackgroundColor}"/>
     <SolidColorBrush x:Key="PlayerZoneBackgroundBrush" Color="{StaticResource PlayerZoneBackgroundColor}"/>
+    
+    <SolidColorBrush x:Key="TrackListItemAlt0Brush" Color="{StaticResource TrackListItemAlt0Color}"/>
+    <SolidColorBrush x:Key="TrackListItemAlt1Brush" Color="{StaticResource TrackListItemAlt1Color}"/>
+    <SolidColorBrush x:Key="TrackListItemIsPlayingBrush" Color="{StaticResource TrackListItemIsPlayingColor}"/>
+    <SolidColorBrush x:Key="TrackListItemIsSelectedBrush" Color="{StaticResource TrackListItemIsSelectedColor}"/>
+    <SolidColorBrush x:Key="TrackListItemIsMouseOverBrush" Color="{StaticResource TrackListItemIsMouseOverColor}"/>
 
 </ResourceDictionary>

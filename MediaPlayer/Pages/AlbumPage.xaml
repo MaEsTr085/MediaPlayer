@@ -363,7 +363,7 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
 
         </Grid>
 
-        <TabControl x:Name="tcAlbums" Style="{DynamicResource TabControlStyle1}" Background="Transparent" BorderThickness="0" SelectionChanged="tcAlbums_SelectionChanged">
+        <TabControl x:Name="tcAlbums" Style="{DynamicResource TabControlStyle1}" Background="Transparent" BorderThickness="0" FontFamily="Rubik" SelectionChanged="tcAlbums_SelectionChanged">
 
             <TabControl.Resources>
                 <Style TargetType="TabItem">
@@ -488,7 +488,9 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
 
                         <!--#region MainTable-->
 
-                        <ListView Grid.Row="1" x:Name="lvAlbumMainTable" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListView Grid.Row="1" x:Name="lvAlbumMainTable" Margin="20 0" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  VirtualizingStackPanel.IsVirtualizing="True"
+                                VirtualizingStackPanel.VirtualizationMode="Recycling">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="Template">
@@ -502,10 +504,10 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="border" Property="Background" Value="#434343" />
+                                                        <Setter TargetName="border" Property="Background" Value="{DynamicResource LeftZoneBackgroundBrush}" />
                                                     </Trigger>
                                                     <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
-                                                        <Setter Property="Background" Value="Black" />
+                                                        <Setter Property="Background" Value="{DynamicResource PlayerZoneBackgroundBrush}" />
                                                     </DataTrigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -525,7 +527,7 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
                                         <StackPanel Orientation="Vertical" Width="200" Height="250">
                                             <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="10" BorderThickness="0">
                                                 <!--<Image Source="\Images\blank_album_face.png" Width="191" Height="191" />-->
-                                                <Image Source="{Binding AlbumImage}" Width="190" Height="190" MouseLeftButtonDown="Image_MouseLeftButtonDown" MouseRightButtonDown="Image_MouseRightButtonDown">
+                                                <Image Source="{Binding AlbumImage}" Width="190" Height="190" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="Image_MouseLeftButtonDown" MouseRightButtonDown="Image_MouseRightButtonDown">
                                                     <Image.Clip>
                                                         <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 190, 190"/>
                                                     </Image.Clip>
@@ -533,18 +535,18 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
 
                                                 <Border.Style>
                                                     <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="#222222" />
+                                                        <Setter Property="Background" Value="{DynamicResource LeftZoneBackgroundBrush}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
-                                                                <Setter Property="Background" Value="Black" />
+                                                                <Setter Property="Background" Value="{DynamicResource PlayerZoneBackgroundBrush}" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
                                             </Border>
 
-                                            <TextBlock Text="{Binding Name}" Margin="5 5" Foreground="White" FontSize="15" FontFamily="Arial" />
-                                            <TextBlock Text="{Binding Artist}" Margin="5 5" Foreground="White" FontSize="13" FontFamily="Arial" />
+                                            <TextBlock Text="{Binding Name}" Margin="5 5" Foreground="White" FontSize="16" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" FontFamily="Rubik" SnapsToDevicePixels="True"/>
+                                            <TextBlock Text="{Binding Artist}" Margin="5 5" Foreground="White" FontSize="14" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" FontFamily="Rubik Light" SnapsToDevicePixels="True"/>
                                         </StackPanel>
                                         <StackPanel Panel.ZIndex="2" Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Left" Width="200" Height="250" Margin="4 4">
                                             <Border Margin="15 15 0 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" VerticalAlignment="Top" HorizontalAlignment="Left" CornerRadius="10">
@@ -569,7 +571,7 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
                     </Grid>
                 </TabItem.Content>
             </TabItem>
-            <TabItem Header="Композиции">
+            <TabItem Header="Треки">
                 <!--<TabItem.Header>
                     <TextBlock Text="Композиции"/>
                 </TabItem.Header>-->
@@ -634,19 +636,19 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
 
                                                                         <Border.Style>
                                                                             <Style TargetType="Border">
-                                                                                <Setter Property="Background" Value="#2b2b2b"/>
+                                                                                <Setter Property="Background" Value="{DynamicResource TrackListItemAlt1Brush}"/>
                                                                                 <Style.Triggers>
                                                                                     <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=(ItemsControl.AlternationIndex)}" Value="0">
-                                                                                        <Setter Property="Background" Value="#383838"/>
+                                                                                        <Setter Property="Background" Value="{DynamicResource TrackListItemAlt0Brush}"/>
                                                                                     </DataTrigger>
                                                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                                                        <Setter Property="Background" Value="#424242"/>
+                                                                                        <Setter Property="Background" Value="{DynamicResource TrackListItemIsMouseOverBrush}"/>
                                                                                     </Trigger>
                                                                                     <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsSelected}" Value="True">
-                                                                                        <Setter Property="Background" Value="#606060"/>
+                                                                                        <Setter Property="Background" Value="{DynamicResource TrackListItemIsSelectedBrush}"/>
                                                                                     </DataTrigger>
                                                                                     <DataTrigger Binding="{Binding IsPlaying}" Value="True">
-                                                                                        <Setter Property="Background" Value="#763500"/>
+                                                                                        <Setter Property="Background" Value="{DynamicResource TrackListItemIsPlayingBrush}"/>
                                                                                     </DataTrigger>
                                                                                 </Style.Triggers>
                                                                             </Style>
@@ -699,7 +701,7 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
 
                                                                             <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                                                 <Button x:Name="btnPlayTrack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Cursor="Hand" Click="btnPlayTrack_Click">
-                                                                                    <Image Source="\Images\play.png" Width="26" Height="26" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                                    <Image Source="\Images\play.png" Width="26" Height="26" VerticalAlignment="Center" HorizontalAlignment="Center" SnapsToDevicePixels="True">
                                                                                         <Image.Style>
                                                                                             <Style TargetType="Image">
                                                                                                 <Setter Property="Opacity" Value="0" />
@@ -714,22 +716,22 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
                                                                                 </Button>
                                                                             </StackPanel>
                                                                             <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                                                <TextBlock Text="{Binding TrackName}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                                <TextBlock Text="{Binding TrackName}" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Rubik" SnapsToDevicePixels="True"/>
                                                                             </StackPanel>
                                                                             <StackPanel Grid.Column="3" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                                                <TextBlock Text="{Binding Artist}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                                <TextBlock Text="{Binding Artist}" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Rubik" SnapsToDevicePixels="True"/>
                                                                             </StackPanel>
                                                                             <StackPanel Grid.Column="4" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                                                <TextBlock Text="{Binding Album}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                                <TextBlock Text="{Binding Album}" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Rubik" SnapsToDevicePixels="True"/>
                                                                             </StackPanel>
                                                                             <StackPanel Grid.Column="5" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                                                <TextBlock Text="{Binding ReleaseYear}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                                <TextBlock Text="{Binding ReleaseYear}" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Rubik" SnapsToDevicePixels="True"/>
                                                                             </StackPanel>
                                                                             <StackPanel Grid.Column="6" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                                                                <TextBlock Text="{Binding Genre}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                                <TextBlock Text="{Binding Genre}" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Rubik" SnapsToDevicePixels="True"/>
                                                                             </StackPanel>
                                                                             <StackPanel Grid.Column="7" Orientation="Vertical" VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                                                <TextBlock Text="{Binding Duration}" TextAlignment="Center" Foreground="White" FontSize="12" FontFamily="Arial"/>
+                                                                                <TextBlock Text="{Binding Duration}" TextAlignment="Center" Foreground="White" FontSize="14" FontFamily="Rubik" SnapsToDevicePixels="True"/>
                                                                             </StackPanel>
 
                                                                         </Grid>

@@ -467,7 +467,7 @@ BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding Bo
             </Border>
         </Grid>
 
-        <Border Grid.Column="0" Background="#383838" BorderThickness="0" CornerRadius="10" Margin="10">
+        <Border Grid.Column="0" Background="{DynamicResource PlayerZoneBackgroundBrush}" BorderThickness="0" CornerRadius="10" Margin="10">
 
             <Grid>
                 <Grid.RowDefinitions>

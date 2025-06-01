@@ -9,7 +9,7 @@
         Title="Медиаплеер" Height="640" Width="1024" WindowStartupLocation="CenterScreen" WindowStyle="None"
         AllowsTransparency="True" Background="Transparent" Loaded="Window_Loaded" StateChanged="Window_StateChanged" Activated="Window_Activated" Closing="Window_Closing" KeyDown="Window_KeyDown">
     <Window.Resources>
-        <ResourceDictionary Source="/MediaPlayer;component/Themes/MainTheme.xaml"/>
+        <!--<ResourceDictionary Source="/MediaPlayer;component/Themes/MainTheme.xaml"/>-->
     </Window.Resources>
 
     <!--<WindowChrome.WindowChrome>
@@ -182,8 +182,8 @@
                             </Border>
 
                             <StackPanel Orientation="Vertical" Grid.Row="1" Margin="0 10" VerticalAlignment="Center">
-                                <TextBlock x:Name="tbMediaNameFullscreen" Text="Track" FontSize="16" Foreground="White" FontFamily="Martian Mono Regular" TextTrimming="CharacterEllipsis" SnapsToDevicePixels="True" Margin="0 0 0 5"/>
-                                <TextBlock x:Name="tbArtistAlbumFullscreen" Text="Album - Artist" FontSize="13" Foreground="LightGray" FontFamily="Martian Mono Light" TextTrimming="CharacterEllipsis" SnapsToDevicePixels="True" Margin="0 5 0 0"/>
+                                <TextBlock x:Name="tbMediaNameFullscreen" Text="Track" FontSize="18" Foreground="White" FontFamily="Rubik" TextTrimming="CharacterEllipsis" SnapsToDevicePixels="True" Margin="0 0 0 5"/>
+                                <TextBlock x:Name="tbArtistAlbumFullscreen" Text="Album - Artist" FontSize="16" Foreground="LightGray" FontFamily="Rubik Light" TextTrimming="CharacterEllipsis" SnapsToDevicePixels="True" Margin="0 5 0 0"/>
                             </StackPanel>
 
                             <StackPanel Orientation="Vertical" Grid.Row="2" Margin="0 10" VerticalAlignment="Center">
@@ -215,23 +215,23 @@
                     <Grid>
 
                         <StackPanel Orientation="Horizontal">
-                            <StackPanel Orientation="Vertical" HorizontalAlignment="Left" Width="256">
+                            <StackPanel Orientation="Vertical" HorizontalAlignment="Left" Width="270">
 
-                                <Button x:Name="btnHome" Style="{DynamicResource ButtonStyleLeft}" Margin="15 10 0 10" Width="256" Height="34" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Left" Click="btnHome_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
+                                <!--<Button x:Name="btnHome" Style="{DynamicResource ButtonStyleLeft}" Margin="15 10 0 10" Width="256" Height="34" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Left" Click="btnHome_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Height="34" Width="256">
                                         <Border x:Name="brdHome" Width="30" Height="30" BorderThickness="0" CornerRadius="4" Background="#646464">
                                             <Image Source="\Images\home.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Border>
-                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Главная" FontFamily="Arial" FontSize="15" Foreground="White"/>
+                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Главная" FontFamily="Rubik" SnapsToDevicePixels="True" FontSize="15" Foreground="White"/>
                                     </StackPanel>
-                                </Button>
+                                </Button>-->
 
                                 <Button x:Name="btnAlbum" Style="{DynamicResource ButtonStyleLeft}" Margin="15 10 0 10" Width="256" Height="34" BorderThickness="0" Background="Transparent" HorizontalContentAlignment="Left" Click="btnAlbum_Click" MouseEnter="btnLeft_Enter" MouseLeave="btnLeft_Leave">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Height="34" Width="256">
                                         <Border x:Name="brdAlbum" Width="30" Height="30" BorderThickness="0" CornerRadius="4">
                                             <Image Source="\Images\vynil.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Border>
-                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Композиции" FontFamily="Arial" FontSize="15" Foreground="White"/>
+                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Композиции" FontFamily="Rubik" SnapsToDevicePixels="True" FontSize="15" Foreground="White"/>
                                     </StackPanel>
                                 </Button>
 
@@ -240,7 +240,7 @@
                                         <Border x:Name="brdRecent" Width="30" Height="30" BorderThickness="0" CornerRadius="4">
                                             <Image Source="\Images\history.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Border>
-                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="История" FontFamily="Arial" FontSize="15" Foreground="White"/>
+                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="История" FontFamily="Rubik" SnapsToDevicePixels="True" FontSize="15" Foreground="White"/>
                                     </StackPanel>
                                 </Button>
 
@@ -249,7 +249,7 @@
                                         <Border x:Name="brdQueue" Width="30" Height="30" BorderThickness="0" CornerRadius="4">
                                             <Image Source="\Images\list.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Border>
-                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Очередь воспроизведения" FontFamily="Arial" FontSize="15" Foreground="White"/>
+                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Очередь воспроизведения" FontFamily="Rubik" SnapsToDevicePixels="True" FontSize="15" Foreground="White"/>
                                     </StackPanel>
                                 </Button>
 
@@ -258,7 +258,7 @@
                                         <Border x:Name="brdPlaylist" Width="30" Height="30" BorderThickness="0" CornerRadius="4">
                                             <Image Source="\Images\music-album.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Border>
-                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Плейлисты" FontFamily="Arial" FontSize="15" Foreground="White"/>
+                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Плейлисты" FontFamily="Rubik" SnapsToDevicePixels="True" FontSize="15" Foreground="White"/>
                                     </StackPanel>
                                 </Button>
 
@@ -267,7 +267,7 @@
                                         <Border x:Name="brdRadio" Width="30" Height="30" BorderThickness="0" CornerRadius="4">
                                             <Image Source="\Images\radio.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Border>
-                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Онлайн-радио" FontFamily="Arial" FontSize="15" Foreground="White"/>
+                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Онлайн-радио" FontFamily="Rubik" SnapsToDevicePixels="True" FontSize="15" Foreground="White"/>
                                     </StackPanel>
                                 </Button>
 
@@ -284,7 +284,7 @@
                                         <Border x:Name="brdSettings" Width="30" Height="30" BorderThickness="0" CornerRadius="4">
                                             <Image Source="\Images\setting.png" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         </Border>
-                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Настройки" FontFamily="Arial" FontSize="15" Foreground="White"/>
+                                        <TextBlock Margin="19 0 0 0" VerticalAlignment="Center" Text="Настройки" FontFamily="Rubik" SnapsToDevicePixels="True" FontSize="15" Foreground="White"/>
                                     </StackPanel>
                                 </Button>
 
@@ -344,16 +344,16 @@
                             </StackPanel>
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <Image Source="\Images\vynil_logo.png" Margin="10 5" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                <TextBlock Text="Медиаплеер" VerticalAlignment="Center" Foreground="White" FontSize="20"/>
-                            </StackPanel>
+                                <Image Source="\Images\vynil_logo.png" Margin="10 5" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <TextBlock Text="Медиаплеер" VerticalAlignment="Center" Foreground="White" FontSize="20" FontFamily="Marmelad" SnapsToDevicePixels="True"/>
 
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="180 0">
-                                <Button x:Name="btnBack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="5 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnBack_Click" >
-                                    <Border Style="{DynamicResource playerControlStyle}" Width="28" Height="28" CornerRadius="6">
-                                        <Image Source="pack://application:,,,/Images/back.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
-                                    </Border>
-                                </Button>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10 0">
+                                    <Button x:Name="btnBack" Style="{DynamicResource ButtonStyle1}" Resources="{StaticResource btnTest}" Margin="5 0" Width="30" Height="30" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="btnBack_Click" >
+                                        <Border Style="{DynamicResource playerControlStyle}" Width="28" Height="28" CornerRadius="6">
+                                            <Image Source="pack://application:,,,/Images/back.png" Width="25" Height="25" VerticalAlignment="Center" HorizontalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
 
                         </Grid>
@@ -485,7 +485,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Image x:Name="imgCurrentMedia" Grid.Column="0" Source="pack://application:,,,/Images/blank_cover.png" Margin="10" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="imgCurrentMedia_MouseLeftButtonDown">
+                        <Image x:Name="imgCurrentMedia" Grid.Column="0" Source="pack://application:,,,/Images/blank_cover.png" Margin="10" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="imgCurrentMedia_MouseLeftButtonDown">
                             <Image.Clip>
                                 <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 80, 80"/>
                             </Image.Clip>
@@ -531,12 +531,12 @@
                                     <ColumnDefinition Width="68"/>
                                 </Grid.ColumnDefinitions>
                                 
-                                <TextBlock x:Name="tbCurrentMediaPosition" Grid.Column="0" Text="00:00:00" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" TextAlignment="Center"/>
+                                <TextBlock x:Name="tbCurrentMediaPosition" Grid.Column="0" Text="00:00:00" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontFamily="Rubik" SnapsToDevicePixels="True" TextAlignment="Center"/>
 
                                 <Slider x:Name="playerSlider" Grid.Column="1" VerticalAlignment="Center" Maximum="1" IsMoveToPointEnabled="True" Style="{DynamicResource SliderStyle1}" MouseDown="playerSlider_MouseDown" MouseUp="playerSlider_MouseUp"
                                     Thumb.DragStarted="playerSlider_DragStarted" Thumb.DragCompleted="playerSlider_DragCompleted" ValueChanged="playerSlider_ValueChanged" />
 
-                                <TextBlock x:Name="tbMediaDuration" Grid.Column="2" Text="00:00:00" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" TextAlignment="Center"/>
+                                <TextBlock x:Name="tbMediaDuration" Grid.Column="2" Text="00:00:00" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontFamily="Rubik" SnapsToDevicePixels="True" TextAlignment="Center"/>
 
                             </Grid>
 
@@ -550,9 +550,9 @@
 
                                 <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
 
-                                    <TextBlock x:Name="tbMediaName" Margin="13 0 0 5" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="MediaName" TextWrapping="NoWrap" FontFamily="Martian Mono Regular" FontSize="14" Foreground="White" SnapsToDevicePixels="True"/>
+                                    <TextBlock x:Name="tbMediaName" Margin="13 0 0 5" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="MediaName" TextWrapping="NoWrap" FontFamily="Rubik" FontSize="18" Foreground="White" SnapsToDevicePixels="True"/>
 
-                                    <TextBlock x:Name="tbArtistAlbum" Margin="13 5 0 0" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="ArtistAlbum" TextWrapping="NoWrap" FontFamily="Martian Mono Light" FontSize="10" Foreground="LightGray" SnapsToDevicePixels="True"/>
+                                    <TextBlock x:Name="tbArtistAlbum" Margin="13 5 0 0" Visibility="Visible" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="ArtistAlbum" TextWrapping="NoWrap" FontFamily="Rubik Light" FontSize="16" Foreground="LightGray" SnapsToDevicePixels="True"/>
 
                                 </StackPanel>
 

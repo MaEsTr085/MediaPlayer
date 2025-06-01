@@ -33,6 +33,8 @@ namespace MediaPlayer.Controls
 
         EqualizerBand[] bands;
 
+        public ObservableCollection<EqualizerPreset> presets;
+
         public Track? CurrentPlayingTrack { get { return currentPlayingTrack; } }
 
         public Track? PreviousTrack
@@ -189,6 +191,19 @@ namespace MediaPlayer.Controls
             positionUpdateTimer.Interval = TimeSpan.FromSeconds(1);
             positionUpdateTimer.Tick += (s, e) => UpdateFromSource();
             positionUpdateTimer.Start();
+
+            presets = new();
+            presets.Add(new EqualizerPreset("По умолчанию", 0, 0, 0, 0, 0, 0, 0, 0, 0));
+            presets.Add(new EqualizerPreset("Рок", 6, 4, 2, 0, -2, 0, 2, 4, 6));
+            presets.Add(new EqualizerPreset("Классический", 5, 3, 2, 1, -2, 3, 4, 4, 4));
+            presets.Add(new EqualizerPreset("Джаз", 6, 4, 2, 0, -2, 0, 2, 6, 8));
+            presets.Add(new EqualizerPreset("Акустический", 5, 3, 2, 2, 2, 3, 4, 4, 4));
+            presets.Add(new EqualizerPreset("Поп", -3, -1, 1, 3, 5, 3, 1, -1, -3));
+
+            using (var context = new MediaPlayerContext())
+                presets.Add(new EqualizerPreset("Свой", context.EqualizerCustomPresets.First().GainDB1, context.EqualizerCustomPresets.First().GainDB2, context.EqualizerCustomPresets.First().GainDB3,
+                    context.EqualizerCustomPresets.First().GainDB4, context.EqualizerCustomPresets.First().GainDB5, context.EqualizerCustomPresets.First().GainDB6, context.EqualizerCustomPresets.First().GainDB7,
+                    context.EqualizerCustomPresets.First().GainDB8, context.EqualizerCustomPresets.First().GainDB9));
         }
 
         private void UpdateSourcePosition()

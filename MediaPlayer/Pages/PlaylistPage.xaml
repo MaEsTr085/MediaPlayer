@@ -471,10 +471,10 @@ Background="Transparent" CornerRadius="6">
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="border" Property="Background" Value="#434343" />
+                                            <Setter TargetName="border" Property="Background" Value="{DynamicResource LeftZoneBackgroundBrush}" />
                                         </Trigger>
                                         <DataTrigger Binding="{Binding IsMouseOver, ElementName=border}" Value="True">
-                                            <Setter Property="Background" Value="Black" />
+                                            <Setter Property="Background" Value="{DynamicResource PlayerZoneBackgroundBrush}" />
                                         </DataTrigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -494,7 +494,7 @@ Background="Transparent" CornerRadius="6">
                             <StackPanel Orientation="Vertical" Width="200" Height="250">
                                 <Border x:Name="brdItem" Margin="5 5" Width="190" Height="190" CornerRadius="10" BorderThickness="0">
                                     <!--<Image Source="\Images\blank_album_face.png" Width="191" Height="191" />-->
-                                    <Image Source="{Binding PlaylistImage}" Width="190" Height="190" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="Image_MouseLeftButtonDown" MouseRightButtonDown="Image_MouseRightButtonDown">
+                                    <Image Source="{Binding PlaylistImage}" Width="190" Height="190" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="Image_MouseLeftButtonDown" MouseRightButtonDown="Image_MouseRightButtonDown">
                                         <Image.Clip>
                                             <RectangleGeometry RadiusX="10" RadiusY="10" Rect="0, 0, 190, 190"/>
                                         </Image.Clip>
@@ -502,19 +502,19 @@ Background="Transparent" CornerRadius="6">
 
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#222222" />
+                                            <Setter Property="Background" Value="{DynamicResource LeftZoneBackgroundBrush}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListViewItem}, Path=IsMouseOver}" Value="True">
-                                                    <Setter Property="Background" Value="Black" />
+                                                    <Setter Property="Background" Value="{DynamicResource PlayerZoneBackgroundBrush}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
                                 </Border>
 
-                                <TextBlock Text="{Binding Name}" Margin="5 5" Foreground="White" FontSize="15" FontFamily="Arial" />
+                                <TextBlock Text="{Binding Name}" Margin="5 5" Foreground="White" FontSize="16" FontFamily="Rubik" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" SnapsToDevicePixels="True" />
 
-                                <TextBlock Text="{Binding GetNumberOfElements}" Margin="5 5" Foreground="White" FontSize="15" FontFamily="Arial" />
+                                <TextBlock Text="{Binding GetNumberOfElements}" Margin="5 5" Foreground="White" FontSize="14" FontFamily="Rubik Light" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" SnapsToDevicePixels="True" />
 
                             </StackPanel>
                             <StackPanel Panel.ZIndex="2" Orientation="Vertical" VerticalAlignment="Top" HorizontalAlignment="Left" Width="200" Height="250" Margin="4 4">

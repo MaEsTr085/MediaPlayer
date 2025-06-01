@@ -1572,7 +1572,7 @@
             <Setter Property="BorderBrush" Value="{StaticResource TextBox.Static.Border}"/>
             <Setter Property="Foreground" Value="{StaticResource TextBox.Text}"/>
             <Setter Property="FontSize" Value="14" />
-            <Setter Property="FontFamily" Value="Arial" />
+            <Setter Property="FontFamily" Value="Rubik" />
             <!--<Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/>-->
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
@@ -1618,7 +1618,7 @@
 
         <Style TargetType="ToolTip">
             <Setter Property="Foreground" Value="White" />
-            <Setter Property="FontFamily" Value="Arial" />
+            <Setter Property="FontFamily" Value="Rubik" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ToolTip}">

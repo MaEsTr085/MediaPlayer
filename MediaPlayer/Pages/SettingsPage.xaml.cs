@@ -307,6 +307,8 @@ namespace MediaPlayer
             }
             else
             {
+                Directory.CreateDirectory(themePath);
+
                 ThemeManager.LoadSettings(true);
                 ThemeManager.ApplyTheme(ThemeManager.Settings.Theme);
 
